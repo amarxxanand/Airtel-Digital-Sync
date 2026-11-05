@@ -1,0 +1,34 @@
+Based on the five provided specimen images, here are the details extracted from each document:
+
+### 1. Udyam Registration Certificate (Star Electronics)
+*   **Udyam reg. number:** UDYAM-AP-00-5186772
+*   **Enterprise name:** Star Electronics
+*   **Major activity:** Services
+*   **City:** Visakhapatnam
+*   **State:** Andhra Pradesh
+*   **Date of registration:** 2024-02-03
+
+### 2. Authorised Signatory ID (Pooja Agarwal)
+*   **Name:** Pooja Agarwal
+*   **Designation:** Owner
+*   **For business:** Star Electronics
+*   **ID no.:** SYN-ID-365512
+*   **Valid till:** 2029-03-03
+
+### 3. GST Registration Certificate (Star Electronics)
+*   **GSTIN:** 37NBLXS1145E1ZU
+*   **Legal name:** Pooja Agarwal (Prop. Star Electronics)
+*   **Trade name:** Star Electronics
+*   **Constitution:** Proprietorship
+*   **Address of principal place of business:** Shop/Unit 216, Nehru Nagar, Visakhapatnam, Andhra Pradesh - 762071
+*   **Date of liability:** 2017-01-08
+*   **Type of registration:** Regular
+
+### 4. Electricity Bill (Star Electronics)
+*   **Consumer no.:** 6982457282
+*   **Billed to:** Star Electronics
+*   **Supply address:** Shop/Unit 216, Nehru Nagar, Visakhapatnam, Andhra Pradesh - 762071
+*   **Bill date:** 2026-07-06
+*   **Units consumed:** 492
+*   **Amount due (INR):** 25,639
+

@@ -1,0 +1,26 @@
+# Local run of the production image (API + static frontend on one port).
+#   docker compose up --build        -> http://localhost:8000
+#
+# Linux: host networking lets the container reach the Ollama server that runs
+# natively on the host (localhost:11434, with the RTX 3060). On macOS/Windows
+# remove `network_mode: host`, add `ports: ["8000:8000"]` and set
+# UDYAM_OLLAMA_BASE_URL=http://host.docker.internal:11434.
+services:
+  app:
+    build: .
+    image: udyam-digital:local
+    network_mode: host
+    environment:
+      UDYAM_ENV: prod
+      UDYAM_LLM_PROVIDER: ${UDYAM_LLM_PROVIDER:-ollama}
+      UDYAM_OLLAMA_BASE_URL: ${UDYAM_OLLAMA_BASE_URL:-http://localhost:11434}
+      UDYAM_OLLAMA_MODEL: ${UDYAM_OLLAMA_MODEL:-qwen2.5:3b}
+      UDYAM_PUBLIC_BASE_URL: http://localhost:8000
+      UDYAM_CORS_ORIGINS: '["http://localhost:8000"]'
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - udyam-var:/var/lib/udyam
+    restart: unless-stopped
+
+volumes:
+  udyam-var: {}

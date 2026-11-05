@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --indic-stack: 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Kannada', 'Noto Sans Bengali',
+    'Noto Sans Gurmukhi', 'Noto Sans Malayalam', 'Noto Sans Gujarati', 'Nirmala UI', 'Mangal',
+    'Shruti', 'Latha', 'Gautami', 'Tunga', 'Vrinda', 'Kartika', 'Raavi';
+}
+
+/* Script-specific stacks so each language prefers its own Noto face. */
+html[lang='ta'] body { font-family: var(--font-inter), 'Noto Sans Tamil', 'Nirmala UI', 'Latha', system-ui, sans-serif; }
+html[lang='te'] body { font-family: var(--font-inter), 'Noto Sans Telugu', 'Nirmala UI', 'Gautami', system-ui, sans-serif; }
+html[lang='kn'] body { font-family: var(--font-inter), 'Noto Sans Kannada', 'Nirmala UI', 'Tunga', system-ui, sans-serif; }
+html[lang='bn'] body { font-family: var(--font-inter), 'Noto Sans Bengali', 'Nirmala UI', 'Vrinda', system-ui, sans-serif; }
+html[lang='pa'] body { font-family: var(--font-inter), 'Noto Sans Gurmukhi', 'Nirmala UI', 'Raavi', system-ui, sans-serif; }
+html[lang='ml'] body { font-family: var(--font-inter), 'Noto Sans Malayalam', 'Nirmala UI', 'Kartika', system-ui, sans-serif; }
+html[lang='gu'] body { font-family: var(--font-inter), 'Noto Sans Gujarati', 'Nirmala UI', 'Shruti', system-ui, sans-serif; }
+html[lang='hi'] body, html[lang='mr'] body { font-family: var(--font-inter), var(--font-deva), 'Noto Sans Devanagari', 'Nirmala UI', 'Mangal', system-ui, sans-serif; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  @apply bg-surface text-ink antialiased;
+  font-size: 16px;
+  line-height: 1.55;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+/* Indic scripts need a little more line height for stacked marks. */
+html:not([lang='en']) body { line-height: 1.7; }
+
+:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+@layer components {
+  .container-app { @apply mx-auto w-full max-w-2xl px-4 sm:px-6; }
+  .tap { @apply min-h-[44px] min-w-[44px]; }
+  .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+}

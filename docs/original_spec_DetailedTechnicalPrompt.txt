@@ -1,0 +1,1021 @@
+================================================================================
+PROJECT UDYAM DIGITAL: MASTER TECHNICAL IMPLEMENTATION PROMPT & SPECIFICATION
+ACCEL TELECOM / ACCEL BUSINESS (AIRTEL SYNC HACKATHON 2026 · ENTERPRISE TRACK A)
+================================================================================
+
+--------------------------------------------------------------------------------
+TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+1. EXECUTIVE SUMMARY & PROBLEM DEFINITION
+2. BUSINESS CONTEXT & FUNNEL BOTTLENECK ANALYSIS
+3. TARGET CUSTOMER SEGMENTS & RECOMMENDED BUNDLES
+4. COMPREHENSIVE DATASET SPECIFICATIONS & SAMPLES
+   4.1 Product Catalogue (`product_catalogue.csv`)
+   4.2 SMB Leads History (`smb_leads.csv`)
+   4.3 Mock GSTIN Registry (`mock_gstin_registry.csv`)
+   4.4 Mock Udyam Registry (`mock_udyam_registry.csv`)
+   4.5 Specimen KYC Document Suite (`kyc_documents/` & Planted Anomalies)
+5. KYC DOCUMENT EXTRACTION & VERIFICATION SPECIFICATION (`KycDetailsASked.txt`)
+   5.1 Document 1: Udyam Registration Certificate
+   5.2 Document 2: Authorised Signatory ID
+   5.3 Document 3: GST Registration Certificate
+   5.4 Document 4: Electricity Bill / Address Proof
+   5.5 Cross-Document & Cross-Registry Verification Matrix
+6. END-TO-END SYSTEM ARCHITECTURE & TECH STACK
+7. MODULE-BY-MODULE TECHNICAL IMPLEMENTATION SPECIFICATIONS
+   7.1 Module 1: Multilingual GenAI Conversational Advisor
+   7.2 Module 2: Interactive Quote & Dynamic Checkout Engine
+   7.3 Module 3: Smart KYC, OCR Pipeline & DPDP Compliance Engine
+   7.4 Module 4: Real-time Order Tracker & Provisioning Simulator
+   7.5 Module 5: ML Lead Propensity Scoring & Drop-off Triage
+   7.6 Module 6: Partner & Field Sales Back-Office Portal
+   7.7 Module 7: Stretch Goal - Voice & WhatsApp Conversational Interface
+8. DPDP ACT 2023 PRIVACY, CONSENT & SECURITY BLUEPRINT
+9. TESTING HARNESS & VALIDATION BENCHMARKS (K01–K12 SUITE)
+10. HACKATHON DELIVERABLES & SUBMISSION CHECKLIST
+
+================================================================================
+1. EXECUTIVE SUMMARY & PROBLEM DEFINITION
+================================================================================
+Project Udyam Digital is an enterprise-grade digital acquisition and onboarding
+platform engineered for Accel Telecom's B2B arm ("Accel Business", representing
+Airtel Business). 
+
+Accel Telecom dominates India's mobile market and ranks in the top-2 for home
+broadband. However, in India's massive ecosystem of over 6.3 Crore (63 million)
+Micro, Small, and Medium Enterprises (MSMEs)—ranging from local kirana stores,
+clinics, coaching centres, and CA firms to multi-outlet restaurants and small
+factories—Accel Business holds an unacceptably low market share.
+
+Today, Indian small business owners are forced into an archaic, disjointed,
+manual journey:
+- Discovery: Requires a physical visit by a field sales rep who pitches whatever
+  product earns them a commission that month.
+- Quotation: Takes 3 to 5 business days and arrives as an unintelligible PDF packed
+  with telecom SKUs and jargon.
+- KYC: Heavy paperwork requiring physical paper or unstructured email submissions
+  of GST certificates, Udyam registration certificates, electricity bills, and
+  signatory identification.
+- Provisioning & Activation: Averages 17.6 days, during which frustrated business
+  owners must call customer care 3 to 4 times to chase status.
+- Post-Sales: Every product (broadband, business SIMs, SIP trunk, cloud email) is
+  billed, serviced, and supported through separate siloed portals.
+
+THE CORE MISSION:
+Design, build, and deploy a production-ready, digital-first acquisition and
+instant onboarding journey that enables any Indian MSME owner to:
+1. Discover their ideal telecom + digital bundle in under 3 minutes via a conversational
+   GenAI advisor speaking their preferred Indian language (Hindi, Marathi, Gujarati,
+   Tamil, Telugu, Kannada, Bengali, Punjabi, Malayalam, or English).
+2. Review and customise an all-in-one transparent monthly quote with interactive
+   add-on toggles and clear contract terms.
+3. Complete Smart KYC in under 2 minutes through automated document OCR extraction,
+   instant verification against mock GSTIN and Udyam registries, and 100% compliant
+   DPDP Act 2023 digital consent.
+4. Track end-to-end installation and activation milestones in real-time through a
+   self-service tracker, reducing customer status chase calls to zero.
+5. Empower channel partners and field reps with an assisted-onboarding dashboard
+   and machine-learning propensity scoring to recover abandoned leads.
+
+================================================================================
+2. BUSINESS CONTEXT & FUNNEL BOTTLENECK ANALYSIS
+================================================================================
+An analysis of Q1 2026 data (`smb_leads.csv`, 5,000 synthetic SMB leads across
+Tier 1 and Tier 2 Indian cities) reveals catastrophic funnel friction:
+
+Stage                  Leads Reached   Stage Conversion   Cumulative Conversion
+--------------------------------------------------------------------------------
+1. Lead Generated          5,000            100.0%               100.0%
+2. Contacted               3,406             68.1%                68.1%
+3. Needs Assessed          1,974             58.0%                39.5%
+4. Quote Accepted            861             43.6%                17.2%
+5. KYC Complete              588             68.3%                11.8%
+6. Activated                 368             62.6%                 7.4%
+--------------------------------------------------------------------------------
+
+KEY FUNNEL INEFFICIENCIES & METRICS:
+- Overall Conversion: Only 7.36% of generated leads reach activation.
+- The Steepest Drop-off: Occurs between "Needs Assessed" and "Quote Accepted"
+  (only 43.6% proceed), directly followed by "Contacted" to "Needs Assessed" (58%).
+- Blended Customer Acquisition Cost (CAC): ₹15,000 per activated customer.
+- Median Monthly Bundle Value: ₹6,900 / month (micro businesses average ₹2,500 / month).
+- Payback Period: Currently over 2.2 to 6 months solely on gross revenue, before
+  accounting for network Capex and Opex.
+- Activation Cycle Time: 17.6 days from lead inception to service go-live.
+- Chasing Behavior: An average of 3.0 customer-initiated follow-up calls per lead.
+- The GSTIN Divide: Leads possessing an active GSTIN convert at 9.6%, whereas
+  leads without a GSTIN convert at an abysmal 2.0%.
+
+TOP ROOT-CAUSE DROP REASONS (Quantified from 4,632 dropped leads):
+1. Top-of-Funnel Dropouts:
+   - "Unreachable after 3 attempts": 805 leads (17.4%)
+   - "Owner had no time for a visit": 531 leads (11.5%)
+   - "Not interested on first call": 470 leads (10.1%)
+   - "Visit not scheduled by sales": 296 leads (6.4%)
+   -> Digital Solution: Eliminates physical visits. Owners engage on their own time
+      via a lightweight mobile web app or WhatsApp bot.
+2. Pricing & Quotation Dropouts:
+   - "Price too high": 414 leads (8.9%)
+   - "Quote too complex to understand": 206 leads (4.4%)
+   - "Quote took too long to arrive": 179 leads (3.9%)
+   -> Digital Solution: Instant transparent quote generation with modular tiers,
+      transparent monthly pricing, and zero hidden codes.
+3. KYC & Operational Bottlenecks:
+   - "Installation delayed beyond 21 days": 98 leads (2.1%)
+   - "Missing GST or Udyam document": 94 leads (2.0%)
+   - "Found paperwork too long": 79 leads (1.7%)
+   - "Authorised signatory not available": 53 leads (1.1%)
+   - "Document details did not match": 47 leads (1.0%)
+   -> Digital Solution: Smart OCR, camera upload, DigiLocker / registry auto-fill,
+      and instant cross-validation prevent dropped leads due to document fatigue.
+
+================================================================================
+3. TARGET CUSTOMER SEGMENTS & RECOMMENDED BUNDLES
+================================================================================
+The solution addresses four distinct MSME segments:
+
+1. SEGMENT: MICRO RETAIL & SERVICES (55% of MSME Base)
+   - Profile: Kirana stores, standalone pharmacies, unisex salons, bakeries, cafes.
+   - Current Reality: Owner's smartphone personal hotspot, consumer UPI QR code.
+   - Core Needs: Uninterrupted connectivity for UPI soundbox / POS terminals,
+     WhatsApp Business catalog for customer orders, basic billing software.
+   - Price Sensitivity: Very High (Target budget: ₹1,500 – ₹3,000 / month).
+   - Recommended Base Bundle:
+     * Connectivity: Biz 5G AirFiber 100 (P04 @ ₹899/mo) OR Biz Fibre 100 (P01 @ ₹999/mo)
+     * Mobile: 1–2x Business Postpaid 299 (P07 @ ₹299/line)
+     * Customer Channel: WhatsApp Business API Starter (P15 @ ₹999/mo)
+     * Operations: Cloud POS & Billing (P19 @ ₹599/mo)
+     * Optional Add-ons: Secure Wi-Fi with Guest Network (P22 @ ₹399/mo), Cloud CCTV (P23 @ ₹199/cam)
+
+2. SEGMENT: PROFESSIONAL OFFICES (25% of MSME Base)
+   - Profile: Dental & medical clinics, CA / tax consulting firms, law offices, coaching centres.
+   - Current Reality: Home broadband line, consumer Gmail/Yahoo accounts, loose pen-drives.
+   - Core Needs: 99.9% uptime, professional business email (@firmname.com), encrypted
+     cloud storage for client records, client calling line.
+   - Price Sensitivity: Medium (Target budget: ₹3,500 – ₹7,500 / month).
+   - Recommended Base Bundle:
+     * Connectivity: Biz Fibre 300 (P02 @ ₹1,499/mo) + Static IP (P11 @ ₹200/mo)
+     * Communication: Cloud Telephony / SIP Trunk (P12 @ ₹1,000/mo) + Business SMS 10k (P14 @ ₹1,500/mo)
+     * Productivity & Security: Cloud Email & Office Suite (P16 @ ₹125/user) + Endpoint Security (P20 @ ₹99/device) + Cloud Backup 1 TB (P17 @ ₹499/mo)
+
+3. SEGMENT: SMALL MULTI-SITE BUSINESSES (15% of MSME Base)
+   - Profile: 3–10 outlet restaurant chains, regional retail chains, logistics hubs.
+   - Current Reality: Multiple uncoordinated local ISP connections, separate bills, zero failover.
+   - Core Needs: Single consolidated monthly bill, automated 4G/5G failover for POS uptime,
+     centralised CCTV surveillance, SD-WAN interconnection.
+   - Price Sensitivity: Medium-Low (Target budget: ₹8,000 – ₹22,000 / month).
+   - Recommended Base Bundle:
+     * Connectivity: Biz Fibre 300 (P02 @ ₹1,499/site) + Backup 4G/5G Failover (P09 @ ₹499/site)
+     * Networking: Managed SD-WAN (P10 @ ₹2,500/site)
+     * Security & Surveillance: Managed Firewall (P21 @ ₹1,999/site) + Cloud CCTV (P23 @ ₹199/cam)
+     * Fleet / Transport: Fleet Tracker (P25 @ ₹199/vehicle)
+     * Communication: Toll-free Number 1800 (P13 @ ₹1,500/mo)
+
+4. SEGMENT: SMALL MANUFACTURERS (5% of MSME Base)
+   - Profile: Auto-ancillary workshops, plastic moulders, textile weavers, packaging units.
+   - Current Reality: Basic local broadband or unstable wireless link, unmonitored plant floor.
+   - Core Needs: Guaranteed 1:1 symmetric bandwidth (Leased Line), IoT machine monitoring,
+     secure ERP connectivity.
+   - Price Sensitivity: Low (Target budget: ₹12,000 – ₹40,000+ / month).
+   - Recommended Base Bundle:
+     * Connectivity: Internet Leased Line 20 Mbps (P05 @ ₹8,000/mo) or Leased Line 100 Mbps (P06 @ ₹25,000/mo)
+     * IoT & Telemetry: Machine Monitoring IoT (P24 @ ₹149/device)
+     * Security: Managed Firewall (P21 @ ₹1,999/mo) + Endpoint Security (P20 @ ₹99/device)
+     * Fleet: Fleet Tracker (P25 @ ₹199/vehicle)
+
+================================================================================
+4. COMPREHENSIVE DATASET SPECIFICATIONS & SAMPLES
+================================================================================
+The project directory `/home/jack/Downloads/Airtel/YTL_TrackA_Udyam_Digital_Data`
+contains 4 synthetic data files and 1 directory of 47 specimen KYC document images.
+
+--------------------------------------------------------------------------------
+4.1 PRODUCT CATALOGUE (`product_catalogue.csv`)
+--------------------------------------------------------------------------------
+Total Rows: 25 products.
+Primary Key: `product_id` (P01 through P25).
+
+Field Schema & Business Rules:
+- `product_id`: Unique identifier (string, e.g., 'P01').
+- `category`: Product grouping: Connectivity, Communication, Cloud & Productivity, Security, IoT & Physical.
+- `product_name`: Commercial product name.
+- `description`: Plain-English specification of speed, storage, or capability.
+- `unit`: Billing dimension: 'per site', 'per line', 'per user', 'per device', 'per counter', 'per camera', 'per channel', 'per number', 'per pack'.
+- `price_min_inr_per_month`: Minimum monthly rental (INR).
+- `price_max_inr_per_month`: Maximum monthly rental (INR).
+- `one_time_setup_inr`: Mandatory upfront hardware / installation fee (INR).
+- `min_contract_months`: Lock-in period (1, 3, 6, 12, or 24 months).
+- `available_city_tiers`: Semicolon-separated city tiers where feasible ('1;2' or '1').
+- `min_employees`: Minimum staff size required for eligibility (1, 3, 5, 10, or 25).
+- `min_sites`: Minimum operational locations (1 or 3).
+- `requires_gstin`: 'Y' if a valid active GSTIN is mandatory; 'N' if sole proprietorship / Aadhaar suffices.
+- `requires_one_of`: Pipe-separated prerequisite product IDs required in the same cart (e.g., 'P01|P02|P03|P05|P06').
+- `typical_install_days`: SLA in calendar days from KYC clearance to activation.
+- `target_segments`: Semicolon-separated target codes ('micro', 'prof', 'multi', 'mfg').
+
+REPRESENTATIVE DATA SAMPLES:
+
+Sample 1: Connectivity (Broadband)
+{
+  "product_id": "P01",
+  "category": "Connectivity",
+  "product_name": "Biz Fibre 100",
+  "description": "Business fibre broadband, 100 Mbps, unlimited data",
+  "unit": "per site",
+  "price_min_inr_per_month": 999,
+  "price_max_inr_per_month": 1199,
+  "one_time_setup_inr": 0,
+  "min_contract_months": 12,
+  "available_city_tiers": "1;2",
+  "min_employees": 1,
+  "min_sites": 1,
+  "requires_gstin": "N",
+  "requires_one_of": null,
+  "typical_install_days": 5,
+  "target_segments": "micro;prof"
+}
+
+Sample 2: Connectivity (Leased Line - High Enterprise)
+{
+  "product_id": "P05",
+  "category": "Connectivity",
+  "product_name": "Internet Leased Line 20",
+  "description": "Dedicated 1:1 internet leased line, 20 Mbps symmetric, 99.9% SLA",
+  "unit": "per site",
+  "price_min_inr_per_month": 8000,
+  "price_max_inr_per_month": 12000,
+  "one_time_setup_inr": 10000,
+  "min_contract_months": 12,
+  "available_city_tiers": "1;2",
+  "min_employees": 10,
+  "min_sites": 1,
+  "requires_gstin": "Y",
+  "requires_one_of": null,
+  "typical_install_days": 21,
+  "target_segments": "mfg;multi"
+}
+
+Sample 3: Dependent Add-on (Managed SD-WAN)
+{
+  "product_id": "P10",
+  "category": "Connectivity",
+  "product_name": "Managed SD-WAN",
+  "description": "Application-aware routing, centralised policy, zero-touch provisioning",
+  "unit": "per site",
+  "price_min_inr_per_month": 2500,
+  "price_max_inr_per_month": 3500,
+  "one_time_setup_inr": 5000,
+  "min_contract_months": 24,
+  "available_city_tiers": "1;2",
+  "min_employees": 10,
+  "min_sites": 3,
+  "requires_gstin": "Y",
+  "requires_one_of": "P01|P02|P03|P05|P06",
+  "typical_install_days": 14,
+  "target_segments": "multi"
+}
+
+Sample 4: Communication (WhatsApp Business API)
+{
+  "product_id": "P15",
+  "category": "Communication",
+  "product_name": "WhatsApp Business API Starter",
+  "description": "Verified green tick, 1,000 free service convos/month, chatbot runtime",
+  "unit": "per account",
+  "price_min_inr_per_month": 999,
+  "price_max_inr_per_month": 1499,
+  "one_time_setup_inr": 0,
+  "min_contract_months": 3,
+  "available_city_tiers": "1;2",
+  "min_employees": 1,
+  "min_sites": 1,
+  "requires_gstin": "Y",
+  "requires_one_of": null,
+  "typical_install_days": 3,
+  "target_segments": "micro;prof;multi"
+}
+
+Sample 5: IoT & Security (Cloud CCTV)
+{
+  "product_id": "P23",
+  "category": "IoT & Physical",
+  "product_name": "Cloud CCTV",
+  "description": "Full HD IP camera, 7-day cloud recording, motion alerts, mobile app",
+  "unit": "per camera",
+  "price_min_inr_per_month": 199,
+  "price_max_inr_per_month": 299,
+  "one_time_setup_inr": 1800,
+  "min_contract_months": 12,
+  "available_city_tiers": "1;2",
+  "min_employees": 1,
+  "min_sites": 1,
+  "requires_gstin": "N",
+  "requires_one_of": "P01|P02|P03|P04|P05|P06",
+  "typical_install_days": 4,
+  "target_segments": "micro;multi;mfg"
+}
+
+--------------------------------------------------------------------------------
+4.2 SMB LEADS HISTORY (`smb_leads.csv`)
+--------------------------------------------------------------------------------
+Total Rows: 5,000 synthetic SMB leads.
+Primary Key: `lead_id` (L00001 to L05000).
+
+40 Field Attributes:
+- Lead Metadata: `lead_id`, `created_date`, `lead_source` (Field sales, Website form, Channel partner, Inbound call, Referral, WhatsApp campaign).
+- Business Profile: `business_name`, `business_type`, `segment`, `city`, `city_tier`, `state`, `preferred_language`.
+- Scale: `employee_count`, `num_sites`, `annual_turnover_band` ('under 40 lakh', '40 lakh - 1.5 cr', '1.5 - 5 cr', 'above 5 cr').
+- Regulatory Identifiers: `has_gstin`, `gstin`, `has_udyam`, `udyam_number`.
+- Telecom Baseline: `current_internet`, `current_provider`, `monthly_telecom_spend_inr`, `products_of_interest`.
+- Contact Info: `contact_name`, `contact_role` (Owner, Manager, Partner, Director, Office admin).
+- Funnel Milestones: `stage_reached`, `outcome` ('Activated', 'Dropped'), `drop_reason`.
+- Stage Timestamps: `contacted_date`, `needs_assessed_date`, `quote_accepted_date`, `kyc_complete_date`, `activated_date`.
+- Operational Metrics: `days_lead_to_activation`, `customer_follow_up_calls`.
+- Commercials (for Activated): `bundle_products`, `monthly_bundle_value_inr`, `one_time_setup_inr`, `contract_months`.
+- Post-Activation Economics: `churned_within_6_months` ('Y', 'N'), `nps_score` (0–10), `acquisition_cost_inr`.
+
+REPRESENTATIVE DATA SAMPLES:
+
+Sample 1: Dropped Lead (L00001 - Lost at KYC)
+{
+  "lead_id": "L00001",
+  "created_date": "2026-05-29",
+  "lead_source": "Field sales",
+  "business_name": "Balaji Dental Care LLP",
+  "business_type": "Dental clinic",
+  "segment": "Professional offices",
+  "city": "Kochi",
+  "city_tier": 2,
+  "state": "Kerala",
+  "preferred_language": "Malayalam",
+  "employee_count": 20,
+  "num_sites": 1,
+  "annual_turnover_band": "40 lakh - 1.5 cr",
+  "has_gstin": "Y",
+  "gstin": "32TTNXB7384T1ZW",
+  "has_udyam": "Y",
+  "udyam_number": "UDYAM-KL-00-3078801",
+  "current_internet": "Business broadband",
+  "current_provider": "Competitor B",
+  "monthly_telecom_spend_inr": 3050,
+  "products_of_interest": "P02;P12",
+  "contact_name": "Prakash Shah",
+  "contact_role": "Manager",
+  "stage_reached": "KYC complete",
+  "outcome": "Dropped",
+  "drop_reason": "Installation delayed beyond 21 days",
+  "contacted_date": "2026-05-30",
+  "needs_assessed_date": "2026-06-04",
+  "quote_accepted_date": "2026-06-10",
+  "kyc_complete_date": "2026-06-11",
+  "activated_date": null,
+  "days_lead_to_activation": null,
+  "customer_follow_up_calls": 4,
+  "bundle_products": null,
+  "monthly_bundle_value_inr": null,
+  "one_time_setup_inr": null,
+  "contract_months": null,
+  "churned_within_6_months": null,
+  "nps_score": null,
+  "acquisition_cost_inr": 4030
+}
+
+Sample 2: Activated Lead (L00002 - Successful Digital Journey)
+{
+  "lead_id": "L00002",
+  "created_date": "2026-05-12",
+  "lead_source": "Website form",
+  "business_name": "Saffron Bakers",
+  "business_type": "Bakery",
+  "segment": "Micro retail & services",
+  "city": "Ludhiana",
+  "city_tier": 2,
+  "state": "Punjab",
+  "preferred_language": "Punjabi",
+  "employee_count": 3,
+  "num_sites": 1,
+  "annual_turnover_band": "1.5 - 5 cr",
+  "has_gstin": "Y",
+  "gstin": "03PJNXS4821G1ZB",
+  "has_udyam": "N",
+  "udyam_number": null,
+  "current_internet": "Mobile hotspot",
+  "current_provider": "Competitor B",
+  "monthly_telecom_spend_inr": 1350,
+  "products_of_interest": "P14;P18;P23",
+  "contact_name": "Sneha Rao",
+  "contact_role": "Owner",
+  "stage_reached": "Activated",
+  "outcome": "Activated",
+  "drop_reason": null,
+  "contacted_date": "2026-05-16",
+  "needs_assessed_date": "2026-05-19",
+  "quote_accepted_date": "2026-05-24",
+  "kyc_complete_date": "2026-05-26",
+  "activated_date": "2026-05-31",
+  "days_lead_to_activation": 19.0,
+  "customer_follow_up_calls": 3,
+  "bundle_products": "P01x1;P07x2;P19x1",
+  "monthly_bundle_value_inr": 2620.0,
+  "one_time_setup_inr": 2500.0,
+  "contract_months": 12.0,
+  "churned_within_6_months": "N",
+  "nps_score": 9.0,
+  "acquisition_cost_inr": 720
+}
+
+--------------------------------------------------------------------------------
+4.3 MOCK GSTIN REGISTRY (`mock_gstin_registry.csv`)
+--------------------------------------------------------------------------------
+Total Records: 3,534 registered taxpayers.
+Status Breakdown: Active (3,266), Cancelled (167), Suspended (101).
+Constitutions: Proprietorship (2,443), Private Limited Company (631), LLP (460).
+
+Schema:
+- `gstin`: 15-character formatted GSTIN (Checksum valid, synthetic entity code 'X').
+- `legal_name`: Registered legal entity name.
+- `trade_name`: Operational trade name.
+- `constitution`: Legal structure.
+- `principal_place_of_business`: Full registered address with PIN code.
+- `state`: Operating State.
+- `registration_date`: Date registered with GSTN (YYYY-MM-DD).
+- `status`: 'Active', 'Cancelled', 'Suspended'.
+
+REPRESENTATIVE DATA SAMPLES:
+
+Sample 1: Active Proprietorship (Matching K12 Star Electronics)
+{
+  "gstin": "37NBLXS1145E1ZU",
+  "legal_name": "Pooja Agarwal (Prop. Star Electronics)",
+  "trade_name": "Star Electronics",
+  "constitution": "Proprietorship",
+  "principal_place_of_business": "Shop/Unit 216, Nehru Nagar, Visakhapatnam, Andhra Pradesh - 762071",
+  "state": "Andhra Pradesh",
+  "registration_date": "2017-01-08",
+  "status": "Active"
+}
+
+Sample 2: Cancelled Taxpayer (Matching K01 Test Case)
+{
+  "gstin": "37IHKXV5167L1ZS",
+  "legal_name": "Neha Kaur (Prop. Vindhya Tours & Travels)",
+  "trade_name": "Vindhya Tours & Travels",
+  "constitution": "Proprietorship",
+  "principal_place_of_business": "Shop/Unit 1, Tech Park Road, Visakhapatnam, Andhra Pradesh - 118383",
+  "state": "Andhra Pradesh",
+  "registration_date": "2025-06-07",
+  "status": "Cancelled"
+}
+
+--------------------------------------------------------------------------------
+4.4 MOCK UDYAM REGISTRY (`mock_udyam_registry.csv`)
+--------------------------------------------------------------------------------
+Total Records: 2,723 MSME registrations.
+Enterprise Types: Micro (1,833), Small (737), Medium (153).
+Major Activities: Trading (1,678), Services (787), Manufacturing (258).
+
+Schema:
+- `udyam_number`: MSME Registration Number (`UDYAM-[STATE]-00-[7 DIGITS]`).
+- `enterprise_name`: Registered business title.
+- `enterprise_type`: 'Micro', 'Small', 'Medium'.
+- `major_activity`: 'Trading', 'Services', 'Manufacturing'.
+- `nic_description`: Industry classification.
+- `state`: State.
+- `city`: City.
+- `date_of_registration`: Date registered (YYYY-MM-DD).
+
+REPRESENTATIVE DATA SAMPLES:
+
+Sample 1: Micro Service Enterprise (Matching K12 Star Electronics)
+{
+  "udyam_number": "UDYAM-AP-00-5186772",
+  "enterprise_name": "Star Electronics",
+  "enterprise_type": "Micro",
+  "major_activity": "Services",
+  "nic_description": "Electronics repair and servicing",
+  "state": "Andhra Pradesh",
+  "city": "Visakhapatnam",
+  "date_of_registration": "2021-10-17"
+}
+
+Sample 2: Micro Dental Enterprise
+{
+  "udyam_number": "UDYAM-KL-00-3078801",
+  "enterprise_name": "Balaji Dental Care LLP",
+  "enterprise_type": "Micro",
+  "major_activity": "Services",
+  "nic_description": "Dental clinic",
+  "state": "Kerala",
+  "city": "Kochi",
+  "date_of_registration": "2023-12-25"
+}
+
+--------------------------------------------------------------------------------
+4.5 SPECIMEN KYC DOCUMENT SUITE (`kyc_documents/`) & PLANTED ANOMALIES
+--------------------------------------------------------------------------------
+Contains 47 specimen document images across 12 test applicants (K01 to K12):
+- Address proofs: 12 images (`Kxx_address_proof.png`)
+- GST certificates: 12 images (`Kxx_gst_certificate.png`)
+- Signatory IDs: 12 images (`Kxx_signatory_id.png`)
+- Udyam certificates: 11 images (`Kxx_udyam_certificate.png` - K05 missing)
+
+The Smart KYC engine must be benchmarked against planted anomalies:
+- K01 (Vindhya Tours): GSTIN `37IHKXV5167L1ZS` is CANCELLED in registry. Udyam number missing on certificate. Signatory designation is 'Office admin'.
+- K02 (Harmony Dental): GST certificate image is cropped/unreadable (missing GSTIN field).
+- K03 (Ganesh Woodcraft): GSTIN `27XUIXGO767D1ZP` not found in mock GSTIN registry.
+- K04 (Saffron Dental): GST certificate image missing / unreadable.
+- K05 (Balaji Realty): Udyam certificate file is missing entirely.
+- K06 (Saffron Unisex Salon): GSTIN has typo character 'O' instead of '0' (`O8YKZXS8189L1Z0`).
+- K07 (Neelgiri Physio): Legal entity mismatch: GST legal name indicates 'Neha Banerjee (Prop. Shri Physio Clinic)' while Trade name and Udyam indicate 'Neelgiri Physio Clinic'.
+- K08 (Green Leaf Legal): Signatory designation is 'Office admin' rather than authorized partner/owner.
+- K09 (Kaveri Insurance): Signatory is 'Office admin' instead of proprietor/authorized partner.
+- K10 (Kaveri Stays LLP): GSTIN `27QHIXKO658U1ZL` not in mock GSTIN registry.
+- K11 (Trinity Bake House): Address proof electricity bill date is `2025-10-31`, violating the 90-day recency rule against reference date `2026-07-15` (>250 days old).
+- K12 (Star Electronics): GOLDEN BENCHMARK. Completely clean! Active GSTIN, valid Udyam, Owner signatory ID, bill dated 2026-07-06 (<90 days), all names and addresses match perfectly.
+
+================================================================================
+5. KYC DOCUMENT EXTRACTION & VERIFICATION SPECIFICATION (`KycDetailsASked.txt`)
+================================================================================
+As documented in `/home/jack/Downloads/Airtel/YTL_TrackA_Udyam_Digital_Data/KycDetailsASked.txt`,
+the Smart KYC system must extract, parse, validate, and verify the following exact
+fields across the 4 document categories:
+
+--------------------------------------------------------------------------------
+5.1 DOCUMENT 1: UDYAM REGISTRATION CERTIFICATE
+--------------------------------------------------------------------------------
+Specimen Reference: Star Electronics (`K12_udyam_certificate.png`)
+Required Extracted Fields:
+1. `udyam_reg_number`: Udyam registration number (Regex: `^UDYAM-[A-Z]{2}-00-\d{7}$`).
+   * Benchmark value: `UDYAM-AP-00-5186772`
+2. `enterprise_name`: Exact commercial name of enterprise.
+   * Benchmark value: `Star Electronics`
+3. `major_activity`: Broad category of operation ('Services', 'Trading', 'Manufacturing').
+   * Benchmark value: `Services`
+4. `city`: City of registration.
+   * Benchmark value: `Visakhapatnam`
+5. `state`: State of registration.
+   * Benchmark value: `Andhra Pradesh`
+6. `date_of_registration`: Date certificate was issued (YYYY-MM-DD).
+   * Benchmark value: `2024-02-03`
+
+--------------------------------------------------------------------------------
+5.2 DOCUMENT 2: AUTHORISED SIGNATORY ID
+--------------------------------------------------------------------------------
+Specimen Reference: Pooja Agarwal (`K12_signatory_id.png`)
+Required Extracted Fields:
+1. `signatory_name`: Full legal name of individual executing the order.
+   * Benchmark value: `Pooja Agarwal`
+2. `designation`: Role within business ('Owner', 'Partner', 'Director', 'Manager', 'Office admin').
+   * Benchmark value: `Owner`
+   * Rule: Must be authorized ('Owner', 'Partner', 'Director', or designated 'Manager').
+3. `for_business`: Name of enterprise signatory represents.
+   * Benchmark value: `Star Electronics`
+4. `id_number`: Government/Synthetic ID number (`SYN-ID-XXXXXX`).
+   * Benchmark value: `SYN-ID-365512`
+5. `valid_till`: Expiry date of identification document (YYYY-MM-DD).
+   * Benchmark value: `2029-03-03`
+   * Rule: Expiration date must be greater than system date `2026-07-15`.
+
+--------------------------------------------------------------------------------
+5.3 DOCUMENT 3: GST REGISTRATION CERTIFICATE
+--------------------------------------------------------------------------------
+Specimen Reference: Star Electronics (`K12_gst_certificate.png`)
+Required Extracted Fields:
+1. `gstin`: 15-character alphanumeric GSTIN.
+   * Benchmark value: `37NBLXS1145E1ZU`
+   * Rule: Length 15, valid Indian state code prefix (e.g. '37'), valid checksum.
+2. `legal_name`: Legal tax entity name.
+   * Benchmark value: `Pooja Agarwal (Prop. Star Electronics)`
+3. `trade_name`: Commercial trading name.
+   * Benchmark value: `Star Electronics`
+4. `constitution`: Legal structure ('Proprietorship', 'Limited Liability Partnership', 'Private Limited Company').
+   * Benchmark value: `Proprietorship`
+5. `address_principal_place_of_business`: Registered physical place of business.
+   * Benchmark value: `Shop/Unit 216, Nehru Nagar, Visakhapatnam, Andhra Pradesh - 762071`
+6. `date_of_liability`: Date tax liability commenced (YYYY-MM-DD).
+   * Benchmark value: `2017-01-08`
+7. `type_of_registration`: Tax registration category ('Regular', 'Composition').
+   * Benchmark value: `Regular`
+
+--------------------------------------------------------------------------------
+5.4 DOCUMENT 4: ELECTRICITY BILL / ADDRESS PROOF
+--------------------------------------------------------------------------------
+Specimen Reference: Star Electronics (`K12_address_proof.png`)
+Required Extracted Fields:
+1. `consumer_number`: Utility connection account number (Numeric).
+   * Benchmark value: `6982457282`
+2. `billed_to`: Name of entity or proprietor billed on invoice.
+   * Benchmark value: `Star Electronics`
+3. `supply_address`: Physical service delivery address with PIN code.
+   * Benchmark value: `Shop/Unit 216, Nehru Nagar, Visakhapatnam, Andhra Pradesh - 762071`
+4. `bill_date`: Invoice generation date (YYYY-MM-DD).
+   * Benchmark value: `2026-07-06`
+5. `units_consumed`: Monthly electricity consumption (kWh).
+   * Benchmark value: `492`
+6. `amount_due_inr`: Total invoice billing amount in Indian Rupees.
+   * Benchmark value: `25,639`
+
+--------------------------------------------------------------------------------
+5.5 CROSS-DOCUMENT & CROSS-REGISTRY VERIFICATION MATRIX
+--------------------------------------------------------------------------------
+The Smart KYC engine must execute automated triangulation checks:
+1. Recency Rule:
+   `bill_date` on address proof must be within 90 days of reference date `2026-07-15`.
+   Formula: `(Date('2026-07-15') - Date(bill_date)).days <= 90`.
+   If days > 90 -> REJECT (Status: Expired Address Proof; Trigger re-upload).
+2. Entity Identity Consistency:
+   Fuzzy string matching (Token Sort Ratio >= 85%) across:
+   - `trade_name` (GST Certificate)
+   - `enterprise_name` (Udyam Certificate)
+   - `for_business` (Signatory ID)
+   - `billed_to` (Electricity Bill)
+3. Signatory Authority Check:
+   - For Proprietorship: `signatory_name` must match the proprietor name in GST `legal_name`
+     (e.g., "Pooja Agarwal" matches "Pooja Agarwal (Prop. Star Electronics)").
+   - For LLP / Pvt Ltd: Signatory must hold designation 'Partner' or 'Director'. If
+     designation is 'Office admin', reject or flag for Board Resolution / Authorization letter.
+4. Address Consistency:
+   Fuzzy address match between `supply_address` (Address Proof) and
+   `address_principal_place_of_business` (GST Certificate). PIN code must match exactly.
+5. Mock Registry Lookups:
+   - GSTIN Query: Must return record with `status == 'Active'`. If 'Cancelled' or
+     'Suspended' -> REJECT with regulatory notice.
+   - Udyam Query: Must verify registration exists and entity status is valid.
+
+================================================================================
+6. END-TO-END SYSTEM ARCHITECTURE & TECH STACK
+================================================================================
+The solution is structured as a modern, decoupled, cloud-ready architecture:
+
+```
++------------------------------------------------------------------------------------+
+|                         CLIENT ACCESS CHANNELS (MOBILE-FIRST)                      |
+|  +------------------------------+  +-----------------------+  +-----------------+  |
+|  | Next.js / React Web App (PWA)|  | WhatsApp Business Bot |  | Partner Portal  |  |
+|  | (Owner Self-Service Portal)  |  | (Conversational Flow) |  | (Sales Dashboard|  |
++--+--------------+---------------+--+-----------+-----------+--+--------+--------+--+
+                  |                              |                       |
+                  +-----------------------+------+-----------------------+
+                                          | REST / JSON / WebSockets
++-----------------------------------------v------------------------------------------+
+|                              APPLICATION BACKEND ENGINE                            |
+|                            (FastAPI / Python 3.10+ Runtime)                        |
+|                                                                                    |
+|  +------------------------+  +------------------------+  +----------------------+  |
+|  | Advisor Session Mgr    |  | Dynamic Pricing Engine |  | Order State Machine  |  |
+|  | - Conversation State   |  | - Rule-based Validator |  | - Milestone Tracker  |  |
+|  | - Context Memory       |  | - Add-on Bundler       |  | - SLA Calculator     |  |
+|  +-----------+------------+  +-----------+------------+  +----------+-----------+  |
+|              |                           |                          |              |
+|  +-----------v------------+  +-----------v------------+  +----------v-----------+  |
+|  | GenAI LLM Orchestrator |  | DPDP Consent & Audit   |  | Propensity ML Engine |  |
+|  | - Multilingual Prompts |  | - Consent Log Store    |  | - Random Forest Model|  |
+|  | - Tool Calling / RAG   |  | - Token Redactor / PII |  | - Lead Triage Scorer |  |
+|  +------------------------+  +------------------------+  +----------------------+  |
++-----------------------------------------+------------------------------------------+
+                                          |
++-----------------------------------------v------------------------------------------+
+|                     SMART KYC & VERIFICATION SUBSYSTEM                             |
+|                                                                                    |
+|  +-----------------------+  +-------------------------+  +----------------------+  |
+|  | Document OCR Pipeline |  | Field Extractor / Regex |  | Cross-Check Validator|  |
+|  | (Tesseract / EasyOCR /|  | - GSTIN / Udyam Parsers |  | - Fuzzy String Match |  |
+|  |  Vision Transformer)  |  | - Date / PIN Extractors |  | - 90-Day Recency Chk |  |
+|  +-----------+-----------+  +------------+------------+  +----------+-----------+  |
+|              |                           |                          |              |
++--------------+---------------------------+--------------------------+--------------+
+                                          |
++-----------------------------------------v------------------------------------------+
+|                        PERSISTENCE & REGISTRY MOCKS                                |
+|  +-----------------------+  +-------------------------+  +----------------------+  |
+|  | mock_gstin_registry   |  | mock_udyam_registry     |  | SQLite / PostgreSQL  |  |
+|  | (3,534 Taxpayers)     |  | (2,723 MSME Records)    |  | (Orders, Leads, Logs)|  |
+|  +-----------------------+  +-------------------------+  +----------------------+  |
++------------------------------------------------------------------------------------+
+```
+
+RECOMMENDED TECH STACK:
+- Frontend: Next.js 14 / React 18, Tailwind CSS, Lucide Icons, Framer Motion (for
+  smooth mobile transitions), HTML5 Camera API / Dropzone.
+- Backend: Python 3.10+, FastAPI (high throughput asynchronous API), Pydantic v2
+  for data validation and schemas.
+- AI & LLM Integration: OpenAI GPT-4o / Anthropic Claude / Google Gemini API or
+  local Ollama/Llama-3 model for multilingual conversational intelligence.
+- OCR & Computer Vision: Tesseract OCR (with `pytesseract`) + OpenCV (for image
+  preprocessing: deskewing, thresholding, contrast enhancement).
+- Machine Learning: Scikit-Learn, Pandas, NumPy, XGBoost / Random Forest (trained
+  on `smb_leads.csv` to compute propensity score).
+- Database & Persistence: SQLite (zero-config local hackathon deployment) or
+  PostgreSQL with SQLAlchemy 2.0 ORM.
+
+================================================================================
+7. MODULE-BY-MODULE TECHNICAL IMPLEMENTATION SPECIFICATIONS
+================================================================================
+
+--------------------------------------------------------------------------------
+7.1 MODULE 1: MULTILINGUAL GENAI CONVERSATIONAL ADVISOR
+--------------------------------------------------------------------------------
+Purpose: Replace the slow, biased physical sales visit with an empathetic,
+intelligent conversational advisor accessible on mobile in 10 Indian languages.
+
+Core Functional Requirements:
+1. Multilingual Support: Full conversational capability in Hindi, Marathi, Gujarati,
+   Tamil, Telugu, Kannada, Bengali, Punjabi, Malayalam, and English.
+2. Discovery Conversation State Machine: Conduct an interactive, natural 4-question
+   discovery flow:
+   - Question 1: Nature of business (e.g. Retail, Healthcare, Professional, Manufacturing).
+   - Question 2: Scale of operations (Number of employees, single vs multi-site, footfall).
+   - Question 3: Current connectivity & pain points (Hotspot, home broadband, slow UPI,
+     client communication issues, downtime).
+   - Question 4: Monthly budget & regulatory registrations (Has GSTIN? Has Udyam?).
+3. Rule-Compliant Recommendation Engine:
+   - Match business profile against `product_catalogue.csv` eligibility criteria:
+     * Check `min_employees` <= business employee count.
+     * Check `min_sites` <= business site count.
+     * Check `requires_gstin`: If business lacks GSTIN, filter out P03, P05, P06,
+       P10, P12, P13, P14, P15, P21, P24.
+     * Enforce prerequisites in `requires_one_of` (e.g., never recommend P09 Failover
+       or P23 CCTV without a base broadband/leased line).
+4. Plain-Language Value Rationale:
+   - Output recommendations without telecom jargon.
+   - Example rationale: "Because you run a busy retail pharmacy with 3 billing counters,
+     we recommend Biz Fibre 100 with 4G Failover so your UPI payments never drop during
+     a rush, paired with WhatsApp Business API to automate prescription re-orders."
+
+LLM System Prompt Specification:
+```text
+You are 'Airtel Udyam Sathi', an expert AI business advisor for Accel Telecom / Airtel Business.
+Your mission is to help Indian small business owners (kirana owners, doctors, CAs, retailers)
+find the perfect telecom and digital tools bundle in under 3 minutes.
+Communicate warmly, respectfully, and clearly in the user's chosen language (Hindi, Hinglish,
+or regional languages). Avoid complex telecom acronyms like SD-WAN, SIP, or Leased Lines without
+explaining what they actually do for the owner's revenue and peace of mind.
+Always adhere strictly to product eligibility rules from the official Accel catalogue:
+- If the owner has no GSTIN, never recommend products requiring GSTIN (P03, P05, P06, P10, P12, P13, P14, P15, P21, P24).
+- Ensure required base connectivity is included before recommending dependent add-ons.
+- Always provide a clear, all-inclusive monthly price breakdown and explain why each product was selected.
+```
+
+--------------------------------------------------------------------------------
+7.2 MODULE 2: INTERACTIVE QUOTE & DYNAMIC CHECKOUT ENGINE
+--------------------------------------------------------------------------------
+Purpose: Replace the delayed 3–5 day confusing PDF quote with an instant, interactive,
+transparent digital checkout.
+
+Core Functional Requirements:
+1. Single Transparent Monthly Bill:
+   - Real-time cart calculation summing `price_min_inr_per_month` (or selected tier price).
+   - Clear distinction between Recurring Monthly Charges and One-time Hardware/Setup Fees
+     (`one_time_setup_inr`).
+   - Contract Length Selector: 1, 3, 6, 12, or 24 months, with dynamic multi-month
+     commitment discount display (e.g., 5% discount on 12-month commitment, 10% on 24-month).
+2. Modular Add-on Toggles:
+   - Interactive UI toggles allowing owners to add or remove recommended products
+     (e.g., toggle Cloud CCTV cameras from 1 to 4, toggle WhatsApp Business API on/off).
+   - Real-time dependency validation: If user untoggles Biz Fibre, warn and auto-disable
+     dependent products (Failover, Managed Firewall, Cloud CCTV).
+3. Eligibility Gatekeeper:
+   - If user attempts to add a GSTIN-required product (e.g. WhatsApp API P15) but
+     indicated `has_gstin = 'N'`, display a helpful banner: "Requires GSTIN. Don't worry!
+     Our Smart KYC advisor can guide you to register for Udyam/GST in 1 click."
+4. Instant Quote Summary:
+   - Generate a clean 1-page mobile-friendly digital quote summary with a sharable link
+     or downloadable PDF containing transparent pricing, GST breakdown (18%), and SLA terms.
+
+--------------------------------------------------------------------------------
+7.3 MODULE 3: SMART KYC, OCR PIPELINE & DPDP COMPLIANCE ENGINE
+--------------------------------------------------------------------------------
+Purpose: Transform the manual, paper-heavy KYC process into a seamless 2-minute digital
+verification pipeline while strictly adhering to India's DPDP Act, 2023.
+
+Core Functional Requirements:
+1. Document Ingestion:
+   - Responsive file upload supporting smartphone camera capture and image upload (PNG, JPG, PDF)
+     for the 4 mandatory document types:
+     * GST Registration Certificate
+     * Udyam Registration Certificate
+     * Authorised Signatory ID
+     * Address Proof / Electricity Bill
+2. OCR Extraction Pipeline:
+   - Image Preprocessing: Grayscale conversion, Otsu thresholding, morphological deskewing
+     via OpenCV to maximize OCR accuracy.
+   - Text Recognition: Tesseract OCR (`--oem 1 --psm 6`) or EasyOCR text detection.
+   - Regex & Pattern Parsers for all target fields defined in `KycDetailsASked.txt`.
+3. Automated Regulatory Lookups:
+   - Mock GSTIN API: Endpoint `/api/v1/kyc/gstin-lookup/{gstin}` querying `mock_gstin_registry.csv`.
+     Returns: `legal_name`, `trade_name`, `constitution`, `address`, `status`.
+     Validation: Flag immediately if `status != 'Active'`.
+   - Mock Udyam API: Endpoint `/api/v1/kyc/udyam-lookup/{udyam_no}` querying `mock_udyam_registry.csv`.
+     Returns: `enterprise_name`, `enterprise_type`, `major_activity`, `city`, `state`.
+4. Automated Triangulation & Cross-Validation:
+   - Verification Check 1 (Bill Recency): Reject if address proof bill date is older
+     than 90 days from reference date `2026-07-15`.
+   - Verification Check 2 (Name Matching): Fuzzy match (`difflib.SequenceMatcher` or
+     `RapidFuzz`) between GST trade name, Udyam enterprise name, and bill recipient.
+   - Verification Check 3 (Signatory Authority): Check if signatory name matches
+     proprietor name in GST legal name (for proprietorships) or holds valid title.
+   - Verification Check 4 (Address Proximity): Verify PIN code and state match between
+     GST certificate and electricity bill.
+5. DPDP Act 2023 Consent & Data Minimisation:
+   - Explicit Consent Screen: Clear, unambiguous consent modal available in user's language.
+   - Specific Purpose Limitation: Notice states: "Your documents are collected strictly
+     for telecom identity verification as mandated by DoT and will never be shared or used
+     for marketing."
+   - PII Masking: Redact middle 6 digits of ID numbers and display masked identifiers
+     in logs and UI (e.g., `UDYAM-AP-**-***6772`, `37NBL******E1ZU`).
+
+--------------------------------------------------------------------------------
+7.4 MODULE 4: REAL-TIME ORDER TRACKER & PROVISIONING SIMULATOR
+--------------------------------------------------------------------------------
+Purpose: Eliminate customer anxiety and reduce status follow-up calls from 3.0 to zero
+through proactive milestone tracking.
+
+Core Functional Requirements:
+1. End-to-End Milestone State Machine:
+   - Milestone 1: Order Placed & Bundle Confirmed (Day 0)
+   - Milestone 2: Digital KYC & Registry Verified (Instant / Day 0)
+   - Milestone 3: Engineering Feasibility & Line Survey (Day 1–2)
+   - Milestone 4: Hardware Dispatch & Optical Fibre / SIM Delivery (Day 2–4)
+   - Milestone 5: Physical Installation, Wiring & Configuration (Day 4–5)
+   - Milestone 6: Service Activated & Handover Complete (Go-Live)
+2. Dynamic SLA & Installation Date Calculator:
+   - Calculates target completion date by evaluating `typical_install_days` across all
+     products in the user's cart (takes the maximum `typical_install_days` of chosen items).
+     Example: If cart has Biz Fibre 100 (5 days) + WhatsApp API (3 days), estimated
+     activation date is Day 0 + 5 business days.
+3. Live Self-Service Order Status Page:
+   - Accessible via SMS/WhatsApp magic link (zero login friction).
+   - Displays visual progress bar, assigned field engineer's name, contact badge, and
+     scheduled installation window.
+   - Interactive rescheduling button allowing customer to pick an alternative technician visit time.
+4. Simulated Notification Webhooks:
+   - Generates simulated SMS and WhatsApp proactive update payloads at each milestone transition.
+
+--------------------------------------------------------------------------------
+7.5 MODULE 5: ML LEAD PROPENSITY SCORING & DROP-OFF TRIAGE
+--------------------------------------------------------------------------------
+Purpose: Empower back-office operations and field partners by predicting which leads
+are at risk of dropping out and identifying high-propensity opportunities for assisted close.
+
+Core Functional Requirements:
+1. Predictive Model Training (Supervised Learning on `smb_leads.csv`):
+   - Features: `lead_source`, `city_tier`, `segment`, `employee_count`, `num_sites`,
+     `annual_turnover_band`, `has_gstin`, `has_udyam`, `current_internet`,
+     `monthly_telecom_spend_inr`, `preferred_language`.
+   - Target Variable: `outcome` ('Activated' = 1, 'Dropped' = 0).
+   - Algorithm: Random Forest Classifier or LightGBM / XGBoost with cross-validation.
+2. Inference API:
+   - Real-time scoring endpoint `/api/v1/leads/propensity-score` outputting:
+     * `propensity_score`: Value between 0.00 and 1.00 (Probability of Activation).
+     * `risk_tier`: 'High Risk', 'Medium Risk', 'High Propensity'.
+     * `top_risk_factors`: Key features contributing to drop risk (e.g., 'No GSTIN',
+       'High Current Spend Discrepancy', 'Tier 2 Location').
+     * `recommended_action`: Actionable guidance for sales (e.g., 'Dispatch local
+       channel partner for assisted Udyam registration', 'Offer 10% annual billing waiver').
+
+--------------------------------------------------------------------------------
+7.6 MODULE 6: PARTNER & FIELD SALES BACK-OFFICE PORTAL
+--------------------------------------------------------------------------------
+Purpose: Unify digital onboarding with existing local channel partners and field sales,
+ensuring synergy rather than channel conflict.
+
+Core Functional Requirements:
+1. Omnichannel Attribution & Commission Protection:
+   - Every digital lead can carry a `partner_code` or `sales_rep_id` via referral link or QR code.
+   - Guaranteed commission tracking: Local partners receive full channel commission even
+     when customer completes onboarding self-serve online.
+2. Assisted Onboarding Mode:
+   - Field executive or local partner can open the advisor on their tablet/phone in
+     "Assisted Mode", scanning customer documents on-site with immediate OCR verification.
+3. Abandoned Cart / Dropped Lead Triage Queue:
+   - Live dashboard ranking dropped or stalled leads filtered by ML Propensity Score.
+   - Displays exact drop point (e.g. "Stalled at KYC Document Upload: Electricity Bill Expired")
+     with a 1-click WhatsApp/Call button to help customer resolve the block.
+
+--------------------------------------------------------------------------------
+7.7 MODULE 7: STRETCH GOAL - VOICE & WHATSAPP CONVERSATIONAL INTERFACE
+--------------------------------------------------------------------------------
+Purpose: Maximum accessibility for semi-literate or busy retail store owners who prefer
+speaking in their native dialect or messaging over WhatsApp.
+
+Core Functional Requirements:
+1. Voice Discovery Bot (Simulated / Web Speech API):
+   - Speech-to-Text (STT) supporting Hindi and English voice input.
+   - LLM processes voice transcript, formulates bundle recommendation.
+   - Text-to-Speech (TTS) synthesizes spoken audio response explaining the recommended bundle.
+2. WhatsApp Web Simulator:
+   - Lightweight interactive chat interface simulating a WhatsApp Business chat experience.
+   - Rich interactive message templates: Quick reply buttons, list pickers for business
+     type, PDF quote delivery, and camera capture prompts.
+
+================================================================================
+8. DPDP ACT 2023 PRIVACY, CONSENT & SECURITY BLUEPRINT
+================================================================================
+The digital architecture implements strict controls complying with India's
+Digital Personal Data Protection (DPDP) Act, 2023:
+
+1. Notice & Consent Architecture (Section 5 & 6):
+   - Clear, accessible notice provided in English and scheduled Indian languages before
+     any document or identifier is ingested.
+   - Specific, unconditional affirmative action (opt-in checkbox with timestamp and IP log).
+   - Easy, documented mechanism for consent withdrawal and data deletion requests.
+
+2. Purpose Limitation & Data Minimisation (Section 7):
+   - Ingestion is strictly limited to fields mandated by the Department of
+     Telecommunications (DoT) for Know Your Customer (KYC) compliance.
+   - Unnecessary metadata (e.g., social logins, unrelated personal data) is strictly blocked.
+
+3. Storage Limitation & Data Lifecycle:
+   - Raw document images are processed in-memory during OCR extraction.
+   - Uploaded files are stored in an encrypted local/object store with strict 30-day retention
+     policies for uncompleted applications, after which automated purging occurs.
+
+4. Data Masking & Tokenisation:
+   - Identifiers (GSTIN, Udyam, ID numbers) are masked at display level across all
+     customer-facing screens and operational log streams.
+   - Zero storage of plain-text passwords or unprotected customer identity numbers.
+
+================================================================================
+9. TESTING HARNESS & VALIDATION BENCHMARKS (K01–K12 SUITE)
+================================================================================
+The test suite must validate automated OCR extraction, registry queries, and business
+rule enforcement across all 12 test applicant scenarios:
+
+Applicant  Document Set           Expected Result   Planted Condition / Validation Failure
+-------------------------------------------------------------------------------------------
+K01        Vindhya Tours          FAIL / REJECT     GSTIN 37IHKXV5167L1ZS is CANCELLED in registry.
+                                                    Udyam reg number missing. Signatory is Office admin.
+K02        Harmony Dental         FAIL / REJECT     GST certificate cropped/unreadable (missing GSTIN).
+K03        Ganesh Woodcraft       FAIL / REJECT     GSTIN 27XUIXGO767D1ZP not found in mock GSTIN registry.
+K04        Saffron Dental         FAIL / REJECT     GST certificate image missing / unreadable.
+K05        Balaji Realty          FAIL / FLAG       Udyam certificate file is missing. Must require manual review.
+K06        Saffron Unisex Salon   FAIL / CORRECTION GSTIN has OCR typo 'O' instead of '0'. Engine must flag.
+K07        Neelgiri Physio        FAIL / REJECT     Name mismatch: Legal name 'Neha Banerjee (Prop. Shri Physio)'
+                                                    vs Trade name 'Neelgiri Physio Clinic'.
+K08        Green Leaf Legal       FAIL / FLAG       Signatory designation is 'Office admin' instead of Partner.
+K09        Kaveri Insurance       FAIL / FLAG       Signatory designation is 'Office admin' instead of Owner.
+K10        Kaveri Stays LLP       FAIL / REJECT     GSTIN 27QHIXKO658U1ZL not found in mock GSTIN registry.
+K11        Trinity Bake House     FAIL / REJECT     Electricity bill date is 2025-10-31 (>250 days old vs
+                                                    reference date 2026-07-15; violates 90-day recency rule).
+K12        Star Electronics       PASS (CLEAN)      GOLDEN CASE: Active GSTIN, valid Udyam, Owner ID,
+                                                    bill date 2026-07-06 (<90 days), all names/addresses match.
+-------------------------------------------------------------------------------------------
+
+CATALOGUE DEPENDENCY & ELIGIBILITY TEST BENCHMARKS:
+1. Constraint Test 1: User attempts to purchase `P09` (Backup 4G/5G Failover) without
+   selecting `P01`, `P02`, `P03`, `P05`, or `P06`. -> System must reject with error:
+   "Backup Failover requires an active primary broadband or leased line connection."
+2. Constraint Test 2: User with `has_gstin = 'N'` attempts to purchase `P10` (Managed SD-WAN).
+   -> System must reject with error: "Managed SD-WAN requires an active, verified GSTIN."
+3. Constraint Test 3: User with 1 site attempts to purchase `P10` (Managed SD-WAN, min_sites=3).
+   -> System must reject with error: "Managed SD-WAN is designed for businesses with 3 or more locations."
+
+================================================================================
+10. HACKATHON DELIVERABLES & SUBMISSION CHECKLIST
+================================================================================
+To secure maximum scoring in YTL Hackathon 2026 Track A, the project submission
+must deliver all four mandatory competition items:
+
+1. WORKING PROTOTYPE & CODE REPOSITORY:
+   - Fully interactive web application covering:
+     * Multilingual GenAI Advisor with plain-language recommendations.
+     * Dynamic Quote & Checkout with modular add-on toggles and pricing breakdown.
+     * Smart KYC with drag-and-drop document upload, real-time OCR extraction,
+       automated registry lookup, and recency verification.
+     * Order Tracking screen with milestone progression and estimated installation ETA.
+     * Partner / Back-office portal with ML propensity scoring and dropped lead recovery.
+   - Clean, modular repository structure with clear README, setup instructions,
+     and Dockerfile / startup scripts.
+
+2. SOLUTION ARCHITECTURE DIAGRAM:
+   - High-resolution architecture blueprint detailing client tier, API gateway,
+     microservices/modules, LLM orchestration, OCR pipeline, mock registry databases,
+     and DPDP Act security boundaries.
+
+3. BUSINESS CASE PRESENTATION (10 SLIDES - MATCHING PPTX TEMPLATE):
+   - Slide 1: Executive Cover & Team Identification (Matching `Submission Template_Sync.pptx`).
+   - Slide 2: The MSME Telecom Crisis (Analysis of 5,000 leads, 7.36% conversion, ₹15,000 CAC).
+   - Slide 3: Target Customer Segmentation & Value Proposition (Micro, Professional, Multi-site, Mfg).
+   - Slide 4: Project Udyam Digital Solution Walkthrough (Advisor, Quote, KYC, Tracker).
+   - Slide 5: Technical Architecture & GenAI / OCR Engineering Depth.
+   - Slide 6: Channel Partner & Field Sales Synergy (Omnichannel attribution, assisted mode).
+   - Slide 7: Unit Economics & Financial Impact (CAC reduction from ₹15k to ₹2.5k, conversion to 25%+).
+   - Slide 8: Rollout Plan & Phased National Deployment.
+   - Slide 9: Risk Management & Operational Mitigation.
+   - Slide 10: Conclusion & The Vision for India's 6.3 Crore MSMEs.
+
+4. 1-PAGE DPDP ACT 2023 PRIVACY & DATA SECURITY NOTE:
+   - Comprehensive legal and technical briefing addressing Notice, Consent, Purpose
+     Limitation, Data Minimisation, Encryption, Masking, and Retention schedules.
+
+5. 3-MINUTE DEMO VIDEO:
+   - Minute 0:00–0:45: Problem intro & multilingual discovery conversation with GenAI Advisor.
+   - Minute 0:45–1:30: Modular bundle customization, dynamic checkout, and transparent monthly price.
+   - Minute 1:30–2:15: Smart KYC in action: Document upload, OCR extraction, registry validation,
+     and anomaly rejection (e.g. K11 expired bill, K01 cancelled GSTIN).
+   - Minute 2:15–3:00: Self-service Order Tracker, Partner Dashboard, and ML Propensity Scoring.
+
+================================================================================
+END OF MASTER TECHNICAL SPECIFICATION
+================================================================================
+

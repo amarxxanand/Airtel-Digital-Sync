@@ -1,0 +1,187 @@
+{
+ "target": "outcome == 'Activated' (368/5000 = 7.36%)",
+ "production_model": {
+  "algorithm": "LogisticRegression(C=0.3, max_iter=5000), OneHotEncoder(handle_unknown='ignore', min_frequency=10) for categoricals, StandardScaler for binaries",
+  "categorical": [
+   "lead_source",
+   "segment"
+  ],
+  "binary": {
+   "has_gstin": "has_gstin=='Y'",
+   "has_udyam": "has_udyam=='Y'",
+   "city_tier2": "city_tier==2",
+   "regional_language": "preferred_language not in ('English','Hindi')",
+   "existing_accel": "current_provider in ('Accel','Accel (mobile only)')"
+  },
+  "cv_5fold": {
+   "production_7|LogReg": {
+    "roc_auc_mean": 0.7262,
+    "roc_auc_sd": 0.025,
+    "pr_auc_mean": 0.1634,
+    "pr_auc_sd": 0.0201,
+    "lift_top10": 2.4185,
+    "capture_top10": 0.2418,
+    "act_rate_top10": 0.178,
+    "lift_top20": 2.1304,
+    "capture_top20": 0.4261,
+    "act_rate_top20": 0.1568,
+    "capture_top30": 0.5875
+   },
+   "production_7|RandomForest": {
+    "roc_auc_mean": 0.7139,
+    "roc_auc_sd": 0.0248,
+    "pr_auc_mean": 0.1501,
+    "pr_auc_sd": 0.0175,
+    "lift_top10": 2.0652,
+    "capture_top10": 0.2065,
+    "act_rate_top10": 0.152,
+    "lift_top20": 1.9266,
+    "capture_top20": 0.3853,
+    "act_rate_top20": 0.1418,
+    "capture_top30": 0.5793
+   },
+   "production_7|HistGB": {
+    "roc_auc_mean": 0.7118,
+    "roc_auc_sd": 0.0265,
+    "pr_auc_mean": 0.1498,
+    "pr_auc_sd": 0.0168,
+    "lift_top10": 2.0652,
+    "capture_top10": 0.2065,
+    "act_rate_top10": 0.152,
+    "lift_top20": 2.019,
+    "capture_top20": 0.4038,
+    "act_rate_top20": 0.1486,
+    "capture_top30": 0.587
+   },
+   "all_lead_time|LogReg": {
+    "roc_auc_mean": 0.6831,
+    "roc_auc_sd": 0.0241,
+    "pr_auc_mean": 0.1354,
+    "pr_auc_sd": 0.0169,
+    "lift_top10": 2.0217,
+    "capture_top10": 0.2022,
+    "act_rate_top10": 0.1488,
+    "lift_top20": 1.8424,
+    "capture_top20": 0.3685,
+    "act_rate_top20": 0.1356,
+    "capture_top30": 0.5168
+   },
+   "all_lead_time|RandomForest": {
+    "roc_auc_mean": 0.6884,
+    "roc_auc_sd": 0.0243,
+    "pr_auc_mean": 0.1378,
+    "pr_auc_sd": 0.0182,
+    "lift_top10": 1.9076,
+    "capture_top10": 0.1908,
+    "act_rate_top10": 0.1404,
+    "lift_top20": 1.8533,
+    "capture_top20": 0.3707,
+    "act_rate_top20": 0.1364,
+    "capture_top30": 0.5326
+   },
+   "all_lead_time|HistGB": {
+    "roc_auc_mean": 0.6567,
+    "roc_auc_sd": 0.024,
+    "pr_auc_mean": 0.1147,
+    "pr_auc_sd": 0.0135,
+    "lift_top10": 1.4783,
+    "capture_top10": 0.1478,
+    "act_rate_top10": 0.1088,
+    "lift_top20": 1.6114,
+    "capture_top20": 0.3223,
+    "act_rate_top20": 0.1186,
+    "capture_top30": 0.4788
+   }
+  },
+  "odds_ratios": {
+   "cat__lead_source_Channel partner": 1.131,
+   "cat__lead_source_Field sales": 1.015,
+   "cat__lead_source_Inbound call": 1.35,
+   "cat__lead_source_Referral": 2.303,
+   "cat__lead_source_Website form": 0.604,
+   "cat__lead_source_WhatsApp campaign": 0.469,
+   "cat__segment_Micro retail & services": 0.6,
+   "cat__segment_Professional offices": 1.225,
+   "cat__segment_Small manufacturers": 1.245,
+   "cat__segment_Small multi-site businesses": 1.106,
+   "num__has_gstin": 3.632,
+   "num__has_udyam": 1.196,
+   "num__city_tier2": 0.654,
+   "num__regional_language": 0.712,
+   "num__existing_accel": 1.499
+  },
+  "intercept": -2.6542,
+  "grouped_permutation_importance_auc_drop": {
+   "lead_source": 0.055,
+   "segment": 0.0387,
+   "has_gstin": 0.0786,
+   "has_udyam": 0.0014,
+   "city_tier2": 0.0119,
+   "regional_language": 0.006,
+   "existing_accel": 0.0149
+  },
+  "tier_threshold_candidates": "High Propensity if p>=0.12, High Risk if p<0.04, else Medium Risk (recompute shares on OOF predictions)"
+ },
+ "notes": [
+  "Full lead-time feature set (adds business_type, turnover, internet, provider, language, role, state, size, spend, products_of_interest) scores LOWER (AUC 0.66-0.69): the extra columns are noise; the 7-feature LR is the production choice.",
+  "Leaky columns excluded: stage_reached, drop_reason, all stage dates, days_lead_to_activation, customer_follow_up_calls, bundle_products, monthly_bundle_value_inr, one_time_setup_inr, contract_months, churned_within_6_months, nps_score, acquisition_cost_inr.",
+  "Stage-aware triage model (adds stage reached x features): pooled AUC ~0.80; within-stage AUC 0.72 (Lead) falling to 0.61 (KYC complete)."
+ ],
+ "stage_model": {
+  "naive_stage_reached_auc": 1.0,
+  "LR_stage_inter": {
+   "pooled_auc": 0.805132194326803,
+   "pooled_pr_auc": 0.47199470925788145,
+   "auc_at_Lead": 0.7178838021889313,
+   "n_at_Lead": 5000,
+   "base_rate_at_Lead": 0.0736,
+   "auc_at_Contacted": 0.7165885200503764,
+   "n_at_Contacted": 3406,
+   "base_rate_at_Contacted": 0.1080446271285966,
+   "auc_at_Needs assessed": 0.7050259894959121,
+   "n_at_Needs assessed": 1974,
+   "base_rate_at_Needs assessed": 0.18642350557244175,
+   "auc_at_Quote accepted": 0.6805301393420936,
+   "n_at_Quote accepted": 861,
+   "base_rate_at_Quote accepted": 0.4274099883855981,
+   "auc_at_KYC complete": 0.6144268774703556,
+   "n_at_KYC complete": 588,
+   "base_rate_at_KYC complete": 0.6258503401360545
+  },
+  "HGB_stage": {
+   "pooled_auc": 0.7991312182531218,
+   "pooled_pr_auc": 0.45630778238942765,
+   "auc_at_Lead": 0.7154966982991665,
+   "n_at_Lead": 5000,
+   "base_rate_at_Lead": 0.0736,
+   "auc_at_Contacted": 0.7081241770901909,
+   "n_at_Contacted": 3406,
+   "base_rate_at_Contacted": 0.1080446271285966,
+   "auc_at_Needs assessed": 0.6984431682819859,
+   "n_at_Needs assessed": 1974,
+   "base_rate_at_Needs assessed": 0.18642350557244175,
+   "auc_at_Quote accepted": 0.6702889364141459,
+   "n_at_Quote accepted": 861,
+   "base_rate_at_Quote accepted": 0.4274099883855981,
+   "auc_at_KYC complete": 0.6119688735177866,
+   "n_at_KYC complete": 588,
+   "base_rate_at_KYC complete": 0.6258503401360545
+  },
+  "lead_time_model_within_stage": {
+   "auc_at_Lead": 0.7249119429113164,
+   "auc_at_Contacted": 0.7185223581017259,
+   "auc_at_Needs assessed": 0.7042544263360226,
+   "auc_at_Quote accepted": 0.6721574874327543,
+   "auc_at_KYC complete": 0.5757164031620553
+  }
+ },
+ "planted_signals_from_model": [
+  "Lead source: Referral x2.30 odds, Inbound call x1.35, Channel partner x1.13 vs Field sales; Website form x0.60, WhatsApp campaign x0.47",
+  "GSTIN present: x3.63 odds (case: 9.6% vs 2.0% activation)",
+  "Segment: Micro retail x0.60 vs Professional x1.23 / Manufacturers x1.24 / Multi-site x1.11",
+  "Regional-language owners (not English/Hindi): x0.71: language barrier in the field-sales journey",
+  "Tier-2 city: x0.65",
+  "Existing Accel customer: x1.50",
+  "Udyam registered: x1.20"
+ ]
+}

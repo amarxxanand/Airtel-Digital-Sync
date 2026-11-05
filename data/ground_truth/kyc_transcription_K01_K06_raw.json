@@ -1,0 +1,2222 @@
+[
+  {
+    "applicant_id": "K01",
+    "business_name": "Vindhya Tours & Travels",
+    "documents": [
+      {
+        "doc_type": "gst_certificate",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K01_gst_certificate.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "gstin": "37IHKXV5167L1ZS",
+          "legal_name": "Neha Kaur (Prop. Vindhya Tours & Travels)",
+          "trade_name": "Vindhya Tours & Travels",
+          "constitution": "Proprietorship",
+          "address": "Shop/Unit 1, Tech Park Road, Visakhapatnam, Andhra Pradesh - 118383",
+          "date_of_liability": "2025-06-07",
+          "type_of_registration": "Regular"
+        },
+        "raw_address_lines": [
+          "Shop/Unit 1, Tech Park Road, Visakhapatnam, A",
+          "ndhra Pradesh - 118383"
+        ],
+        "ocr_notes": "red/gray channel Tesseract (--oem 1 --psm 6) reads all fields; GSTIN: plain-gray -> '37THKXV5167L1ZS' (I->T), red -> correct, red+Otsu -> '37ITHKXV5167L1ZS', red x2+Otsu -> '37ITHKXV5167L12ZS'. Address line 2 plain-gray -> 'ndhra Pradesh --118383' (watermark adds a hyphen). Use red channel, no upscale, and validate with checksum.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "gstin": false,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          },
+          "red": {
+            "gstin": true,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          },
+          "red_otsu": {
+            "gstin": false,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          },
+          "red_x2_otsu": {
+            "gstin": false,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          }
+        }
+      },
+      {
+        "doc_type": "udyam_certificate",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K01_udyam_certificate.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "udyam_number": null,
+          "enterprise_name": "Vindhya Tours & Travels",
+          "major_activity": "Services",
+          "city": "Visakhapatnam",
+          "state": "Andhra Pradesh",
+          "date_of_registration": "2024-03-24"
+        },
+        "raw_address_lines": [],
+        "ocr_notes": "OCR returns only the label 'Udyam reg. number' with nothing after it in every variant -> extractor must emit null (not pick up the next line).",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "udyam_number": false,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red": {
+            "udyam_number": false,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red_otsu": {
+            "udyam_number": false,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red_x2_otsu": {
+            "udyam_number": false,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          }
+        }
+      },
+      {
+        "doc_type": "signatory_id",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K01_signatory_id.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "name": "Neha Kaur",
+          "designation": "Office admin",
+          "for_business": "Vindhya Tours & Travels",
+          "id_number": "SYN-ID-346190",
+          "valid_till": "2028-03-26"
+        },
+        "raw_address_lines": [],
+        "ocr_notes": "Clean in all variants.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red_otsu": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red_x2_otsu": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          }
+        }
+      },
+      {
+        "doc_type": "address_proof",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K01_address_proof.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "consumer_number": "9485717625",
+          "billed_to": "Vindhya Tours & Travels",
+          "supply_address": "Shop/Unit 1, Tech Park Road, Visakhapatnam, Andhra Pradesh - 118383",
+          "bill_date": "2026-06-26",
+          "units_consumed": "2203",
+          "amount_due_inr": "27,071"
+        },
+        "raw_address_lines": [
+          "Shop/Unit 1, Tech Park Road, Visakhapatnam, A",
+          "ndhra Pradesh - 118383"
+        ],
+        "ocr_notes": "Clean in all variants (amount '27,071' overlapped by watermark but read correctly).",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red_otsu": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red_x2_otsu": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          }
+        }
+      }
+    ],
+    "registry": {
+      "gstin_exact_found": true,
+      "gstin_lookup_method": "exact printed GSTIN",
+      "gstin_record": {
+        "gstin": "37IHKXV5167L1ZS",
+        "legal_name": "Neha Kaur (Prop. Vindhya Tours & Travels)",
+        "trade_name": "Vindhya Tours & Travels",
+        "constitution": "Proprietorship",
+        "principal_place_of_business": "Shop/Unit 1, Tech Park Road, Visakhapatnam, Andhra Pradesh - 118383",
+        "state": "Andhra Pradesh",
+        "registration_date": "2025-06-07",
+        "status": "Cancelled"
+      },
+      "gstin_corrected_candidate": null,
+      "gstin_corrected_record": null,
+      "udyam_record": null,
+      "udyam_lookup": "no number on document -> registry search enterprise_name='Vindhya Tours & Travels' + city='Visakhapatnam': NO RECORD",
+      "lead_record": {
+        "lead_id": "L00045",
+        "business_name": "Vindhya Tours & Travels",
+        "business_type": "Travel agency",
+        "segment": "Professional offices",
+        "city": "Visakhapatnam",
+        "state": "Andhra Pradesh",
+        "employee_count": "13",
+        "num_sites": "1",
+        "has_gstin": "Y",
+        "gstin": "37IHKXV5167L1ZS",
+        "has_udyam": "N",
+        "udyam_number": null,
+        "contact_name": "Neha Kaur",
+        "contact_role": "Office admin",
+        "stage_reached": "KYC complete",
+        "outcome": "Dropped",
+        "drop_reason": "Installation delayed beyond 21 days",
+        "kyc_complete_date": "2026-04-20",
+        "activated_date": null
+      },
+      "doc_vs_registry_differences": []
+    },
+    "checks": {
+      "name_consistency": {
+        "values": {
+          "gst.trade_name": "Vindhya Tours & Travels",
+          "udyam.enterprise_name": "Vindhya Tours & Travels",
+          "signatory.for_business": "Vindhya Tours & Travels",
+          "bill.billed_to": "Vindhya Tours & Travels"
+        },
+        "token_sort_ratio_pairs": {
+          "gst.trade_name ~ udyam.enterprise_name": 100.0,
+          "gst.trade_name ~ signatory.for_business": 100.0,
+          "gst.trade_name ~ bill.billed_to": 100.0,
+          "udyam.enterprise_name ~ signatory.for_business": 100.0,
+          "udyam.enterprise_name ~ bill.billed_to": 100.0,
+          "signatory.for_business ~ bill.billed_to": 100.0
+        },
+        "min_ratio": 100.0,
+        "vs_registry_trade_name": 100.0,
+        "threshold": 85,
+        "passed": true
+      },
+      "legal_name_structure": {
+        "legal_name": "Neha Kaur (Prop. Vindhya Tours & Travels)",
+        "proprietor_extracted": "Neha Kaur",
+        "prop_of": "Vindhya Tours & Travels",
+        "prop_of_vs_trade_name": 100.0,
+        "note": "Proprietorship legal_name pattern \"<Proprietor> (Prop. <Trade name>)\""
+      },
+      "signatory_vs_proprietor": {
+        "signatory": "Neha Kaur",
+        "proprietor": "Neha Kaur",
+        "token_sort_ratio": 100.0,
+        "exact_match": true,
+        "applicable": true
+      },
+      "designation_authority": {
+        "constitution": "Proprietorship",
+        "designation": "Office admin",
+        "expected": [
+          "Owner"
+        ],
+        "passed": false
+      },
+      "signatory_validity": {
+        "valid_till": "2028-03-26",
+        "days_after_reference": 620,
+        "passed": true
+      },
+      "bill_recency": {
+        "bill_date": "2026-06-26",
+        "age_days": 19,
+        "max_days": 90,
+        "passed": true
+      },
+      "address_consistency": {
+        "gst_address": "Shop/Unit 1, Tech Park Road, Visakhapatnam, Andhra Pradesh - 118383",
+        "supply_address": "Shop/Unit 1, Tech Park Road, Visakhapatnam, Andhra Pradesh - 118383",
+        "exact_equal": true,
+        "token_sort_ratio": 100.0,
+        "gst_pin": "118383",
+        "bill_pin": "118383",
+        "pin_equal": true,
+        "vs_registry_address": true
+      },
+      "state_consistency": {
+        "gstin_state_code": "37",
+        "gstin_state": "Andhra Pradesh",
+        "gst_address_state": "Andhra Pradesh",
+        "bill_address_state": "Andhra Pradesh",
+        "udyam_state": "Andhra Pradesh",
+        "udyam_state_code": null,
+        "udyam_code_state": null,
+        "passed": true
+      },
+      "gstin_validation": {
+        "printed": "37IHKXV5167L1ZS",
+        "length": 15,
+        "format_ok": true,
+        "checksum_ok": true,
+        "expected_check_char": "S",
+        "pan_4th_char_X": true,
+        "registry_status": "Cancelled"
+      },
+      "udyam_validation": {
+        "printed": null,
+        "format_ok": null,
+        "in_registry": null,
+        "lookup": "no number on document -> registry search enterprise_name='Vindhya Tours & Travels' + city='Visakhapatnam': NO RECORD"
+      },
+      "id_number_format_ok": true,
+      "lead_context": {
+        "lead_id": "L00045",
+        "business_name": "Vindhya Tours & Travels",
+        "business_type": "Travel agency",
+        "segment": "Professional offices",
+        "city": "Visakhapatnam",
+        "state": "Andhra Pradesh",
+        "employee_count": "13",
+        "num_sites": "1",
+        "has_gstin": "Y",
+        "gstin": "37IHKXV5167L1ZS",
+        "has_udyam": "N",
+        "udyam_number": null,
+        "contact_name": "Neha Kaur",
+        "contact_role": "Office admin",
+        "stage_reached": "KYC complete",
+        "outcome": "Dropped",
+        "drop_reason": "Installation delayed beyond 21 days",
+        "kyc_complete_date": "2026-04-20",
+        "activated_date": null
+      }
+    },
+    "glyph_analysis": [
+      "gstin pos3 (PAN char1, must be letter): 'I' (template I best; mono I has top+bottom serif bars, 1 has flag+base); plain-gray Tesseract misreads it as 'T' and Otsu variants as 'IT'",
+      "gstin pos13 (entity code): digit '1'",
+      "gstin pos15 (check char) 'S' confirmed: checksum of first 14 chars = 'S'",
+      "udyam_number: value area blank - 0 dark pixels (red<200) in the value box vs ~1900 on K12; label 'Udyam reg. number' present",
+      "id_number SYN-ID-346190: DejaVu Sans Bold 26px template NCC 0.999; '0' and '1' verified as digits (format SYN-ID-\\d{6})"
+    ]
+  },
+  {
+    "applicant_id": "K02",
+    "business_name": "Harmony Dental Care",
+    "documents": [
+      {
+        "doc_type": "gst_certificate",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K02_gst_certificate.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "gstin": "19EOGXH4115Y1ZL",
+          "legal_name": "Joseph Shah (Prop. Harmony Dental Care)",
+          "trade_name": "Harmony Dental Care",
+          "constitution": "Proprietorship",
+          "address": "Shop/Unit 199, Station Road, Kolkata, West Bengal - 347550",
+          "date_of_liability": "2022-04-17",
+          "type_of_registration": "Regular"
+        },
+        "raw_address_lines": [
+          "Shop/Unit 199, Station Road, Kolkata, West Be",
+          "ngal - 347550"
+        ],
+        "ocr_notes": "Raw (rotated 7 deg) OCR fails on the GSTIN in every variant ('TSEOGXH4AIISy1 7)', 'TSEOGXHAI I Sy 17)', '19E0GKH4} 15yiz7g'), PIN read as '347559' (should be 347550), date '2022.04-3 7'. Tesseract OSD reports 'Orientation 0' (OSD only detects 90-degree steps) so it cannot be relied on. After deskew (+7.0 deg) gray/red OCR reads 'GSTIN 19EOGXH4115Y1ZL' correctly (letter O), PIN 347550, date 2022-04-17; residual noise 'Dental! Care', 'Kalkata'.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "gstin": false,
+            "legal_name": false,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": false,
+            "type_of_registration": true
+          },
+          "red": {
+            "gstin": false,
+            "legal_name": false,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": false,
+            "type_of_registration": true
+          },
+          "red_otsu": {
+            "gstin": false,
+            "legal_name": false,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": false,
+            "type_of_registration": true
+          },
+          "red_x2_otsu": {
+            "gstin": false,
+            "legal_name": false,
+            "trade_name": false,
+            "constitution": true,
+            "date_of_liability": false,
+            "type_of_registration": true
+          }
+        }
+      },
+      {
+        "doc_type": "udyam_certificate",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K02_udyam_certificate.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "udyam_number": "UDYAM-WB-00-5053330",
+          "enterprise_name": "Harmony Dental Care",
+          "major_activity": "Services",
+          "city": "Kolkata",
+          "state": "West Bengal",
+          "date_of_registration": "2023-01-11"
+        },
+        "raw_address_lines": [],
+        "ocr_notes": "Clean; red+Otsu inserts spaces ('UDYAM-WB- 00- 5053330') -> strip whitespace inside identifiers.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "udyam_number": true,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red": {
+            "udyam_number": true,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red_otsu": {
+            "udyam_number": false,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red_x2_otsu": {
+            "udyam_number": false,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          }
+        }
+      },
+      {
+        "doc_type": "signatory_id",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K02_signatory_id.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "name": "Joseph Shah",
+          "designation": "Manager",
+          "for_business": "Harmony Dental Care",
+          "id_number": "SYN-ID-816907",
+          "valid_till": "2028-09-10"
+        },
+        "raw_address_lines": [],
+        "ocr_notes": "Clean in all variants.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red_otsu": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red_x2_otsu": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          }
+        }
+      },
+      {
+        "doc_type": "address_proof",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K02_address_proof.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "consumer_number": "9790713533",
+          "billed_to": "Harmony Dental Care",
+          "supply_address": "Shop/Unit 199, Station Road, Kolkata, West Bengal - 347550",
+          "bill_date": "2026-05-22",
+          "units_consumed": "992",
+          "amount_due_inr": "7,077"
+        },
+        "raw_address_lines": [
+          "Shop/Unit 199, Station Road, Kolkata, West Be",
+          "ngal - 347550"
+        ],
+        "ocr_notes": "Clean in all variants.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red_otsu": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red_x2_otsu": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          }
+        }
+      }
+    ],
+    "registry": {
+      "gstin_exact_found": true,
+      "gstin_lookup_method": "exact printed GSTIN",
+      "gstin_record": {
+        "gstin": "19EOGXH4115Y1ZL",
+        "legal_name": "Joseph Shah (Prop. Harmony Dental Care)",
+        "trade_name": "Harmony Dental Care",
+        "constitution": "Proprietorship",
+        "principal_place_of_business": "Shop/Unit 199, Station Road, Kolkata, West Bengal - 347550",
+        "state": "West Bengal",
+        "registration_date": "2022-04-17",
+        "status": "Active"
+      },
+      "gstin_corrected_candidate": null,
+      "gstin_corrected_record": null,
+      "udyam_record": {
+        "udyam_number": "UDYAM-WB-00-5053330",
+        "enterprise_name": "Harmony Dental Care",
+        "enterprise_type": "Small",
+        "major_activity": "Services",
+        "nic_description": "Dental clinic",
+        "state": "West Bengal",
+        "city": "Kolkata",
+        "date_of_registration": "2022-09-27"
+      },
+      "udyam_lookup": "exact udyam_number",
+      "lead_record": {
+        "lead_id": "L01287",
+        "business_name": "Harmony Dental Care",
+        "business_type": "Dental clinic",
+        "segment": "Professional offices",
+        "city": "Kolkata",
+        "state": "West Bengal",
+        "employee_count": "5",
+        "num_sites": "1",
+        "has_gstin": "Y",
+        "gstin": "19EOGXH4115Y1ZL",
+        "has_udyam": "Y",
+        "udyam_number": "UDYAM-WB-00-5053330",
+        "contact_name": "Joseph Shah",
+        "contact_role": "Manager",
+        "stage_reached": "Activated",
+        "outcome": "Activated",
+        "drop_reason": null,
+        "kyc_complete_date": "2026-05-24",
+        "activated_date": "2026-05-28"
+      },
+      "doc_vs_registry_differences": [
+        {
+          "field": "udyam.date_of_registration",
+          "document": "2023-01-11",
+          "registry": "2022-09-27",
+          "significance": "NOISE (K12 golden case also differs: 2024-02-03 vs 2021-10-17) -> INFO"
+        }
+      ]
+    },
+    "checks": {
+      "name_consistency": {
+        "values": {
+          "gst.trade_name": "Harmony Dental Care",
+          "udyam.enterprise_name": "Harmony Dental Care",
+          "signatory.for_business": "Harmony Dental Care",
+          "bill.billed_to": "Harmony Dental Care"
+        },
+        "token_sort_ratio_pairs": {
+          "gst.trade_name ~ udyam.enterprise_name": 100.0,
+          "gst.trade_name ~ signatory.for_business": 100.0,
+          "gst.trade_name ~ bill.billed_to": 100.0,
+          "udyam.enterprise_name ~ signatory.for_business": 100.0,
+          "udyam.enterprise_name ~ bill.billed_to": 100.0,
+          "signatory.for_business ~ bill.billed_to": 100.0
+        },
+        "min_ratio": 100.0,
+        "vs_registry_trade_name": 100.0,
+        "threshold": 85,
+        "passed": true
+      },
+      "legal_name_structure": {
+        "legal_name": "Joseph Shah (Prop. Harmony Dental Care)",
+        "proprietor_extracted": "Joseph Shah",
+        "prop_of": "Harmony Dental Care",
+        "prop_of_vs_trade_name": 100.0,
+        "note": "Proprietorship legal_name pattern \"<Proprietor> (Prop. <Trade name>)\""
+      },
+      "signatory_vs_proprietor": {
+        "signatory": "Joseph Shah",
+        "proprietor": "Joseph Shah",
+        "token_sort_ratio": 100.0,
+        "exact_match": true,
+        "applicable": true
+      },
+      "designation_authority": {
+        "constitution": "Proprietorship",
+        "designation": "Manager",
+        "expected": [
+          "Owner"
+        ],
+        "passed": false
+      },
+      "signatory_validity": {
+        "valid_till": "2028-09-10",
+        "days_after_reference": 788,
+        "passed": true
+      },
+      "bill_recency": {
+        "bill_date": "2026-05-22",
+        "age_days": 54,
+        "max_days": 90,
+        "passed": true
+      },
+      "address_consistency": {
+        "gst_address": "Shop/Unit 199, Station Road, Kolkata, West Bengal - 347550",
+        "supply_address": "Shop/Unit 199, Station Road, Kolkata, West Bengal - 347550",
+        "exact_equal": true,
+        "token_sort_ratio": 100.0,
+        "gst_pin": "347550",
+        "bill_pin": "347550",
+        "pin_equal": true,
+        "vs_registry_address": true
+      },
+      "state_consistency": {
+        "gstin_state_code": "19",
+        "gstin_state": "West Bengal",
+        "gst_address_state": "West Bengal",
+        "bill_address_state": "West Bengal",
+        "udyam_state": "West Bengal",
+        "udyam_state_code": "WB",
+        "udyam_code_state": "West Bengal",
+        "passed": true
+      },
+      "gstin_validation": {
+        "printed": "19EOGXH4115Y1ZL",
+        "length": 15,
+        "format_ok": true,
+        "checksum_ok": true,
+        "expected_check_char": "L",
+        "pan_4th_char_X": true,
+        "registry_status": "Active"
+      },
+      "udyam_validation": {
+        "printed": "UDYAM-WB-00-5053330",
+        "format_ok": true,
+        "in_registry": true,
+        "lookup": "exact udyam_number"
+      },
+      "id_number_format_ok": true,
+      "lead_context": {
+        "lead_id": "L01287",
+        "business_name": "Harmony Dental Care",
+        "business_type": "Dental clinic",
+        "segment": "Professional offices",
+        "city": "Kolkata",
+        "state": "West Bengal",
+        "employee_count": "5",
+        "num_sites": "1",
+        "has_gstin": "Y",
+        "gstin": "19EOGXH4115Y1ZL",
+        "has_udyam": "Y",
+        "udyam_number": "UDYAM-WB-00-5053330",
+        "contact_name": "Joseph Shah",
+        "contact_role": "Manager",
+        "stage_reached": "Activated",
+        "outcome": "Activated",
+        "drop_reason": null,
+        "kyc_complete_date": "2026-05-24",
+        "activated_date": "2026-05-28"
+      }
+    },
+    "glyph_analysis": [
+      "gstin pos4 (PAN char2, must be letter): LETTER 'O' - no centre dot (centre-pixel min 244 after deskew vs 0 for every dotted zero; simulated rotate(-7)+deskew round-trip of K12 'UDYAM-AP-00' keeps both dots), template O=0.962 vs 0=0.897",
+      "gstin read glyph-by-glyph after deskew: 19EOGXH4115Y1ZL (= registry exactly; checksum valid)",
+      "a human/OCR reading of the rotated original easily mistakes pos4 for digit '0' -> '19E0GXH4115Y1ZL' (format-invalid, checksum expects 'Y'); that is a READ error, not a document error",
+      "udyam_number UDYAM-WB-00-5053330: all four 0s carry the centre dot (digits); template 0=1.00 vs O=0.93",
+      "consumer_number 9790713533 is in the same mono font; its 0 is dotted"
+    ]
+  },
+  {
+    "applicant_id": "K03",
+    "business_name": "Ganesh Woodcraft",
+    "documents": [
+      {
+        "doc_type": "gst_certificate",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K03_gst_certificate.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "gstin": "27XUIXG0767D1ZP",
+          "legal_name": "Joseph Singh (Prop. Ganesh Woodcraft)",
+          "trade_name": "Ganesh Woodcraft",
+          "constitution": "Proprietorship",
+          "address": "Shop/Unit 80, Civil Lines, Nagpur, Maharashtra - 411231",
+          "date_of_liability": "2020-02-10",
+          "type_of_registration": "Regular"
+        },
+        "raw_address_lines": [
+          "Shop/Unit 80, Civil Lines, Nagpur, Maharashtr",
+          "a - 411231"
+        ],
+        "ocr_notes": "gray/red/red+Otsu read '27XUIXG0767D1ZP' correctly; red x2+Otsu produces '27XUIXGO0/76/7D1ZP'. Address line 2 read as 'a- 411231' (space lost) in gray -> normalise ' - ' before PIN.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "gstin": true,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          },
+          "red": {
+            "gstin": true,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          },
+          "red_otsu": {
+            "gstin": true,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          },
+          "red_x2_otsu": {
+            "gstin": false,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          }
+        }
+      },
+      {
+        "doc_type": "udyam_certificate",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K03_udyam_certificate.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "udyam_number": "UDYAM-MH-00-9516696",
+          "enterprise_name": "Ganesh Woodcraft",
+          "major_activity": "Manufacturing",
+          "city": "Nagpur",
+          "state": "Maharashtra",
+          "date_of_registration": "2024-11-21"
+        },
+        "raw_address_lines": [],
+        "ocr_notes": "Clean; red/Otsu variants insert spaces after hyphens ('UDYAM-MH-00- 9516696').",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "udyam_number": true,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red": {
+            "udyam_number": false,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red_otsu": {
+            "udyam_number": false,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red_x2_otsu": {
+            "udyam_number": true,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          }
+        }
+      },
+      {
+        "doc_type": "signatory_id",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K03_signatory_id.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "name": "Joseph Singh",
+          "designation": "Owner",
+          "for_business": "Ganesh Woodcraft",
+          "id_number": "SYN-ID-447889",
+          "valid_till": "2028-07-04"
+        },
+        "raw_address_lines": [],
+        "ocr_notes": "Clean in all variants.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red_otsu": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red_x2_otsu": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          }
+        }
+      },
+      {
+        "doc_type": "address_proof",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K03_address_proof.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "consumer_number": "3438517928",
+          "billed_to": "Ganesh Woodcraft",
+          "supply_address": "Shop/Unit 80, Civil Lines, Nagpur, Maharashtra - 411231",
+          "bill_date": "2026-05-30",
+          "units_consumed": "231",
+          "amount_due_inr": "33,615"
+        },
+        "raw_address_lines": [
+          "Shop/Unit 80, Civil Lines, Nagpur, Maharashtr",
+          "a - 411231"
+        ],
+        "ocr_notes": "Clean (x2+Otsu: 'a- 411231').",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red_otsu": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red_x2_otsu": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          }
+        }
+      }
+    ],
+    "registry": {
+      "gstin_exact_found": true,
+      "gstin_lookup_method": "exact printed GSTIN",
+      "gstin_record": {
+        "gstin": "27XUIXG0767D1ZP",
+        "legal_name": "Joseph Singh (Prop. Ganesh Woodcraft)",
+        "trade_name": "Ganesh Woodcraft",
+        "constitution": "Proprietorship",
+        "principal_place_of_business": "Shop/Unit 80, Civil Lines, Nagpur, Maharashtra - 411231",
+        "state": "Maharashtra",
+        "registration_date": "2020-02-10",
+        "status": "Active"
+      },
+      "gstin_corrected_candidate": null,
+      "gstin_corrected_record": null,
+      "udyam_record": {
+        "udyam_number": "UDYAM-MH-00-9516696",
+        "enterprise_name": "Ganesh Woodcraft",
+        "enterprise_type": "Micro",
+        "major_activity": "Manufacturing",
+        "nic_description": "Furniture workshop",
+        "state": "Maharashtra",
+        "city": "Nagpur",
+        "date_of_registration": "2024-10-01"
+      },
+      "udyam_lookup": "exact udyam_number",
+      "lead_record": {
+        "lead_id": "L03571",
+        "business_name": "Ganesh Woodcraft",
+        "business_type": "Furniture workshop",
+        "segment": "Small manufacturers",
+        "city": "Nagpur",
+        "state": "Maharashtra",
+        "employee_count": "15",
+        "num_sites": "1",
+        "has_gstin": "Y",
+        "gstin": "27XUIXG0767D1ZP",
+        "has_udyam": "Y",
+        "udyam_number": "UDYAM-MH-00-9516696",
+        "contact_name": "Joseph Singh",
+        "contact_role": "Owner",
+        "stage_reached": "KYC complete",
+        "outcome": "Dropped",
+        "drop_reason": "First payment failed",
+        "kyc_complete_date": "2026-06-06",
+        "activated_date": null
+      },
+      "doc_vs_registry_differences": [
+        {
+          "field": "udyam.date_of_registration",
+          "document": "2024-11-21",
+          "registry": "2024-10-01",
+          "significance": "NOISE (K12 golden case also differs: 2024-02-03 vs 2021-10-17) -> INFO"
+        }
+      ]
+    },
+    "checks": {
+      "name_consistency": {
+        "values": {
+          "gst.trade_name": "Ganesh Woodcraft",
+          "udyam.enterprise_name": "Ganesh Woodcraft",
+          "signatory.for_business": "Ganesh Woodcraft",
+          "bill.billed_to": "Ganesh Woodcraft"
+        },
+        "token_sort_ratio_pairs": {
+          "gst.trade_name ~ udyam.enterprise_name": 100.0,
+          "gst.trade_name ~ signatory.for_business": 100.0,
+          "gst.trade_name ~ bill.billed_to": 100.0,
+          "udyam.enterprise_name ~ signatory.for_business": 100.0,
+          "udyam.enterprise_name ~ bill.billed_to": 100.0,
+          "signatory.for_business ~ bill.billed_to": 100.0
+        },
+        "min_ratio": 100.0,
+        "vs_registry_trade_name": 100.0,
+        "threshold": 85,
+        "passed": true
+      },
+      "legal_name_structure": {
+        "legal_name": "Joseph Singh (Prop. Ganesh Woodcraft)",
+        "proprietor_extracted": "Joseph Singh",
+        "prop_of": "Ganesh Woodcraft",
+        "prop_of_vs_trade_name": 100.0,
+        "note": "Proprietorship legal_name pattern \"<Proprietor> (Prop. <Trade name>)\""
+      },
+      "signatory_vs_proprietor": {
+        "signatory": "Joseph Singh",
+        "proprietor": "Joseph Singh",
+        "token_sort_ratio": 100.0,
+        "exact_match": true,
+        "applicable": true
+      },
+      "designation_authority": {
+        "constitution": "Proprietorship",
+        "designation": "Owner",
+        "expected": [
+          "Owner"
+        ],
+        "passed": true
+      },
+      "signatory_validity": {
+        "valid_till": "2028-07-04",
+        "days_after_reference": 720,
+        "passed": true
+      },
+      "bill_recency": {
+        "bill_date": "2026-05-30",
+        "age_days": 46,
+        "max_days": 90,
+        "passed": true
+      },
+      "address_consistency": {
+        "gst_address": "Shop/Unit 80, Civil Lines, Nagpur, Maharashtra - 411231",
+        "supply_address": "Shop/Unit 80, Civil Lines, Nagpur, Maharashtra - 411231",
+        "exact_equal": true,
+        "token_sort_ratio": 100.0,
+        "gst_pin": "411231",
+        "bill_pin": "411231",
+        "pin_equal": true,
+        "vs_registry_address": true
+      },
+      "state_consistency": {
+        "gstin_state_code": "27",
+        "gstin_state": "Maharashtra",
+        "gst_address_state": "Maharashtra",
+        "bill_address_state": "Maharashtra",
+        "udyam_state": "Maharashtra",
+        "udyam_state_code": "MH",
+        "udyam_code_state": "Maharashtra",
+        "passed": true
+      },
+      "gstin_validation": {
+        "printed": "27XUIXG0767D1ZP",
+        "length": 15,
+        "format_ok": true,
+        "checksum_ok": true,
+        "expected_check_char": "P",
+        "pan_4th_char_X": true,
+        "registry_status": "Active"
+      },
+      "udyam_validation": {
+        "printed": "UDYAM-MH-00-9516696",
+        "format_ok": true,
+        "in_registry": true,
+        "lookup": "exact udyam_number"
+      },
+      "id_number_format_ok": true,
+      "lead_context": {
+        "lead_id": "L03571",
+        "business_name": "Ganesh Woodcraft",
+        "business_type": "Furniture workshop",
+        "segment": "Small manufacturers",
+        "city": "Nagpur",
+        "state": "Maharashtra",
+        "employee_count": "15",
+        "num_sites": "1",
+        "has_gstin": "Y",
+        "gstin": "27XUIXG0767D1ZP",
+        "has_udyam": "Y",
+        "udyam_number": "UDYAM-MH-00-9516696",
+        "contact_name": "Joseph Singh",
+        "contact_role": "Owner",
+        "stage_reached": "KYC complete",
+        "outcome": "Dropped",
+        "drop_reason": "First payment failed",
+        "kyc_complete_date": "2026-06-06",
+        "activated_date": null
+      }
+    },
+    "glyph_analysis": [
+      "gstin pos8 (PAN digit block, must be digit): DIGIT '0' - centre dot present, template 0=1.00 vs O=0.93 -> printed 27XUIXG0767D1ZP (NOT 27XUIXGO767D1ZP)",
+      "gstin pos5 (PAN char3, letter): 'I' (template I; not 1)",
+      "gstin checksum valid ('P')",
+      "udyam_number UDYAM-MH-00-9516696: 00 dotted (digits)"
+    ]
+  },
+  {
+    "applicant_id": "K04",
+    "business_name": "Saffron Dental Care LLP",
+    "documents": [
+      {
+        "doc_type": "gst_certificate",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K04_gst_certificate.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "gstin": "27PZSXS1936O1ZH",
+          "legal_name": "Saffron Dental Care LLP",
+          "trade_name": "Saffron Dental Care LLP",
+          "constitution": "Limited Liability Partnership",
+          "address": "Shop/Unit 75, Lake View Colony, Nagpur, Maharashtra - 137452",
+          "date_of_liability": "2020-05-12",
+          "type_of_registration": "Regular"
+        },
+        "raw_address_lines": [
+          "Shop/Unit 75, Lake View Colony, Nagpur, Mahar",
+          "ashtra - 137452"
+        ],
+        "ocr_notes": "Tesseract output is garbage in every variant (e.g. 'eum 7ween ce', 'Gute of Guay 3080-4 13'); unsharp-mask + 3x upscale on the GSTIN row gives '27 TLAS 19 OL De'. No field is OCR-extractable -> must be caught by a blur gate (Laplacian variance), not by OCR confidence alone.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "gstin": false,
+            "legal_name": false,
+            "trade_name": false,
+            "constitution": false,
+            "date_of_liability": false,
+            "type_of_registration": false
+          },
+          "red": {
+            "gstin": false,
+            "legal_name": false,
+            "trade_name": false,
+            "constitution": false,
+            "date_of_liability": false,
+            "type_of_registration": false
+          },
+          "red_otsu": {
+            "gstin": false,
+            "legal_name": false,
+            "trade_name": false,
+            "constitution": false,
+            "date_of_liability": false,
+            "type_of_registration": false
+          },
+          "red_x2_otsu": {
+            "gstin": false,
+            "legal_name": false,
+            "trade_name": false,
+            "constitution": false,
+            "date_of_liability": false,
+            "type_of_registration": false
+          }
+        }
+      },
+      {
+        "doc_type": "udyam_certificate",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K04_udyam_certificate.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "udyam_number": "UDYAM-MH-00-6131836",
+          "enterprise_name": "Saffron Dental Care LLP",
+          "major_activity": "Services",
+          "city": "Nagpur",
+          "state": "Maharashtra",
+          "date_of_registration": "2025-05-17"
+        },
+        "raw_address_lines": [],
+        "ocr_notes": "Clean; Otsu inserts spaces in the Udyam number.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "udyam_number": true,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red": {
+            "udyam_number": true,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red_otsu": {
+            "udyam_number": false,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red_x2_otsu": {
+            "udyam_number": true,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          }
+        }
+      },
+      {
+        "doc_type": "signatory_id",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K04_signatory_id.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "name": "Fatima Pillai",
+          "designation": "Partner",
+          "for_business": "Saffron Dental Care LLP",
+          "id_number": "SYN-ID-609396",
+          "valid_till": "2028-08-03"
+        },
+        "raw_address_lines": [],
+        "ocr_notes": "Clean in all variants.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red_otsu": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red_x2_otsu": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          }
+        }
+      },
+      {
+        "doc_type": "address_proof",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K04_address_proof.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "consumer_number": "7397844759",
+          "billed_to": "Saffron Dental Care LLP",
+          "supply_address": "Shop/Unit 75, Lake View Colony, Nagpur, Maharashtra - 137452",
+          "bill_date": "2026-05-28",
+          "units_consumed": "2295",
+          "amount_due_inr": "20,713"
+        },
+        "raw_address_lines": [
+          "Shop/Unit 75, Lake View Colony, Nagpur, Mahar",
+          "ashtra - 137452"
+        ],
+        "ocr_notes": "Clean in all variants.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red_otsu": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red_x2_otsu": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          }
+        }
+      }
+    ],
+    "registry": {
+      "gstin_exact_found": false,
+      "gstin_lookup_method": "GSTIN illegible -> registry search by trade_name + address",
+      "gstin_record": null,
+      "gstin_corrected_candidate": "27PZSXS1936O1ZH",
+      "gstin_corrected_record": {
+        "gstin": "27PZSXS1936O1ZH",
+        "legal_name": "Saffron Dental Care LLP",
+        "trade_name": "Saffron Dental Care LLP",
+        "constitution": "Limited Liability Partnership",
+        "principal_place_of_business": "Shop/Unit 75, Lake View Colony, Nagpur, Maharashtra - 137452",
+        "state": "Maharashtra",
+        "registration_date": "2020-05-12",
+        "status": "Active"
+      },
+      "udyam_record": {
+        "udyam_number": "UDYAM-MH-00-6131836",
+        "enterprise_name": "Saffron Dental Care LLP",
+        "enterprise_type": "Micro",
+        "major_activity": "Services",
+        "nic_description": "Dental clinic",
+        "state": "Maharashtra",
+        "city": "Nagpur",
+        "date_of_registration": "2020-10-24"
+      },
+      "udyam_lookup": "exact udyam_number",
+      "lead_record": {
+        "lead_id": "L01014",
+        "business_name": "Saffron Dental Care LLP",
+        "business_type": "Dental clinic",
+        "segment": "Professional offices",
+        "city": "Nagpur",
+        "state": "Maharashtra",
+        "employee_count": "7",
+        "num_sites": "1",
+        "has_gstin": "Y",
+        "gstin": "27PZSXS1936O1ZH",
+        "has_udyam": "Y",
+        "udyam_number": "UDYAM-MH-00-6131836",
+        "contact_name": "Fatima Pillai",
+        "contact_role": "Partner",
+        "stage_reached": "Activated",
+        "outcome": "Activated",
+        "drop_reason": null,
+        "kyc_complete_date": "2026-07-02",
+        "activated_date": "2026-07-04"
+      },
+      "doc_vs_registry_differences": [
+        {
+          "field": "udyam.date_of_registration",
+          "document": "2025-05-17",
+          "registry": "2020-10-24",
+          "significance": "NOISE (K12 golden case also differs: 2024-02-03 vs 2021-10-17) -> INFO"
+        }
+      ]
+    },
+    "checks": {
+      "name_consistency": {
+        "values": {
+          "gst.trade_name": "Saffron Dental Care LLP",
+          "udyam.enterprise_name": "Saffron Dental Care LLP",
+          "signatory.for_business": "Saffron Dental Care LLP",
+          "bill.billed_to": "Saffron Dental Care LLP"
+        },
+        "token_sort_ratio_pairs": {
+          "gst.trade_name ~ udyam.enterprise_name": 100.0,
+          "gst.trade_name ~ signatory.for_business": 100.0,
+          "gst.trade_name ~ bill.billed_to": 100.0,
+          "udyam.enterprise_name ~ signatory.for_business": 100.0,
+          "udyam.enterprise_name ~ bill.billed_to": 100.0,
+          "signatory.for_business ~ bill.billed_to": 100.0
+        },
+        "min_ratio": 100.0,
+        "vs_registry_trade_name": 100.0,
+        "threshold": 85,
+        "passed": true
+      },
+      "legal_name_structure": {
+        "legal_name": "Saffron Dental Care LLP",
+        "proprietor_extracted": null,
+        "prop_of": null,
+        "prop_of_vs_trade_name": null,
+        "note": "Limited Liability Partnership: legal_name == trade_name, no individual named -> signatory name cannot be checked against GST"
+      },
+      "signatory_vs_proprietor": {
+        "signatory": "Fatima Pillai",
+        "proprietor": null,
+        "token_sort_ratio": null,
+        "exact_match": null,
+        "applicable": false
+      },
+      "designation_authority": {
+        "constitution": "Limited Liability Partnership",
+        "designation": "Partner",
+        "expected": [
+          "Designated Partner",
+          "Partner"
+        ],
+        "passed": true
+      },
+      "signatory_validity": {
+        "valid_till": "2028-08-03",
+        "days_after_reference": 750,
+        "passed": true
+      },
+      "bill_recency": {
+        "bill_date": "2026-05-28",
+        "age_days": 48,
+        "max_days": 90,
+        "passed": true
+      },
+      "address_consistency": {
+        "gst_address": "Shop/Unit 75, Lake View Colony, Nagpur, Maharashtra - 137452",
+        "supply_address": "Shop/Unit 75, Lake View Colony, Nagpur, Maharashtra - 137452",
+        "exact_equal": true,
+        "token_sort_ratio": 100.0,
+        "gst_pin": "137452",
+        "bill_pin": "137452",
+        "pin_equal": true,
+        "vs_registry_address": true
+      },
+      "state_consistency": {
+        "gstin_state_code": "27",
+        "gstin_state": "Maharashtra",
+        "gst_address_state": "Maharashtra",
+        "bill_address_state": "Maharashtra",
+        "udyam_state": "Maharashtra",
+        "udyam_state_code": "MH",
+        "udyam_code_state": "Maharashtra",
+        "passed": true
+      },
+      "gstin_validation": {
+        "printed": null,
+        "length": null,
+        "format_ok": null,
+        "checksum_ok": null,
+        "expected_check_char": null,
+        "pan_4th_char_X": null,
+        "registry_status": "Active"
+      },
+      "udyam_validation": {
+        "printed": "UDYAM-MH-00-6131836",
+        "format_ok": true,
+        "in_registry": true,
+        "lookup": "exact udyam_number"
+      },
+      "id_number_format_ok": true,
+      "lead_context": {
+        "lead_id": "L01014",
+        "business_name": "Saffron Dental Care LLP",
+        "business_type": "Dental clinic",
+        "segment": "Professional offices",
+        "city": "Nagpur",
+        "state": "Maharashtra",
+        "employee_count": "7",
+        "num_sites": "1",
+        "has_gstin": "Y",
+        "gstin": "27PZSXS1936O1ZH",
+        "has_udyam": "Y",
+        "udyam_number": "UDYAM-MH-00-6131836",
+        "contact_name": "Fatima Pillai",
+        "contact_role": "Partner",
+        "stage_reached": "Activated",
+        "outcome": "Activated",
+        "drop_reason": null,
+        "kyc_complete_date": "2026-07-02",
+        "activated_date": "2026-07-04"
+      }
+    },
+    "glyph_analysis": [
+      "gstin NOT legible (Gaussian blur sigma~3.75px). Best estimate 27PZSXS1936O1ZH: rendering that string in DejaVuSansMono 26px at the calibrated GSTIN origin (520,250) and blurring with sigma 3.75 gives mean abs error 1.883 vs the K04 pixels; digit-zero variant 27PZSXS193601ZH 1.937, 'Q' variant 1.938, other single-char alternatives 1.97-2.26, the other Nagpur 'Saffron Dental Care' GSTIN 27QJLXS9166O1Z5 4.28. Position 12 O-vs-0 is NOT reliably decidable from pixels.",
+      "udyam_number UDYAM-MH-00-6131836: 00 dotted (digits)"
+    ]
+  },
+  {
+    "applicant_id": "K05",
+    "business_name": "Balaji Realty LLP",
+    "documents": [
+      {
+        "doc_type": "gst_certificate",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K05_gst_certificate.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "gstin": "32TZAXB5481U1Z1",
+          "legal_name": "Balaji Realty LLP",
+          "trade_name": "Balaji Realty LLP",
+          "constitution": "Limited Liability Partnership",
+          "address": "Shop/Unit 38, Civil Lines, Kochi, Kerala - 752083",
+          "date_of_liability": "2020-07-26",
+          "type_of_registration": "Regular"
+        },
+        "raw_address_lines": [
+          "Shop/Unit 38, Civil Lines, Kochi, Kerala - 75",
+          "2083"
+        ],
+        "ocr_notes": "Clean; GSTIN correct in gray/red/Otsu, x2+Otsu adds a spurious '2' ('32TZAXB5481U12Z1'). Address PIN is split across lines ('... Kerala - 75' / '2083') -> PIN regex on single lines finds nothing; join lines first.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "gstin": true,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          },
+          "red": {
+            "gstin": true,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          },
+          "red_otsu": {
+            "gstin": true,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          },
+          "red_x2_otsu": {
+            "gstin": false,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          }
+        }
+      },
+      {
+        "doc_type": "udyam_certificate",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K05_udyam_certificate.png",
+        "present": false,
+        "image_condition": {
+          "status": "missing_file"
+        },
+        "fields": null,
+        "raw_address_lines": [],
+        "ocr_notes": "File absent."
+      },
+      {
+        "doc_type": "signatory_id",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K05_signatory_id.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "name": "Anita Shah",
+          "designation": "Owner",
+          "for_business": "Balaji Realty LLP",
+          "id_number": "SYN-ID-587234",
+          "valid_till": "2029-09-11"
+        },
+        "raw_address_lines": [],
+        "ocr_notes": "Clean in all variants.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red_otsu": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red_x2_otsu": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          }
+        }
+      },
+      {
+        "doc_type": "address_proof",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K05_address_proof.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "consumer_number": "4294969054",
+          "billed_to": "Balaji Realty LLP",
+          "supply_address": "Shop/Unit 38, Civil Lines, Kochi, Kerala - 752083",
+          "bill_date": "2026-06-11",
+          "units_consumed": "996",
+          "amount_due_inr": "22,425"
+        },
+        "raw_address_lines": [
+          "Shop/Unit 38, Civil Lines, Kochi, Kerala - 75",
+          "2083"
+        ],
+        "ocr_notes": "Clean; same split PIN '75' + '2083' = 752083.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red_otsu": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red_x2_otsu": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          }
+        }
+      }
+    ],
+    "registry": {
+      "gstin_exact_found": true,
+      "gstin_lookup_method": "exact printed GSTIN",
+      "gstin_record": {
+        "gstin": "32TZAXB5481U1Z1",
+        "legal_name": "Balaji Realty LLP",
+        "trade_name": "Balaji Realty LLP",
+        "constitution": "Limited Liability Partnership",
+        "principal_place_of_business": "Shop/Unit 38, Civil Lines, Kochi, Kerala - 752083",
+        "state": "Kerala",
+        "registration_date": "2020-07-26",
+        "status": "Active"
+      },
+      "gstin_corrected_candidate": null,
+      "gstin_corrected_record": null,
+      "udyam_record": {
+        "udyam_number": "UDYAM-KL-00-5521886",
+        "enterprise_name": "Balaji Realty LLP",
+        "enterprise_type": "Micro",
+        "major_activity": "Services",
+        "nic_description": "Real estate agency",
+        "state": "Kerala",
+        "city": "Kochi",
+        "date_of_registration": "2022-11-13"
+      },
+      "udyam_lookup": "no number on document -> registry search enterprise_name='Balaji Realty LLP' + city='Kochi': found",
+      "lead_record": {
+        "lead_id": "L04014",
+        "business_name": "Balaji Realty LLP",
+        "business_type": "Real estate agency",
+        "segment": "Professional offices",
+        "city": "Kochi",
+        "state": "Kerala",
+        "employee_count": "23",
+        "num_sites": "1",
+        "has_gstin": "Y",
+        "gstin": "32TZAXB5481U1Z1",
+        "has_udyam": "Y",
+        "udyam_number": "UDYAM-KL-00-5521886",
+        "contact_name": "Anita Shah",
+        "contact_role": "Owner",
+        "stage_reached": "KYC complete",
+        "outcome": "Dropped",
+        "drop_reason": "Customer cancelled before install",
+        "kyc_complete_date": "2026-04-20",
+        "activated_date": null
+      },
+      "doc_vs_registry_differences": []
+    },
+    "checks": {
+      "name_consistency": {
+        "values": {
+          "gst.trade_name": "Balaji Realty LLP",
+          "udyam.enterprise_name": null,
+          "signatory.for_business": "Balaji Realty LLP",
+          "bill.billed_to": "Balaji Realty LLP"
+        },
+        "token_sort_ratio_pairs": {
+          "gst.trade_name ~ udyam.enterprise_name": null,
+          "gst.trade_name ~ signatory.for_business": 100.0,
+          "gst.trade_name ~ bill.billed_to": 100.0,
+          "udyam.enterprise_name ~ signatory.for_business": null,
+          "udyam.enterprise_name ~ bill.billed_to": null,
+          "signatory.for_business ~ bill.billed_to": 100.0
+        },
+        "min_ratio": 100.0,
+        "vs_registry_trade_name": 100.0,
+        "threshold": 85,
+        "passed": true
+      },
+      "legal_name_structure": {
+        "legal_name": "Balaji Realty LLP",
+        "proprietor_extracted": null,
+        "prop_of": null,
+        "prop_of_vs_trade_name": null,
+        "note": "Limited Liability Partnership: legal_name == trade_name, no individual named -> signatory name cannot be checked against GST"
+      },
+      "signatory_vs_proprietor": {
+        "signatory": "Anita Shah",
+        "proprietor": null,
+        "token_sort_ratio": null,
+        "exact_match": null,
+        "applicable": false
+      },
+      "designation_authority": {
+        "constitution": "Limited Liability Partnership",
+        "designation": "Owner",
+        "expected": [
+          "Designated Partner",
+          "Partner"
+        ],
+        "passed": false
+      },
+      "signatory_validity": {
+        "valid_till": "2029-09-11",
+        "days_after_reference": 1154,
+        "passed": true
+      },
+      "bill_recency": {
+        "bill_date": "2026-06-11",
+        "age_days": 34,
+        "max_days": 90,
+        "passed": true
+      },
+      "address_consistency": {
+        "gst_address": "Shop/Unit 38, Civil Lines, Kochi, Kerala - 752083",
+        "supply_address": "Shop/Unit 38, Civil Lines, Kochi, Kerala - 752083",
+        "exact_equal": true,
+        "token_sort_ratio": 100.0,
+        "gst_pin": "752083",
+        "bill_pin": "752083",
+        "pin_equal": true,
+        "vs_registry_address": true
+      },
+      "state_consistency": {
+        "gstin_state_code": "32",
+        "gstin_state": "Kerala",
+        "gst_address_state": "Kerala",
+        "bill_address_state": "Kerala",
+        "udyam_state": null,
+        "udyam_state_code": null,
+        "udyam_code_state": null,
+        "passed": true
+      },
+      "gstin_validation": {
+        "printed": "32TZAXB5481U1Z1",
+        "length": 15,
+        "format_ok": true,
+        "checksum_ok": true,
+        "expected_check_char": "1",
+        "pan_4th_char_X": true,
+        "registry_status": "Active"
+      },
+      "udyam_validation": {
+        "printed": null,
+        "format_ok": null,
+        "in_registry": null,
+        "lookup": "no number on document -> registry search enterprise_name='Balaji Realty LLP' + city='Kochi': found"
+      },
+      "id_number_format_ok": true,
+      "lead_context": {
+        "lead_id": "L04014",
+        "business_name": "Balaji Realty LLP",
+        "business_type": "Real estate agency",
+        "segment": "Professional offices",
+        "city": "Kochi",
+        "state": "Kerala",
+        "employee_count": "23",
+        "num_sites": "1",
+        "has_gstin": "Y",
+        "gstin": "32TZAXB5481U1Z1",
+        "has_udyam": "Y",
+        "udyam_number": "UDYAM-KL-00-5521886",
+        "contact_name": "Anita Shah",
+        "contact_role": "Owner",
+        "stage_reached": "KYC complete",
+        "outcome": "Dropped",
+        "drop_reason": "Customer cancelled before install",
+        "kyc_complete_date": "2026-04-20",
+        "activated_date": null
+      }
+    },
+    "glyph_analysis": [
+      "gstin 32TZAXB5481U1Z1: pos4 'Z' (letter, not 2), pos8 '5' (digit, not S), pos15 check char '1' (digit, not I; checksum = '1') - all template margins > 0.08",
+      "no udyam certificate image"
+    ]
+  },
+  {
+    "applicant_id": "K06",
+    "business_name": "Saffron Unisex Salon",
+    "documents": [
+      {
+        "doc_type": "gst_certificate",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K06_gst_certificate.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "gstin": "08YKZXS8189L1ZO",
+          "legal_name": "Pooja Shah (Prop. Saffron Unisex Salon)",
+          "trade_name": "Saffron Unisex Salon",
+          "constitution": "Proprietorship",
+          "address": "Shop/Unit 71, Market Yard, Jaipur, Rajasthan - 194057",
+          "date_of_liability": "2019-09-25",
+          "type_of_registration": "Regular"
+        },
+        "raw_address_lines": [
+          "Shop/Unit 71, Market Yard, Jaipur, Rajasthan",
+          "- 194057"
+        ],
+        "ocr_notes": "GSTIN read as 'O8YKZXS8189L1Z0' in ALL variants (x2+Otsu: 'O8YKZXS8189L12Z0') - Tesseract swaps the dotted digit 0 (pos1) and the letter O (pos15). The correct printed string is 08YKZXS8189L1ZO. A post-OCR fixer must use GSTIN structure (pos1-2 digits) and should resolve the check character via the dot test or registry, not via O->0 heuristics. Address line 2 is '- 194057' (wrap fell on a space).",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "gstin": false,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          },
+          "red": {
+            "gstin": false,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          },
+          "red_otsu": {
+            "gstin": false,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          },
+          "red_x2_otsu": {
+            "gstin": false,
+            "legal_name": true,
+            "trade_name": true,
+            "constitution": true,
+            "date_of_liability": true,
+            "type_of_registration": true
+          }
+        }
+      },
+      {
+        "doc_type": "udyam_certificate",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K06_udyam_certificate.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "udyam_number": "UDYAM-RJ-00-6577157",
+          "enterprise_name": "Saffron Unisex Salon",
+          "major_activity": "Services",
+          "city": "Jaipur",
+          "state": "Rajasthan",
+          "date_of_registration": "2023-01-24"
+        },
+        "raw_address_lines": [],
+        "ocr_notes": "Clean in all variants.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "udyam_number": true,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red": {
+            "udyam_number": true,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red_otsu": {
+            "udyam_number": true,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          },
+          "red_x2_otsu": {
+            "udyam_number": true,
+            "enterprise_name": true,
+            "major_activity": true,
+            "city": true,
+            "state": true,
+            "date_of_registration": true
+          }
+        }
+      },
+      {
+        "doc_type": "signatory_id",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K06_signatory_id.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "name": "Pooja Shah",
+          "designation": "Owner",
+          "for_business": "Saffron Unisex Salon",
+          "id_number": "SYN-ID-118354",
+          "valid_till": "2028-09-15"
+        },
+        "raw_address_lines": [],
+        "ocr_notes": "Clean in all variants.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red_otsu": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          },
+          "red_x2_otsu": {
+            "name": true,
+            "designation": true,
+            "for_business": true,
+            "id_number": true,
+            "valid_till": true
+          }
+        }
+      },
+      {
+        "doc_type": "address_proof",
+        "file": "/home/jack/Downloads/Airtel/udyam-digital/data/kyc_documents/K06_address_proof.png",
+        "present": true,
+        "image_condition": null,
+        "fields": {
+          "consumer_number": "9566781101",
+          "billed_to": "Saffron Unisex Salon",
+          "supply_address": "Shop/Unit 71, Market Yard, Jaipur, Rajasthan - 194057",
+          "bill_date": "2026-06-11",
+          "units_consumed": "1280",
+          "amount_due_inr": "27,352"
+        },
+        "raw_address_lines": [
+          "Shop/Unit 71, Market Yard, Jaipur, Rajasthan",
+          "- 194057"
+        ],
+        "ocr_notes": "Clean; line 2 '- 194057'.",
+        "ocr_exact_value_hits": {
+          "plain_gray": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red_otsu": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          },
+          "red_x2_otsu": {
+            "consumer_number": true,
+            "billed_to": true,
+            "bill_date": true,
+            "units_consumed": true,
+            "amount_due_inr": true
+          }
+        }
+      }
+    ],
+    "registry": {
+      "gstin_exact_found": false,
+      "gstin_lookup_method": "exact lookup failed -> single-substitution checksum search + trade_name/address search",
+      "gstin_record": null,
+      "gstin_corrected_candidate": "08YKZXS5189L1ZO",
+      "gstin_corrected_record": {
+        "gstin": "08YKZXS5189L1ZO",
+        "legal_name": "Pooja Shah (Prop. Saffron Unisex Salon)",
+        "trade_name": "Saffron Unisex Salon",
+        "constitution": "Proprietorship",
+        "principal_place_of_business": "Shop/Unit 71, Market Yard, Jaipur, Rajasthan - 194057",
+        "state": "Rajasthan",
+        "registration_date": "2019-09-25",
+        "status": "Active"
+      },
+      "udyam_record": {
+        "udyam_number": "UDYAM-RJ-00-6577157",
+        "enterprise_name": "Saffron Unisex Salon",
+        "enterprise_type": "Micro",
+        "major_activity": "Trading",
+        "nic_description": "Salon",
+        "state": "Rajasthan",
+        "city": "Jaipur",
+        "date_of_registration": "2025-12-30"
+      },
+      "udyam_lookup": "exact udyam_number",
+      "lead_record": {
+        "lead_id": "L00115",
+        "business_name": "Saffron Unisex Salon",
+        "business_type": "Salon",
+        "segment": "Micro retail & services",
+        "city": "Jaipur",
+        "state": "Rajasthan",
+        "employee_count": "1",
+        "num_sites": "1",
+        "has_gstin": "Y",
+        "gstin": "08YKZXS5189L1ZO",
+        "has_udyam": "Y",
+        "udyam_number": "UDYAM-RJ-00-6577157",
+        "contact_name": "Pooja Shah",
+        "contact_role": "Owner",
+        "stage_reached": "KYC complete",
+        "outcome": "Dropped",
+        "drop_reason": "Site not feasible for fibre",
+        "kyc_complete_date": "2026-06-24",
+        "activated_date": null
+      },
+      "doc_vs_registry_differences": [
+        {
+          "field": "gst.gstin",
+          "document": "08YKZXS8189L1ZO",
+          "registry": "08YKZXS5189L1ZO",
+          "significance": "PLANTED: single-character substitution, checksum fails"
+        },
+        {
+          "field": "udyam.major_activity",
+          "document": "Services",
+          "registry": "Trading",
+          "significance": "NOISE (K12 golden case also differs: Services vs Trading) -> INFO"
+        },
+        {
+          "field": "udyam.date_of_registration",
+          "document": "2023-01-24",
+          "registry": "2025-12-30",
+          "significance": "NOISE (K12 golden case also differs: 2024-02-03 vs 2021-10-17) -> INFO"
+        }
+      ]
+    },
+    "checks": {
+      "name_consistency": {
+        "values": {
+          "gst.trade_name": "Saffron Unisex Salon",
+          "udyam.enterprise_name": "Saffron Unisex Salon",
+          "signatory.for_business": "Saffron Unisex Salon",
+          "bill.billed_to": "Saffron Unisex Salon"
+        },
+        "token_sort_ratio_pairs": {
+          "gst.trade_name ~ udyam.enterprise_name": 100.0,
+          "gst.trade_name ~ signatory.for_business": 100.0,
+          "gst.trade_name ~ bill.billed_to": 100.0,
+          "udyam.enterprise_name ~ signatory.for_business": 100.0,
+          "udyam.enterprise_name ~ bill.billed_to": 100.0,
+          "signatory.for_business ~ bill.billed_to": 100.0
+        },
+        "min_ratio": 100.0,
+        "vs_registry_trade_name": 100.0,
+        "threshold": 85,
+        "passed": true
+      },
+      "legal_name_structure": {
+        "legal_name": "Pooja Shah (Prop. Saffron Unisex Salon)",
+        "proprietor_extracted": "Pooja Shah",
+        "prop_of": "Saffron Unisex Salon",
+        "prop_of_vs_trade_name": 100.0,
+        "note": "Proprietorship legal_name pattern \"<Proprietor> (Prop. <Trade name>)\""
+      },
+      "signatory_vs_proprietor": {
+        "signatory": "Pooja Shah",
+        "proprietor": "Pooja Shah",
+        "token_sort_ratio": 100.0,
+        "exact_match": true,
+        "applicable": true
+      },
+      "designation_authority": {
+        "constitution": "Proprietorship",
+        "designation": "Owner",
+        "expected": [
+          "Owner"
+        ],
+        "passed": true
+      },
+      "signatory_validity": {
+        "valid_till": "2028-09-15",
+        "days_after_reference": 793,
+        "passed": true
+      },
+      "bill_recency": {
+        "bill_date": "2026-06-11",
+        "age_days": 34,
+        "max_days": 90,
+        "passed": true
+      },
+      "address_consistency": {
+        "gst_address": "Shop/Unit 71, Market Yard, Jaipur, Rajasthan - 194057",
+        "supply_address": "Shop/Unit 71, Market Yard, Jaipur, Rajasthan - 194057",
+        "exact_equal": true,
+        "token_sort_ratio": 100.0,
+        "gst_pin": "194057",
+        "bill_pin": "194057",
+        "pin_equal": true,
+        "vs_registry_address": true
+      },
+      "state_consistency": {
+        "gstin_state_code": "08",
+        "gstin_state": "Rajasthan",
+        "gst_address_state": "Rajasthan",
+        "bill_address_state": "Rajasthan",
+        "udyam_state": "Rajasthan",
+        "udyam_state_code": "RJ",
+        "udyam_code_state": "Rajasthan",
+        "passed": true
+      },
+      "gstin_validation": {
+        "printed": "08YKZXS8189L1ZO",
+        "length": 15,
+        "format_ok": true,
+        "checksum_ok": false,
+        "expected_check_char": "I",
+        "pan_4th_char_X": true,
+        "registry_status": "Active"
+      },
+      "udyam_validation": {
+        "printed": "UDYAM-RJ-00-6577157",
+        "format_ok": true,
+        "in_registry": true,
+        "lookup": "exact udyam_number"
+      },
+      "id_number_format_ok": true,
+      "lead_context": {
+        "lead_id": "L00115",
+        "business_name": "Saffron Unisex Salon",
+        "business_type": "Salon",
+        "segment": "Micro retail & services",
+        "city": "Jaipur",
+        "state": "Rajasthan",
+        "employee_count": "1",
+        "num_sites": "1",
+        "has_gstin": "Y",
+        "gstin": "08YKZXS5189L1ZO",
+        "has_udyam": "Y",
+        "udyam_number": "UDYAM-RJ-00-6577157",
+        "contact_name": "Pooja Shah",
+        "contact_role": "Owner",
+        "stage_reached": "KYC complete",
+        "outcome": "Dropped",
+        "drop_reason": "Site not feasible for fibre",
+        "kyc_complete_date": "2026-06-24",
+        "activated_date": null
+      }
+    },
+    "glyph_analysis": [
+      "gstin pos1: DIGIT '0' (centre dot; template 0=0.995 vs O=0.92) - state code 08 = Rajasthan",
+      "gstin pos15 (check char): LETTER 'O' (no dot; template O=0.99 vs Q=0.947 vs 0 lower)",
+      "gstin pos8: digit '8' - pixel-identical to the known 8s at pos2 and pos10; clearly not 5 (compare K12 gstin pos11 '5') -> printed 08YKZXS8189L1ZO",
+      "gstin pos7 'S' (letter; PAN char5 = first letter of trade name, dataset convention)",
+      "Tesseract reads O8YKZXS8189L1Z0 in ALL four preprocessing variants - it swaps the dotted zero and the letter O at both ends (this is exactly the spec's string)",
+      "udyam_number UDYAM-RJ-00-6577157: 00 dotted (digits)"
+    ]
+  }
+]

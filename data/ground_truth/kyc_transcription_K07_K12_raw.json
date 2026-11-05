@@ -1,0 +1,2335 @@
+{
+  "meta": {
+    "scope": "KYC ground truth for applicants K07-K12 (K12 = golden baseline, included because it is in range)",
+    "reference_date": "2026-07-15",
+    "decision_rule": "any REJECT -> REJECTED; else any NEEDS_REUPLOAD -> NEEDS_REUPLOAD; else any MANUAL_REVIEW/CORRECTION -> MANUAL_REVIEW; else APPROVED (INFO never affects the decision)",
+    "new_codes": {
+      "SIGNATORY_CONTACT_MISMATCH": "Signatory on the ID is not the contact person on record for the applicant (lead/application contact_name) and cannot be tied to the business by any registry - used where SIGNATORY_NAME_MISMATCH (proprietor in GST legal_name) is not applicable because the legal name names no person (LLP / Pvt Ltd)."
+    },
+    "methods": [
+      "Every image viewed and transcribed by eye; every field value then re-verified by rendering the transcription in DejaVu Sans / Sans Bold / Sans Mono and correlating with the image (all >= 0.996 except the two digit-only address lines with a leading space, 0.90, confirmed visually)",
+      "O/0, I/1/J, S/5, B/8, Z/2, G/6 adjudicated per character by rendered-template correlation (DejaVu Sans Mono 26 px for GSTIN/Udyam/consumer no.; DejaVu Sans Bold 26 px for SYN-ID) plus x4/x6 crops viewed",
+      "Blur: cv2 Laplacian variance vs K12; skew: projection-profile search over -3..3 deg in 0.1-deg steps, Hough median and minAreaRect on text pixels; dimensions vs 1240x1754 / 1012x638; frame-border presence",
+      "Tesseract 5.5 (--oem 1, psm 6 and 4) on plain RGB, gray+Otsu, red channel, red+Otsu, red x2 cubic",
+      "Registry and leads cross-checks with pandas; name similarity with rapidfuzz token_sort_ratio; official GSTIN mod-36 checksum"
+    ],
+    "scratch_artifacts": "/tmp/claude-1000/-home-jack-Downloads-Airtel/25901e08-1f35-4f67-9e80-9ed0cf986f0d/scratchpad/wf1/k0712/"
+  },
+  "applicants": [
+    {
+      "applicant_id": "K07",
+      "business_name": "Neelgiri Physio Clinic",
+      "documents": [
+        {
+          "doc_type": "gst_certificate",
+          "file": "K07_gst_certificate.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 1215.2,
+            "k12_reference_laplacian_variance": 1242.3,
+            "blur_ratio_vs_k12": 0.978,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 32.0,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "gstin": "07CPCXN0398P1ZT",
+            "legal_name": "Neha Banerjee (Prop. Shri Physio Clinic)",
+            "trade_name": "Neelgiri Physio Clinic",
+            "constitution": "Proprietorship",
+            "address": "Shop/Unit 52, Transport Nagar, Delhi, Delhi - 334596",
+            "date_of_liability": "2024-01-13",
+            "type_of_registration": "Regular"
+          },
+          "raw_address_lines": [
+            "Shop/Unit 52, Transport Nagar, Delhi, Delhi -",
+            " 334596"
+          ],
+          "ocr_notes": "GSTIN is the only hard field: Tesseract (--oem 1 --psm 6/4) outputs '07CPCXNO398P1ZT' in plain, gray-Otsu, red and red-Otsu (centre-dotted zero at index 7 read as letter O; the zero at index 0 is read correctly), and red x2 upscale outputs 17 chars 'O07CPCXNO0398P1ZT'. Raw OCR fails the format regex (O in a PAN-digit slot); positional coercion of indices 7-10 to digits gives 07CPCXN0398P1ZT, checksum 'T' valid, registry hit exact. Address line 2 ' 334596' shares its row with the label 'place of business' -> OCR line 'place of business 334596'. All other fields exact in every variant."
+        },
+        {
+          "doc_type": "udyam_certificate",
+          "file": "K07_udyam_certificate.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 937.1,
+            "k12_reference_laplacian_variance": 981.5,
+            "blur_ratio_vs_k12": 0.955,
+            "skew_deg_projection_profile": 0.1,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 29.2,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "udyam_number": "UDYAM-DL-00-9565547",
+            "enterprise_name": "Neelgiri Physio Clinic",
+            "major_activity": "Services",
+            "city": "Delhi",
+            "state": "Delhi",
+            "date_of_registration": "2024-07-14"
+          },
+          "raw_address_lines": [],
+          "ocr_notes": "Udyam number gets a spurious space after a hyphen in plain/red ('UDYAM-DL-00- 9565547'); gray-Otsu and red-Otsu also drop the 'UDYAM-' prefix ('DL- 00- 9565547'); red x2 exact. Strip whitespace before the regex. Other fields exact."
+        },
+        {
+          "doc_type": "signatory_id",
+          "file": "K07_signatory_id.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1012,
+            "height": 638,
+            "standard_size": true,
+            "laplacian_variance": 1852.2,
+            "k12_reference_laplacian_variance": 1777.5,
+            "blur_ratio_vs_k12": 1.042,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 45.5,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "name": "Neha Banerjee",
+            "designation": "Manager",
+            "for_business": "Neelgiri Physio Clinic",
+            "id_number": "SYN-ID-178237",
+            "valid_till": "2030-05-05"
+          },
+          "raw_address_lines": [],
+          "ocr_notes": "All five fields exact in every variant (DejaVu Sans Bold). Plain OCR also returns the pink line 'SYNTHETIC SPECIMEN - NOT A VALID DOCUMENT'; red channel removes it. Label and value are on separate lines."
+        },
+        {
+          "doc_type": "address_proof",
+          "file": "K07_address_proof.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 973.4,
+            "k12_reference_laplacian_variance": 1006.4,
+            "blur_ratio_vs_k12": 0.967,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 28.3,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "consumer_number": "7545812405",
+            "billed_to": "Neelgiri Physio Clinic",
+            "supply_address": "Shop/Unit 52, Transport Nagar, Delhi, Delhi - 334596",
+            "bill_date": "2026-07-05",
+            "units_consumed": "1652",
+            "amount_due_inr": "10,690"
+          },
+          "raw_address_lines": [
+            "Shop/Unit 52, Transport Nagar, Delhi, Delhi -",
+            " 334596"
+          ],
+          "ocr_notes": "All fields exact in every variant; supply-address line 2 ' 334596' is read as a standalone line '334596' (no label on that row)."
+        }
+      ],
+      "registry": {
+        "gstin_exact_found": true,
+        "gstin_record": {
+          "gstin": "07CPCXN0398P1ZT",
+          "legal_name": "Neha Banerjee (Prop. Neelgiri Physio Clinic)",
+          "trade_name": "Neelgiri Physio Clinic",
+          "constitution": "Proprietorship",
+          "principal_place_of_business": "Shop/Unit 52, Transport Nagar, Delhi, Delhi - 334596",
+          "state": "Delhi",
+          "registration_date": "2024-01-13",
+          "status": "Active"
+        },
+        "gstin_corrected_candidate": null,
+        "gstin_corrected_record": null,
+        "udyam_record": {
+          "udyam_number": "UDYAM-DL-00-9565547",
+          "enterprise_name": "Neelgiri Physio Clinic",
+          "enterprise_type": "Small",
+          "major_activity": "Services",
+          "nic_description": "Physiotherapy clinic",
+          "state": "Delhi",
+          "city": "Delhi",
+          "date_of_registration": "2023-04-04"
+        },
+        "doc_vs_registry_differences": [
+          {
+            "document": "gst_certificate",
+            "field": "legal_name",
+            "document_value": "Neha Banerjee (Prop. Shri Physio Clinic)",
+            "registry_value": "Neha Banerjee (Prop. Neelgiri Physio Clinic)",
+            "classification": "ANOMALY - GST certificate fields match the registry exactly in the K12 baseline, so this is not noise",
+            "similarity": {
+              "ratio": 90.5,
+              "token_sort_ratio": 83.3
+            }
+          },
+          {
+            "document": "udyam_certificate",
+            "field": "date_of_registration",
+            "document_value": "2024-07-14",
+            "registry_value": "2023-04-04",
+            "classification": "INFO - baseline noise (K12 golden case has the same kind of difference)",
+            "similarity": {
+              "ratio": 70.0,
+              "token_sort_ratio": 70.0
+            }
+          }
+        ],
+        "lead_record": {
+          "lead_id": "L03349",
+          "business_name": "Neelgiri Physio Clinic",
+          "business_type": "Physiotherapy clinic",
+          "segment": "Professional offices",
+          "city": "Delhi",
+          "city_tier": "1",
+          "state": "Delhi",
+          "has_gstin": "Y",
+          "gstin": "07CPCXN0398P1ZT",
+          "has_udyam": "Y",
+          "udyam_number": "UDYAM-DL-00-9565547",
+          "contact_name": "Neha Banerjee",
+          "contact_role": "Manager",
+          "employee_count": "8",
+          "num_sites": "1",
+          "stage_reached": "KYC complete",
+          "outcome": "Dropped",
+          "drop_reason": "Customer cancelled before install",
+          "kyc_complete_date": "2026-06-25",
+          "activated_date": null
+        },
+        "other_gst_records_with_same_trade_name": [
+          "24TPHXN1504B1ZM (Gujarat, Active)",
+          "27NHLXN8465X1Z0 (Maharashtra, Active)"
+        ],
+        "note": "Printed GSTIN and Udyam number are exact registry hits (no confusable correction needed). Several other registry records share the same trade name in other cities - always look up by identifier."
+      },
+      "checks": {
+        "gstin_format_regex": {
+          "pattern": "^\\d{2}[A-Z]{5}\\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$",
+          "pass": true
+        },
+        "gstin_checksum": {
+          "computed": "T",
+          "printed": "T",
+          "pass": true
+        },
+        "gstin_pan_4th_char_X": {
+          "value": "X",
+          "pass": true
+        },
+        "gstin_pan_5th_char_vs_trade_initial": {
+          "pan_5th": "N",
+          "trade_initial": "N",
+          "pass": true,
+          "note": "Dataset regularity: GSTIN index 6 equals the first letter of trade_name for 3534/3534 registry rows."
+        },
+        "gstin_registry_status": {
+          "value": "Active",
+          "pass": true
+        },
+        "gstin_state_code_vs_state": {
+          "code": "07",
+          "code_state": "Delhi",
+          "udyam_state": "Delhi",
+          "registry_state": "Delhi",
+          "pass": true
+        },
+        "udyam_format_regex": {
+          "pattern": "^UDYAM-[A-Z]{2}-00-\\d{7}$",
+          "pass": true
+        },
+        "udyam_registry_found": {
+          "pass": true
+        },
+        "udyam_state_code_vs_state": {
+          "code": "DL",
+          "code_state": "Delhi",
+          "certificate_state": "Delhi",
+          "pass": true
+        },
+        "name_consistency_token_sort_ratio": {
+          "scores": {
+            "trade_name vs enterprise_name": 100.0,
+            "trade_name vs for_business": 100.0,
+            "trade_name vs billed_to": 100.0,
+            "enterprise_name vs for_business": 100.0,
+            "enterprise_name vs billed_to": 100.0,
+            "for_business vs billed_to": 100.0
+          },
+          "min": 100.0,
+          "threshold": 85,
+          "pass": true
+        },
+        "legal_name_vs_trade_name": {
+          "legal_name": "Neha Banerjee (Prop. Shri Physio Clinic)",
+          "proprietor": "Neha Banerjee",
+          "business_in_legal_name": "Shri Physio Clinic",
+          "business_in_legal_name_vs_trade_name_tsr": 65.0,
+          "trade_name_in_legal_name_partial_ratio": 82.1,
+          "pass": false
+        },
+        "legal_name_vs_registry": {
+          "document": "Neha Banerjee (Prop. Shri Physio Clinic)",
+          "registry": "Neha Banerjee (Prop. Neelgiri Physio Clinic)",
+          "exact": false,
+          "ratio": 90.5,
+          "token_sort_ratio": 83.3,
+          "pass": false
+        },
+        "signatory_vs_proprietor": {
+          "signatory": "Neha Banerjee",
+          "proprietor_in_legal_name": "Neha Banerjee",
+          "token_sort_ratio": 100.0,
+          "pass": true
+        },
+        "signatory_vs_lead_contact": {
+          "signatory": "Neha Banerjee",
+          "lead_contact_name": "Neha Banerjee",
+          "lead_contact_role": "Manager",
+          "lead_id": "L03349",
+          "pass": true
+        },
+        "designation_authority": {
+          "designation": "Manager",
+          "constitution": "Proprietorship",
+          "authorised_designations": [
+            "Owner",
+            "Proprietor"
+          ],
+          "pass": false,
+          "note": "Borderline per task/spec (\"designated Manager\")."
+        },
+        "signatory_id_validity": {
+          "valid_till": "2030-05-05",
+          "days_after_reference": 1390,
+          "pass": true
+        },
+        "signatory_id_number_format": {
+          "value": "SYN-ID-178237",
+          "pattern": "^SYN-ID-\\d{6}$",
+          "pass": true
+        },
+        "bill_recency": {
+          "bill_date": "2026-07-05",
+          "reference_date": "2026-07-15",
+          "age_days": 10,
+          "limit_days": 90,
+          "pass": true
+        },
+        "address_match": {
+          "gst_address": "Shop/Unit 52, Transport Nagar, Delhi, Delhi - 334596",
+          "supply_address": "Shop/Unit 52, Transport Nagar, Delhi, Delhi - 334596",
+          "exact": true,
+          "token_sort_ratio": 100.0,
+          "registry_address": "Shop/Unit 52, Transport Nagar, Delhi, Delhi - 334596",
+          "gst_address_equals_registry": true,
+          "pass": true
+        },
+        "pin_match": {
+          "gst_pin": "334596",
+          "bill_pin": "334596",
+          "registry_pin": "334596",
+          "pass": true
+        },
+        "state_match": {
+          "gst_address_state": true,
+          "bill_address_state": true,
+          "pass": true
+        },
+        "udyam_city_state_vs_registry": {
+          "certificate": [
+            "Delhi",
+            "Delhi"
+          ],
+          "registry": [
+            "Delhi",
+            "Delhi"
+          ],
+          "pass": true
+        },
+        "udyam_city_in_gst_address": {
+          "city": "Delhi",
+          "pass": true
+        }
+      },
+      "anomalies": [
+        {
+          "code": "LEGAL_NAME_MISMATCH",
+          "severity": "MANUAL_REVIEW",
+          "description": "GST certificate legal name 'Neha Banerjee (Prop. Shri Physio Clinic)' names a different business ('Shri Physio Clinic') from the certificate's own trade name and from every other document ('Neelgiri Physio Clinic').",
+          "evidence": "Business part of legal name vs trade_name token_sort_ratio 65.0 (trade_name contained in legal_name partial_ratio 82.1 vs 100 for K08/K09/K12). trade_name, enterprise_name, for_business and billed_to are all exactly 'Neelgiri Physio Clinic' (pairwise 100). GSTIN 07CPCXN0398P1ZT has PAN 5th char 'N' (dataset rule: equals first letter of trade name in 3534/3534 registry rows), consistent with 'Neelgiri', not 'Shri'. 'Shri Physio Clinic' exists nowhere in the GST/Udyam registries or leads."
+        },
+        {
+          "code": "REGISTRY_MISMATCH",
+          "severity": "MANUAL_REVIEW",
+          "description": "The certificate's legal_name differs from the GST registry record for the same GSTIN (same root cause as LEGAL_NAME_MISMATCH: the certificate, not the registry, is the odd one out).",
+          "evidence": "Registry 07CPCXN0398P1ZT legal_name = 'Neha Banerjee (Prop. Neelgiri Physio Clinic)' (Active, Proprietorship). Document vs registry: ratio 90.5, token_sort_ratio 83.3 - a full-string fuzzy threshold of 85 on ratio would wrongly PASS; compare exactly / compare the '(Prop. X)' part. Every other GST field (trade_name, constitution, address, date_of_liability=registration_date 2024-01-13) matches the registry exactly, as in the K12 baseline."
+        },
+        {
+          "code": "SIGNATORY_NOT_AUTHORISED",
+          "severity": "INFO",
+          "description": "Borderline designation: signatory ID says 'Manager' for a Proprietorship (expected Owner/Proprietor). Not actionable on its own because the ID holder is the proprietor named in the GST legal name and registry (authority established by the GST record); spec allows a 'designated Manager'.",
+          "evidence": "Signatory 'Neha Banerjee' == proprietor 'Neha Banerjee' in legal_name (token_sort_ratio 100); lead L03349 contact_role is also 'Manager' (the generator copies the lead's contact_role, which is random w.r.t. constitution)."
+        },
+        {
+          "code": "REGISTRY_MISMATCH",
+          "severity": "INFO",
+          "description": "Udyam certificate date_of_registration differs from the Udyam registry - baseline noise, do not fail.",
+          "evidence": "Certificate 2024-07-14 vs registry 2023-04-04 (K12 golden case: 2024-02-03 vs 2021-10-17)."
+        }
+      ],
+      "expected_decision": "MANUAL_REVIEW",
+      "decision_rationale": "Highest non-INFO severity is MANUAL_REVIEW. The user spec says REJECT; I recommend MANUAL_REVIEW: the GSTIN is valid and Active, the registry record is consistent with the trade name, Udyam, bill, signatory and PAN pattern, and the only conflict is the business name inside the certificate's legal-name field - consistent with an altered or outdated certificate, which a reviewer should resolve (request a current GST certificate). If the product policy treats any certificate-vs-registry conflict as suspected forgery, REJECT is the defensible alternative; either way the case must NOT be auto-approved.",
+      "must_not_flag": [
+        "SIGNATORY_NAME_MISMATCH (Neha Banerjee is the proprietor)",
+        "NAME_MISMATCH on trade/enterprise/for_business/billed_to (all 100)",
+        "GSTIN_INVALID_FORMAT / GSTIN_NOT_FOUND caused by OCR reading 07CPCXNO398P1ZT",
+        "ADDRESS_MISMATCH / PIN_MISMATCH (exact match, PIN 334596)"
+      ],
+      "one_line": "Legal name on GST certificate says 'Prop. Shri Physio Clinic' while trade name, Udyam, ID, bill, registry and PAN all say Neelgiri Physio Clinic -> MANUAL_REVIEW (LEGAL_NAME_MISMATCH + REGISTRY_MISMATCH); everything else clean; 'Manager' designation is INFO only.",
+      "spec_discrepancies": [
+        "Sec 4.5/9 omit the decisive evidence: the GST registry legal_name for 07CPCXN0398P1ZT is 'Neha Banerjee (Prop. Neelgiri Physio Clinic)', so the certificate itself contradicts the registry (REGISTRY_MISMATCH), not just the trade name.",
+        "Sec 9 quotes the legal name truncated as 'Neha Banerjee (Prop. Shri Physio)'; printed value is 'Neha Banerjee (Prop. Shri Physio Clinic)'.",
+        "Sec 9 expected result 'FAIL / REJECT': recommended MANUAL_REVIEW (GSTIN Active and otherwise consistent; single-field conflict -> human review / fresh certificate).",
+        "Spec 5.5.2 name rule (token_sort_ratio >= 85 across trade_name, enterprise_name, for_business, billed_to) cannot catch K07 - all four are identical 'Neelgiri Physio Clinic' (100). The engine must parse '(Prop. X)' from legal_name and compare X with trade_name (65.0), and compare legal_name with the registry exactly (fuzzy ratio is 90.5).",
+        "Spec does not mention the signatory designation 'Manager' (borderline) and that spec 5.5.3's proprietor-name rule PASSES (Neha Banerjee), so SIGNATORY_NAME_MISMATCH must not fire.",
+        "Spec 7.3 OCR pipeline does not warn that Tesseract reads this GSTIN as '07CPCXNO398P1ZT' in every preprocessing variant; without positional digit/letter coercion the engine would raise a false GSTIN format/not-found failure."
+      ]
+    },
+    {
+      "applicant_id": "K08",
+      "business_name": "Green Leaf Legal Associates",
+      "documents": [
+        {
+          "doc_type": "gst_certificate",
+          "file": "K08_gst_certificate.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 1270.6,
+            "k12_reference_laplacian_variance": 1242.3,
+            "blur_ratio_vs_k12": 1.023,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 32.4,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "gstin": "24XORXG9365M1Z3",
+            "legal_name": "Joseph Rao (Prop. Green Leaf Legal Associates)",
+            "trade_name": "Green Leaf Legal Associates",
+            "constitution": "Proprietorship",
+            "address": "Shop/Unit 238, Ring Road, Vadodara, Gujarat - 348176",
+            "date_of_liability": "2018-12-01",
+            "type_of_registration": "Regular"
+          },
+          "raw_address_lines": [
+            "Shop/Unit 238, Ring Road, Vadodara, Gujarat -",
+            " 348176"
+          ],
+          "ocr_notes": "HARD SPOT: index 3 of the GSTIN is the LETTER O (no centre dot; rendered-template correlation O 0.996 vs digit 0 0.926) but Tesseract outputs '24X0RXG9365M1Z3' in ALL variants (plain, gray-Otsu, red, red-Otsu, red x2). That string fails the format regex (digit in PAN-letter slot) and the checksum (computed 'G' vs printed '3') and is not in the registry -> a naive engine would raise GSTIN_TYPO_SUSPECTED/GSTIN_NOT_FOUND falsely. Positional coercion (indices 2-6 and 11 must be letters: 0->O) recovers 24XORXG9365M1Z3 (checksum valid, registry Active). A human reading the full page also tends to see '0' here. Other fields exact."
+        },
+        {
+          "doc_type": "udyam_certificate",
+          "file": "K08_udyam_certificate.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 979.0,
+            "k12_reference_laplacian_variance": 981.5,
+            "blur_ratio_vs_k12": 0.997,
+            "skew_deg_projection_profile": 0.1,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 29.5,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "udyam_number": "UDYAM-GJ-00-8477445",
+            "enterprise_name": "Green Leaf Legal Associates",
+            "major_activity": "Services",
+            "city": "Vadodara",
+            "state": "Gujarat",
+            "date_of_registration": "2022-11-12"
+          },
+          "raw_address_lines": [],
+          "ocr_notes": "Exact in plain/red/red x2; Otsu variants insert a space ('UDYAM-GJ-00- 8477445')."
+        },
+        {
+          "doc_type": "signatory_id",
+          "file": "K08_signatory_id.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1012,
+            "height": 638,
+            "standard_size": true,
+            "laplacian_variance": 1899.9,
+            "k12_reference_laplacian_variance": 1777.5,
+            "blur_ratio_vs_k12": 1.069,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.13,
+            "gray_std_contrast": 46.0,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "name": "Joseph Rao",
+            "designation": "Office admin",
+            "for_business": "Green Leaf Legal Associates",
+            "id_number": "SYN-ID-393148",
+            "valid_till": "2027-09-18"
+          },
+          "raw_address_lines": [],
+          "ocr_notes": "All fields exact in every variant."
+        },
+        {
+          "doc_type": "address_proof",
+          "file": "K08_address_proof.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 1006.3,
+            "k12_reference_laplacian_variance": 1006.4,
+            "blur_ratio_vs_k12": 1.0,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 28.6,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "consumer_number": "2568472785",
+            "billed_to": "Green Leaf Legal Associates",
+            "supply_address": "Shop/Unit 238, Ring Road, Vadodara, Gujarat - 348176",
+            "bill_date": "2026-05-26",
+            "units_consumed": "2219",
+            "amount_due_inr": "33,859"
+          },
+          "raw_address_lines": [
+            "Shop/Unit 238, Ring Road, Vadodara, Gujarat -",
+            " 348176"
+          ],
+          "ocr_notes": "All fields exact in every variant."
+        }
+      ],
+      "registry": {
+        "gstin_exact_found": true,
+        "gstin_record": {
+          "gstin": "24XORXG9365M1Z3",
+          "legal_name": "Joseph Rao (Prop. Green Leaf Legal Associates)",
+          "trade_name": "Green Leaf Legal Associates",
+          "constitution": "Proprietorship",
+          "principal_place_of_business": "Shop/Unit 238, Ring Road, Vadodara, Gujarat - 348176",
+          "state": "Gujarat",
+          "registration_date": "2018-12-01",
+          "status": "Active"
+        },
+        "gstin_corrected_candidate": null,
+        "gstin_corrected_record": null,
+        "udyam_record": {
+          "udyam_number": "UDYAM-GJ-00-8477445",
+          "enterprise_name": "Green Leaf Legal Associates",
+          "enterprise_type": "Small",
+          "major_activity": "Services",
+          "nic_description": "Law office",
+          "state": "Gujarat",
+          "city": "Vadodara",
+          "date_of_registration": "2021-04-28"
+        },
+        "doc_vs_registry_differences": [
+          {
+            "document": "udyam_certificate",
+            "field": "date_of_registration",
+            "document_value": "2022-11-12",
+            "registry_value": "2021-04-28",
+            "classification": "INFO - baseline noise (K12 golden case has the same kind of difference)",
+            "similarity": {
+              "ratio": 60.0,
+              "token_sort_ratio": 60.0
+            }
+          }
+        ],
+        "lead_record": {
+          "lead_id": "L03473",
+          "business_name": "Green Leaf Legal Associates",
+          "business_type": "Law office",
+          "segment": "Professional offices",
+          "city": "Vadodara",
+          "city_tier": "2",
+          "state": "Gujarat",
+          "has_gstin": "Y",
+          "gstin": "24XORXG9365M1Z3",
+          "has_udyam": "Y",
+          "udyam_number": "UDYAM-GJ-00-8477445",
+          "contact_name": "Joseph Rao",
+          "contact_role": "Office admin",
+          "employee_count": "18",
+          "num_sites": "1",
+          "stage_reached": "Activated",
+          "outcome": "Activated",
+          "drop_reason": null,
+          "kyc_complete_date": "2026-06-30",
+          "activated_date": "2026-07-04"
+        },
+        "other_gst_records_with_same_trade_name": [
+          "10EGQXG6446F1Z0 (Bihar, Active)",
+          "24RFNXG9854Y1Z6 (Gujarat, Active)"
+        ],
+        "note": "Printed GSTIN and Udyam number are exact registry hits (no confusable correction needed). Several other registry records share the same trade name in other cities - always look up by identifier."
+      },
+      "checks": {
+        "gstin_format_regex": {
+          "pattern": "^\\d{2}[A-Z]{5}\\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$",
+          "pass": true
+        },
+        "gstin_checksum": {
+          "computed": "3",
+          "printed": "3",
+          "pass": true
+        },
+        "gstin_pan_4th_char_X": {
+          "value": "X",
+          "pass": true
+        },
+        "gstin_pan_5th_char_vs_trade_initial": {
+          "pan_5th": "G",
+          "trade_initial": "G",
+          "pass": true,
+          "note": "Dataset regularity: GSTIN index 6 equals the first letter of trade_name for 3534/3534 registry rows."
+        },
+        "gstin_registry_status": {
+          "value": "Active",
+          "pass": true
+        },
+        "gstin_state_code_vs_state": {
+          "code": "24",
+          "code_state": "Gujarat",
+          "udyam_state": "Gujarat",
+          "registry_state": "Gujarat",
+          "pass": true
+        },
+        "udyam_format_regex": {
+          "pattern": "^UDYAM-[A-Z]{2}-00-\\d{7}$",
+          "pass": true
+        },
+        "udyam_registry_found": {
+          "pass": true
+        },
+        "udyam_state_code_vs_state": {
+          "code": "GJ",
+          "code_state": "Gujarat",
+          "certificate_state": "Gujarat",
+          "pass": true
+        },
+        "name_consistency_token_sort_ratio": {
+          "scores": {
+            "trade_name vs enterprise_name": 100.0,
+            "trade_name vs for_business": 100.0,
+            "trade_name vs billed_to": 100.0,
+            "enterprise_name vs for_business": 100.0,
+            "enterprise_name vs billed_to": 100.0,
+            "for_business vs billed_to": 100.0
+          },
+          "min": 100.0,
+          "threshold": 85,
+          "pass": true
+        },
+        "legal_name_vs_trade_name": {
+          "legal_name": "Joseph Rao (Prop. Green Leaf Legal Associates)",
+          "proprietor": "Joseph Rao",
+          "business_in_legal_name": "Green Leaf Legal Associates",
+          "business_in_legal_name_vs_trade_name_tsr": 100.0,
+          "trade_name_in_legal_name_partial_ratio": 100.0,
+          "pass": true
+        },
+        "legal_name_vs_registry": {
+          "document": "Joseph Rao (Prop. Green Leaf Legal Associates)",
+          "registry": "Joseph Rao (Prop. Green Leaf Legal Associates)",
+          "exact": true,
+          "ratio": 100.0,
+          "token_sort_ratio": 100.0,
+          "pass": true
+        },
+        "signatory_vs_proprietor": {
+          "signatory": "Joseph Rao",
+          "proprietor_in_legal_name": "Joseph Rao",
+          "token_sort_ratio": 100.0,
+          "pass": true
+        },
+        "signatory_vs_lead_contact": {
+          "signatory": "Joseph Rao",
+          "lead_contact_name": "Joseph Rao",
+          "lead_contact_role": "Office admin",
+          "lead_id": "L03473",
+          "pass": true
+        },
+        "designation_authority": {
+          "designation": "Office admin",
+          "constitution": "Proprietorship",
+          "authorised_designations": [
+            "Owner",
+            "Proprietor"
+          ],
+          "pass": false,
+          "note": "Not an authorised signatory role."
+        },
+        "signatory_id_validity": {
+          "valid_till": "2027-09-18",
+          "days_after_reference": 430,
+          "pass": true
+        },
+        "signatory_id_number_format": {
+          "value": "SYN-ID-393148",
+          "pattern": "^SYN-ID-\\d{6}$",
+          "pass": true
+        },
+        "bill_recency": {
+          "bill_date": "2026-05-26",
+          "reference_date": "2026-07-15",
+          "age_days": 50,
+          "limit_days": 90,
+          "pass": true
+        },
+        "address_match": {
+          "gst_address": "Shop/Unit 238, Ring Road, Vadodara, Gujarat - 348176",
+          "supply_address": "Shop/Unit 238, Ring Road, Vadodara, Gujarat - 348176",
+          "exact": true,
+          "token_sort_ratio": 100.0,
+          "registry_address": "Shop/Unit 238, Ring Road, Vadodara, Gujarat - 348176",
+          "gst_address_equals_registry": true,
+          "pass": true
+        },
+        "pin_match": {
+          "gst_pin": "348176",
+          "bill_pin": "348176",
+          "registry_pin": "348176",
+          "pass": true
+        },
+        "state_match": {
+          "gst_address_state": true,
+          "bill_address_state": true,
+          "pass": true
+        },
+        "udyam_city_state_vs_registry": {
+          "certificate": [
+            "Vadodara",
+            "Gujarat"
+          ],
+          "registry": [
+            "Vadodara",
+            "Gujarat"
+          ],
+          "pass": true
+        },
+        "udyam_city_in_gst_address": {
+          "city": "Vadodara",
+          "pass": true
+        }
+      },
+      "anomalies": [
+        {
+          "code": "SIGNATORY_NOT_AUTHORISED",
+          "severity": "MANUAL_REVIEW",
+          "description": "Signatory ID designation is 'Office admin', which carries no signing authority; for a Proprietorship the authorised signatory is the Owner/Proprietor. The ID holder is the proprietor named in the GST legal name, so the ID's designation contradicts the GST record - route to review / request an authorisation letter or a corrected owner ID.",
+          "evidence": "Signatory 'Joseph Rao', designation 'Office admin'; GST legal_name (certificate and registry) 'Joseph Rao (Prop. Green Leaf Legal Associates)', constitution Proprietorship. Lead L03473 contact Joseph Rao / 'Office admin' (role copied from lead)."
+        },
+        {
+          "code": "REGISTRY_MISMATCH",
+          "severity": "INFO",
+          "description": "Udyam certificate date_of_registration differs from the registry - baseline noise.",
+          "evidence": "Certificate 2022-11-12 vs registry 2021-04-28."
+        }
+      ],
+      "expected_decision": "MANUAL_REVIEW",
+      "decision_rationale": "Only actionable finding is SIGNATORY_NOT_AUTHORISED (MANUAL_REVIEW). NEEDS_REUPLOAD (ask for the proprietor's own ID/authorisation letter) is an acceptable alternative policy; must not be APPROVED.",
+      "must_not_flag": [
+        "GSTIN_TYPO_SUSPECTED / GSTIN_CHECKSUM_FAIL / GSTIN_INVALID_FORMAT / GSTIN_NOT_FOUND - printed GSTIN is 24XORXG9365M1Z3 with LETTER O (no centre dot), checksum valid, registry Active; Tesseract misreads it as 24X0RXG9365M1Z3",
+        "SIGNATORY_NAME_MISMATCH (Joseph Rao is the proprietor)",
+        "NAME_MISMATCH / ADDRESS_MISMATCH / PIN_MISMATCH / ADDRESS_PROOF_EXPIRED (bill 50 days old)"
+      ],
+      "one_line": "Proprietor Joseph Rao's signatory ID says 'Office admin' -> SIGNATORY_NOT_AUTHORISED -> MANUAL_REVIEW; GSTIN 24XORXG9365M1Z3 (letter O, OCR misreads as 0) is valid and Active; all else clean.",
+      "spec_discrepancies": [
+        "Sec 9 says 'Office admin' instead of Partner - wrong expected role: K08 is a Proprietorship (certificate and registry), so the authorised designation is Owner/Proprietor; 'Partner' would itself be invalid.",
+        "Sec 4.5/9 omit that the signatory IS the proprietor named in the GST legal name (Joseph Rao), so spec 5.5.3's proprietorship rule (name match) would PASS K08; an explicit designation check is required to flag it.",
+        "Spec does not warn that Tesseract reads the GSTIN as '24X0RXG9365M1Z3' (letter O at index 3 -> digit 0) in every variant; that string fails format+checksum and is not in the registry, so a naive engine would wrongly flag a GSTIN typo/not-found. True printed value 24XORXG9365M1Z3 is Active."
+      ]
+    },
+    {
+      "applicant_id": "K09",
+      "business_name": "Kaveri Insurance Advisors",
+      "documents": [
+        {
+          "doc_type": "gst_certificate",
+          "file": "K09_gst_certificate.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 1282.9,
+            "k12_reference_laplacian_variance": 1242.3,
+            "blur_ratio_vs_k12": 1.033,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 32.5,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "gstin": "37LDYXK0296F1ZB",
+            "legal_name": "Anita Kulkarni (Prop. Kaveri Insurance Advisors)",
+            "trade_name": "Kaveri Insurance Advisors",
+            "constitution": "Proprietorship",
+            "address": "Shop/Unit 217, Civil Lines, Visakhapatnam, Andhra Pradesh - 405337",
+            "date_of_liability": "2023-09-20",
+            "type_of_registration": "Regular"
+          },
+          "raw_address_lines": [
+            "Shop/Unit 217, Civil Lines, Visakhapatnam, An",
+            "dhra Pradesh - 405337"
+          ],
+          "ocr_notes": "All fields exact in every variant, including the GSTIN (its index-7 dotted zero was read correctly here, unlike K07/K10 - Tesseract is inconsistent on this glyph). Address line 2 'dhra Pradesh - 405337' comes back as 'place of business dhra Pradesh - 405337' (label on same row) and must be glued to 'An' without a space."
+        },
+        {
+          "doc_type": "udyam_certificate",
+          "file": "K09_udyam_certificate.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 1005.1,
+            "k12_reference_laplacian_variance": 981.5,
+            "blur_ratio_vs_k12": 1.024,
+            "skew_deg_projection_profile": 0.1,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 29.8,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "udyam_number": "UDYAM-AP-00-9751562",
+            "enterprise_name": "Kaveri Insurance Advisors",
+            "major_activity": "Services",
+            "city": "Visakhapatnam",
+            "state": "Andhra Pradesh",
+            "date_of_registration": "2023-07-04"
+          },
+          "raw_address_lines": [],
+          "ocr_notes": "Exact in plain/red/red x2; Otsu variants give 'UDYAM- AP- 00-9751562'."
+        },
+        {
+          "doc_type": "signatory_id",
+          "file": "K09_signatory_id.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1012,
+            "height": 638,
+            "standard_size": true,
+            "laplacian_variance": 1912.7,
+            "k12_reference_laplacian_variance": 1777.5,
+            "blur_ratio_vs_k12": 1.076,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 46.0,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "name": "Anita Kulkarni",
+            "designation": "Office admin",
+            "for_business": "Kaveri Insurance Advisors",
+            "id_number": "SYN-ID-126040",
+            "valid_till": "2027-12-22"
+          },
+          "raw_address_lines": [],
+          "ocr_notes": "All fields exact in every variant."
+        },
+        {
+          "doc_type": "address_proof",
+          "file": "K09_address_proof.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 1022.3,
+            "k12_reference_laplacian_variance": 1006.4,
+            "blur_ratio_vs_k12": 1.016,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 28.7,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "consumer_number": "9375012581",
+            "billed_to": "Kaveri Insurance Advisors",
+            "supply_address": "Shop/Unit 217, Civil Lines, Visakhapatnam, Andhra Pradesh - 405337",
+            "bill_date": "2026-07-10",
+            "units_consumed": "2026",
+            "amount_due_inr": "28,569"
+          },
+          "raw_address_lines": [
+            "Shop/Unit 217, Civil Lines, Visakhapatnam, An",
+            "dhra Pradesh - 405337"
+          ],
+          "ocr_notes": "All fields exact in every variant; mid-word wrap 'An' / 'dhra Pradesh - 405337'."
+        }
+      ],
+      "registry": {
+        "gstin_exact_found": true,
+        "gstin_record": {
+          "gstin": "37LDYXK0296F1ZB",
+          "legal_name": "Anita Kulkarni (Prop. Kaveri Insurance Advisors)",
+          "trade_name": "Kaveri Insurance Advisors",
+          "constitution": "Proprietorship",
+          "principal_place_of_business": "Shop/Unit 217, Civil Lines, Visakhapatnam, Andhra Pradesh - 405337",
+          "state": "Andhra Pradesh",
+          "registration_date": "2023-09-20",
+          "status": "Active"
+        },
+        "gstin_corrected_candidate": null,
+        "gstin_corrected_record": null,
+        "udyam_record": {
+          "udyam_number": "UDYAM-AP-00-9751562",
+          "enterprise_name": "Kaveri Insurance Advisors",
+          "enterprise_type": "Micro",
+          "major_activity": "Services",
+          "nic_description": "Insurance agency",
+          "state": "Andhra Pradesh",
+          "city": "Visakhapatnam",
+          "date_of_registration": "2024-08-24"
+        },
+        "doc_vs_registry_differences": [
+          {
+            "document": "udyam_certificate",
+            "field": "date_of_registration",
+            "document_value": "2023-07-04",
+            "registry_value": "2024-08-24",
+            "classification": "INFO - baseline noise (K12 golden case has the same kind of difference)",
+            "similarity": {
+              "ratio": 70.0,
+              "token_sort_ratio": 70.0
+            }
+          }
+        ],
+        "lead_record": {
+          "lead_id": "L04779",
+          "business_name": "Kaveri Insurance Advisors",
+          "business_type": "Insurance agency",
+          "segment": "Professional offices",
+          "city": "Visakhapatnam",
+          "city_tier": "2",
+          "state": "Andhra Pradesh",
+          "has_gstin": "Y",
+          "gstin": "37LDYXK0296F1ZB",
+          "has_udyam": "Y",
+          "udyam_number": "UDYAM-AP-00-9751562",
+          "contact_name": "Anita Kulkarni",
+          "contact_role": "Office admin",
+          "employee_count": "25",
+          "num_sites": "2",
+          "stage_reached": "KYC complete",
+          "outcome": "Dropped",
+          "drop_reason": "First payment failed",
+          "kyc_complete_date": "2026-06-24",
+          "activated_date": null
+        },
+        "other_gst_records_with_same_trade_name": [],
+        "note": "Printed GSTIN and Udyam number are exact registry hits (no confusable correction needed). Several other registry records share the same trade name in other cities - always look up by identifier."
+      },
+      "checks": {
+        "gstin_format_regex": {
+          "pattern": "^\\d{2}[A-Z]{5}\\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$",
+          "pass": true
+        },
+        "gstin_checksum": {
+          "computed": "B",
+          "printed": "B",
+          "pass": true
+        },
+        "gstin_pan_4th_char_X": {
+          "value": "X",
+          "pass": true
+        },
+        "gstin_pan_5th_char_vs_trade_initial": {
+          "pan_5th": "K",
+          "trade_initial": "K",
+          "pass": true,
+          "note": "Dataset regularity: GSTIN index 6 equals the first letter of trade_name for 3534/3534 registry rows."
+        },
+        "gstin_registry_status": {
+          "value": "Active",
+          "pass": true
+        },
+        "gstin_state_code_vs_state": {
+          "code": "37",
+          "code_state": "Andhra Pradesh",
+          "udyam_state": "Andhra Pradesh",
+          "registry_state": "Andhra Pradesh",
+          "pass": true
+        },
+        "udyam_format_regex": {
+          "pattern": "^UDYAM-[A-Z]{2}-00-\\d{7}$",
+          "pass": true
+        },
+        "udyam_registry_found": {
+          "pass": true
+        },
+        "udyam_state_code_vs_state": {
+          "code": "AP",
+          "code_state": "Andhra Pradesh",
+          "certificate_state": "Andhra Pradesh",
+          "pass": true
+        },
+        "name_consistency_token_sort_ratio": {
+          "scores": {
+            "trade_name vs enterprise_name": 100.0,
+            "trade_name vs for_business": 100.0,
+            "trade_name vs billed_to": 100.0,
+            "enterprise_name vs for_business": 100.0,
+            "enterprise_name vs billed_to": 100.0,
+            "for_business vs billed_to": 100.0
+          },
+          "min": 100.0,
+          "threshold": 85,
+          "pass": true
+        },
+        "legal_name_vs_trade_name": {
+          "legal_name": "Anita Kulkarni (Prop. Kaveri Insurance Advisors)",
+          "proprietor": "Anita Kulkarni",
+          "business_in_legal_name": "Kaveri Insurance Advisors",
+          "business_in_legal_name_vs_trade_name_tsr": 100.0,
+          "trade_name_in_legal_name_partial_ratio": 100.0,
+          "pass": true
+        },
+        "legal_name_vs_registry": {
+          "document": "Anita Kulkarni (Prop. Kaveri Insurance Advisors)",
+          "registry": "Anita Kulkarni (Prop. Kaveri Insurance Advisors)",
+          "exact": true,
+          "ratio": 100.0,
+          "token_sort_ratio": 100.0,
+          "pass": true
+        },
+        "signatory_vs_proprietor": {
+          "signatory": "Anita Kulkarni",
+          "proprietor_in_legal_name": "Anita Kulkarni",
+          "token_sort_ratio": 100.0,
+          "pass": true
+        },
+        "signatory_vs_lead_contact": {
+          "signatory": "Anita Kulkarni",
+          "lead_contact_name": "Anita Kulkarni",
+          "lead_contact_role": "Office admin",
+          "lead_id": "L04779",
+          "pass": true
+        },
+        "designation_authority": {
+          "designation": "Office admin",
+          "constitution": "Proprietorship",
+          "authorised_designations": [
+            "Owner",
+            "Proprietor"
+          ],
+          "pass": false,
+          "note": "Not an authorised signatory role."
+        },
+        "signatory_id_validity": {
+          "valid_till": "2027-12-22",
+          "days_after_reference": 525,
+          "pass": true
+        },
+        "signatory_id_number_format": {
+          "value": "SYN-ID-126040",
+          "pattern": "^SYN-ID-\\d{6}$",
+          "pass": true
+        },
+        "bill_recency": {
+          "bill_date": "2026-07-10",
+          "reference_date": "2026-07-15",
+          "age_days": 5,
+          "limit_days": 90,
+          "pass": true
+        },
+        "address_match": {
+          "gst_address": "Shop/Unit 217, Civil Lines, Visakhapatnam, Andhra Pradesh - 405337",
+          "supply_address": "Shop/Unit 217, Civil Lines, Visakhapatnam, Andhra Pradesh - 405337",
+          "exact": true,
+          "token_sort_ratio": 100.0,
+          "registry_address": "Shop/Unit 217, Civil Lines, Visakhapatnam, Andhra Pradesh - 405337",
+          "gst_address_equals_registry": true,
+          "pass": true
+        },
+        "pin_match": {
+          "gst_pin": "405337",
+          "bill_pin": "405337",
+          "registry_pin": "405337",
+          "pass": true
+        },
+        "state_match": {
+          "gst_address_state": true,
+          "bill_address_state": true,
+          "pass": true
+        },
+        "udyam_city_state_vs_registry": {
+          "certificate": [
+            "Visakhapatnam",
+            "Andhra Pradesh"
+          ],
+          "registry": [
+            "Visakhapatnam",
+            "Andhra Pradesh"
+          ],
+          "pass": true
+        },
+        "udyam_city_in_gst_address": {
+          "city": "Visakhapatnam",
+          "pass": true
+        }
+      },
+      "anomalies": [
+        {
+          "code": "SIGNATORY_NOT_AUTHORISED",
+          "severity": "MANUAL_REVIEW",
+          "description": "Signatory ID designation is 'Office admin' (no signing authority) for a Proprietorship; the ID holder is the proprietor named in the GST legal name, so the designation contradicts the GST record - review / authorisation letter or corrected owner ID.",
+          "evidence": "Signatory 'Anita Kulkarni', designation 'Office admin'; GST legal_name 'Anita Kulkarni (Prop. Kaveri Insurance Advisors)' (certificate = registry), Proprietorship. Lead L04779 contact Anita Kulkarni / 'Office admin'."
+        },
+        {
+          "code": "REGISTRY_MISMATCH",
+          "severity": "INFO",
+          "description": "Udyam certificate date_of_registration differs from the registry - baseline noise.",
+          "evidence": "Certificate 2023-07-04 vs registry 2024-08-24 (difference runs in either direction across applicants - random)."
+        }
+      ],
+      "expected_decision": "MANUAL_REVIEW",
+      "decision_rationale": "Only actionable finding is SIGNATORY_NOT_AUTHORISED (MANUAL_REVIEW); identical pattern to K08. Must not be APPROVED.",
+      "must_not_flag": [
+        "Any GSTIN anomaly - 37LDYXK0296F1ZB is checksum-valid and Active (OCR reads it correctly)",
+        "SIGNATORY_NAME_MISMATCH (Anita Kulkarni is the proprietor)",
+        "ADDRESS_PROOF_EXPIRED (bill 5 days old)",
+        "ADDRESS_MISMATCH / PIN_MISMATCH (exact, PIN 405337)"
+      ],
+      "one_line": "Proprietor Anita Kulkarni's signatory ID says 'Office admin' -> SIGNATORY_NOT_AUTHORISED -> MANUAL_REVIEW; GSTIN/Udyam/names/address/bill (5 days) all clean.",
+      "spec_discrepancies": [
+        "Sec 4.5/9 are correct in substance ('Office admin' instead of Owner) but omit that the signatory is the proprietor named in the GST legal name, so spec 5.5.3's proprietor-name rule passes and only an explicit designation check flags K09.",
+        "Sec 9 'FAIL / FLAG' is consistent with MANUAL_REVIEW; nothing else is planted in K09 (GSTIN Active, Udyam found, names 100, address/PIN exact, bill 5 days old, ID valid to 2027-12-22)."
+      ]
+    },
+    {
+      "applicant_id": "K10",
+      "business_name": "Kaveri Stays LLP",
+      "documents": [
+        {
+          "doc_type": "gst_certificate",
+          "file": "K10_gst_certificate.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 1193.3,
+            "k12_reference_laplacian_variance": 1242.3,
+            "blur_ratio_vs_k12": 0.961,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 31.7,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "gstin": "27QHJXK0658U1ZL",
+            "legal_name": "Kaveri Stays LLP",
+            "trade_name": "Kaveri Stays LLP",
+            "constitution": "Limited Liability Partnership",
+            "address": "Shop/Unit 21, Sector 14, Mumbai, Maharashtra - 570043",
+            "date_of_liability": "2022-07-13",
+            "type_of_registration": "Regular"
+          },
+          "raw_address_lines": [
+            "Shop/Unit 21, Sector 14, Mumbai, Maharashtra",
+            "- 570043"
+          ],
+          "ocr_notes": "HARD SPOT: Tesseract outputs '27QHIXKO658U1ZL' in plain, gray-Otsu, red and red-Otsu (J->I at index 4, dotted 0->O at index 7) and '27QHIXKO0658U1ZL' (16 chars) with red x2. This is exactly the wrong GSTIN quoted by the user spec. Positional coercion fixes index 7 (O->0) giving 27QHIXK0658U1ZL, which still fails the checksum; a checksum-guided single-substitution search over confusables (I<->J/1/L) yields exactly one checksum-valid candidate, 27QHJXK0658U1ZL, which is in the registry (Hamming 2 from raw OCR; next-nearest registry GSTIN is 7 away). Glyph check: J 0.997 vs I 0.381; 0 0.999 vs O 0.929. Other fields exact; address line 2 '- 570043' (wrap consumed the space after 'Maharashtra')."
+        },
+        {
+          "doc_type": "udyam_certificate",
+          "file": "K10_udyam_certificate.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 955.3,
+            "k12_reference_laplacian_variance": 981.5,
+            "blur_ratio_vs_k12": 0.973,
+            "skew_deg_projection_profile": 0.1,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 29.4,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "udyam_number": "UDYAM-MH-00-7183141",
+            "enterprise_name": "Kaveri Stays LLP",
+            "major_activity": "Services",
+            "city": "Mumbai",
+            "state": "Maharashtra",
+            "date_of_registration": "2024-01-09"
+          },
+          "raw_address_lines": [],
+          "ocr_notes": "Spurious spaces: plain/red 'UDYAM-MH-00- 7183141', Otsu variants 'UDYAM-MH- 00-7183141'; red x2 exact."
+        },
+        {
+          "doc_type": "signatory_id",
+          "file": "K10_signatory_id.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1012,
+            "height": 638,
+            "standard_size": true,
+            "laplacian_variance": 1757.6,
+            "k12_reference_laplacian_variance": 1777.5,
+            "blur_ratio_vs_k12": 0.989,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": -0.45,
+            "gray_std_contrast": 44.5,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "name": "Nisha Arora",
+            "designation": "Owner",
+            "for_business": "Kaveri Stays LLP",
+            "id_number": "SYN-ID-247542",
+            "valid_till": "2029-06-01"
+          },
+          "raw_address_lines": [],
+          "ocr_notes": "All fields exact in every variant."
+        },
+        {
+          "doc_type": "address_proof",
+          "file": "K10_address_proof.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 966.8,
+            "k12_reference_laplacian_variance": 1006.4,
+            "blur_ratio_vs_k12": 0.961,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 28.2,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "consumer_number": "6910330901",
+            "billed_to": "Kaveri Stays LLP",
+            "supply_address": "Shop/Unit 21, Sector 14, Mumbai, Maharashtra - 570043",
+            "bill_date": "2026-06-18",
+            "units_consumed": "675",
+            "amount_due_inr": "23,713"
+          },
+          "raw_address_lines": [
+            "Shop/Unit 21, Sector 14, Mumbai, Maharashtra",
+            "- 570043"
+          ],
+          "ocr_notes": "All fields exact in every variant."
+        }
+      ],
+      "registry": {
+        "gstin_exact_found": true,
+        "gstin_record": {
+          "gstin": "27QHJXK0658U1ZL",
+          "legal_name": "Kaveri Stays LLP",
+          "trade_name": "Kaveri Stays LLP",
+          "constitution": "Limited Liability Partnership",
+          "principal_place_of_business": "Shop/Unit 21, Sector 14, Mumbai, Maharashtra - 570043",
+          "state": "Maharashtra",
+          "registration_date": "2022-07-13",
+          "status": "Active"
+        },
+        "gstin_corrected_candidate": null,
+        "gstin_corrected_record": null,
+        "udyam_record": {
+          "udyam_number": "UDYAM-MH-00-7183141",
+          "enterprise_name": "Kaveri Stays LLP",
+          "enterprise_type": "Small",
+          "major_activity": "Trading",
+          "nic_description": "Budget hotel group",
+          "state": "Maharashtra",
+          "city": "Mumbai",
+          "date_of_registration": "2024-02-02"
+        },
+        "doc_vs_registry_differences": [
+          {
+            "document": "udyam_certificate",
+            "field": "major_activity",
+            "document_value": "Services",
+            "registry_value": "Trading",
+            "classification": "INFO - baseline noise (K12 golden case has the same kind of difference)",
+            "similarity": {
+              "ratio": 26.7,
+              "token_sort_ratio": 26.7
+            }
+          },
+          {
+            "document": "udyam_certificate",
+            "field": "date_of_registration",
+            "document_value": "2024-01-09",
+            "registry_value": "2024-02-02",
+            "classification": "INFO - baseline noise (K12 golden case has the same kind of difference)",
+            "similarity": {
+              "ratio": 80.0,
+              "token_sort_ratio": 80.0
+            }
+          }
+        ],
+        "lead_record": {
+          "lead_id": "L04525",
+          "business_name": "Kaveri Stays LLP",
+          "business_type": "Budget hotel group",
+          "segment": "Small multi-site businesses",
+          "city": "Mumbai",
+          "city_tier": "1",
+          "state": "Maharashtra",
+          "has_gstin": "Y",
+          "gstin": "27QHJXK0658U1ZL",
+          "has_udyam": "Y",
+          "udyam_number": "UDYAM-MH-00-7183141",
+          "contact_name": "Fatima Menon",
+          "contact_role": "Owner",
+          "employee_count": "106",
+          "num_sites": "4",
+          "stage_reached": "Activated",
+          "outcome": "Activated",
+          "drop_reason": null,
+          "kyc_complete_date": "2026-05-12",
+          "activated_date": "2026-05-16"
+        },
+        "other_gst_records_with_same_trade_name": [],
+        "note": "Printed GSTIN and Udyam number are exact registry hits (no confusable correction needed). Several other registry records share the same trade name in other cities - always look up by identifier."
+      },
+      "checks": {
+        "gstin_format_regex": {
+          "pattern": "^\\d{2}[A-Z]{5}\\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$",
+          "pass": true
+        },
+        "gstin_checksum": {
+          "computed": "L",
+          "printed": "L",
+          "pass": true
+        },
+        "gstin_pan_4th_char_X": {
+          "value": "X",
+          "pass": true
+        },
+        "gstin_pan_5th_char_vs_trade_initial": {
+          "pan_5th": "K",
+          "trade_initial": "K",
+          "pass": true,
+          "note": "Dataset regularity: GSTIN index 6 equals the first letter of trade_name for 3534/3534 registry rows."
+        },
+        "gstin_registry_status": {
+          "value": "Active",
+          "pass": true
+        },
+        "gstin_state_code_vs_state": {
+          "code": "27",
+          "code_state": "Maharashtra",
+          "udyam_state": "Maharashtra",
+          "registry_state": "Maharashtra",
+          "pass": true
+        },
+        "udyam_format_regex": {
+          "pattern": "^UDYAM-[A-Z]{2}-00-\\d{7}$",
+          "pass": true
+        },
+        "udyam_registry_found": {
+          "pass": true
+        },
+        "udyam_state_code_vs_state": {
+          "code": "MH",
+          "code_state": "Maharashtra",
+          "certificate_state": "Maharashtra",
+          "pass": true
+        },
+        "name_consistency_token_sort_ratio": {
+          "scores": {
+            "trade_name vs enterprise_name": 100.0,
+            "trade_name vs for_business": 100.0,
+            "trade_name vs billed_to": 100.0,
+            "enterprise_name vs for_business": 100.0,
+            "enterprise_name vs billed_to": 100.0,
+            "for_business vs billed_to": 100.0
+          },
+          "min": 100.0,
+          "threshold": 85,
+          "pass": true
+        },
+        "legal_name_vs_trade_name": {
+          "legal_name": "Kaveri Stays LLP",
+          "proprietor": null,
+          "business_in_legal_name": null,
+          "business_in_legal_name_vs_trade_name_tsr": null,
+          "trade_name_in_legal_name_partial_ratio": 100.0,
+          "pass": true
+        },
+        "legal_name_vs_registry": {
+          "document": "Kaveri Stays LLP",
+          "registry": "Kaveri Stays LLP",
+          "exact": true,
+          "ratio": 100.0,
+          "token_sort_ratio": 100.0,
+          "pass": true
+        },
+        "signatory_vs_proprietor": {
+          "signatory": "Nisha Arora",
+          "proprietor_in_legal_name": null,
+          "pass": null,
+          "note": "Not applicable: Limited Liability Partnership legal name names no person; GST/Udyam registries cannot verify the signatory."
+        },
+        "signatory_vs_lead_contact": {
+          "signatory": "Nisha Arora",
+          "lead_contact_name": "Fatima Menon",
+          "lead_contact_role": "Owner",
+          "lead_id": "L04525",
+          "pass": false
+        },
+        "designation_authority": {
+          "designation": "Owner",
+          "constitution": "Limited Liability Partnership",
+          "authorised_designations": [
+            "Partner",
+            "Designated Partner"
+          ],
+          "pass": false,
+          "note": ""
+        },
+        "signatory_id_validity": {
+          "valid_till": "2029-06-01",
+          "days_after_reference": 1052,
+          "pass": true
+        },
+        "signatory_id_number_format": {
+          "value": "SYN-ID-247542",
+          "pattern": "^SYN-ID-\\d{6}$",
+          "pass": true
+        },
+        "bill_recency": {
+          "bill_date": "2026-06-18",
+          "reference_date": "2026-07-15",
+          "age_days": 27,
+          "limit_days": 90,
+          "pass": true
+        },
+        "address_match": {
+          "gst_address": "Shop/Unit 21, Sector 14, Mumbai, Maharashtra - 570043",
+          "supply_address": "Shop/Unit 21, Sector 14, Mumbai, Maharashtra - 570043",
+          "exact": true,
+          "token_sort_ratio": 100.0,
+          "registry_address": "Shop/Unit 21, Sector 14, Mumbai, Maharashtra - 570043",
+          "gst_address_equals_registry": true,
+          "pass": true
+        },
+        "pin_match": {
+          "gst_pin": "570043",
+          "bill_pin": "570043",
+          "registry_pin": "570043",
+          "pass": true
+        },
+        "state_match": {
+          "gst_address_state": true,
+          "bill_address_state": true,
+          "pass": true
+        },
+        "udyam_city_state_vs_registry": {
+          "certificate": [
+            "Mumbai",
+            "Maharashtra"
+          ],
+          "registry": [
+            "Mumbai",
+            "Maharashtra"
+          ],
+          "pass": true
+        },
+        "udyam_city_in_gst_address": {
+          "city": "Mumbai",
+          "pass": true
+        }
+      },
+      "anomalies": [
+        {
+          "code": "SIGNATORY_CONTACT_MISMATCH",
+          "severity": "MANUAL_REVIEW",
+          "description": "NEW CODE (no canonical code fits: SIGNATORY_NAME_MISMATCH is defined against the proprietor in the GST legal name, and an LLP's legal name names no person). The person on the signatory ID, 'Nisha Arora', is not the contact person on record for this business and cannot be linked to it by any registry; for LLP/Pvt Ltd the lead/application contact is the only person-of-record available, so a mismatch should be routed to review (ask for LLP partner proof / authorisation).",
+          "evidence": "Lead L04525 (Kaveri Stays LLP, GSTIN 27QHJXK0658U1ZL, Activated) contact_name 'Fatima Menon', contact_role 'Owner'. 'Nisha Arora' appears nowhere in smb_leads.csv or either registry; neither 'Nisha' nor 'Arora' is in the generator's 40-first-name / 30-surname pools. For every other applicant K01-K12 the signatory name equals the lead contact_name - so this substitution is deliberate (planted)."
+        },
+        {
+          "code": "SIGNATORY_NOT_AUTHORISED",
+          "severity": "MANUAL_REVIEW",
+          "description": "Designation 'Owner' is not a signing role for a Limited Liability Partnership (expected Partner / Designated Partner, spec 5.5.3), and partner status cannot be verified from the GST or Udyam registries.",
+          "evidence": "Constitution 'Limited Liability Partnership' on certificate and registry; signatory designation 'Owner'. Caveat: lead contact_role is random w.r.t. constitution across smb_leads.csv (e.g. 195 'Owner' and only 78 'Partner' contacts on LLPs), so this alone is a generator artefact - but spec 5.5.3 and the task's designation mapping still flag it."
+        },
+        {
+          "code": "REGISTRY_MISMATCH",
+          "severity": "INFO",
+          "description": "Udyam certificate major_activity 'Services' vs registry 'Trading' - baseline noise (K12 has the same).",
+          "evidence": "Registry UDYAM-MH-00-7183141: Small, Trading, 'Budget hotel group'."
+        },
+        {
+          "code": "REGISTRY_MISMATCH",
+          "severity": "INFO",
+          "description": "Udyam certificate date_of_registration differs from registry - baseline noise.",
+          "evidence": "Certificate 2024-01-09 vs registry 2024-02-02."
+        }
+      ],
+      "expected_decision": "MANUAL_REVIEW",
+      "decision_rationale": "Documents are otherwise clean (GSTIN Active, Udyam found, names 100, address/PIN exact, bill 27 days, ID valid to 2029-06-01). The only planted signal is the signatory: a person unconnected to the business, styled 'Owner' of an LLP -> MANUAL_REVIEW. If the build has no lead linkage and ignores designation-vs-constitution, it would APPROVE K10 - that would miss the planted signal. The spec's REJECT for 'GSTIN not in registry' is wrong.",
+      "must_not_flag": [
+        "GSTIN_NOT_FOUND / GSTIN_TYPO_SUSPECTED / GSTIN_INVALID_FORMAT / GSTIN_CHECKSUM_FAIL - printed GSTIN 27QHJXK0658U1ZL (J, dotted zero) is checksum-valid and Active; Tesseract misreads it as 27QHIXKO658U1ZL",
+        "NAME_MISMATCH / ADDRESS_MISMATCH / PIN_MISMATCH / ADDRESS_PROOF_EXPIRED"
+      ],
+      "one_line": "GSTIN 27QHJXK0658U1ZL is valid and Active (spec's 'not found' is an OCR misread); planted issue is the signatory: 'Nisha Arora' (not the lead contact Fatima Menon, outside all name pools) styled 'Owner' of an LLP -> MANUAL_REVIEW.",
+      "spec_discrepancies": [
+        "Sec 4.5/9 claim 'GSTIN 27QHIXKO658U1ZL not in mock GSTIN registry' - WRONG. The printed GSTIN is 27QHJXK0658U1ZL (index 4 'J', index 7 centre-dotted digit zero; template match J 0.997 vs I 0.381, 0 0.999 vs O 0.929), checksum valid, present in the registry (Active, Kaveri Stays LLP, LLP, identical address/PIN 570043) and in lead L04525.",
+        "The spec's string 27QHIXKO658U1ZL is exactly what Tesseract outputs in all four standard preprocessing variants - the spec's claim is an OCR artefact.",
+        "Sec 9 expected 'FAIL / REJECT' - wrong; recommended MANUAL_REVIEW for the signatory issues. Even if 27QHIXKO658U1ZL were printed, the right code would be GSTIN_INVALID_FORMAT/GSTIN_TYPO_SUSPECTED (letter O in a PAN-digit slot, checksum fails), not just 'not found'.",
+        "Spec misses the real planted signal: signatory 'Nisha Arora' (not the lead contact 'Fatima Menon'; name outside the dataset's name pools) with designation 'Owner' on an LLP - which spec 5.5.3 itself (LLP signatory must be Partner/Director) would flag."
+      ]
+    },
+    {
+      "applicant_id": "K11",
+      "business_name": "Trinity Bake House Pvt Ltd",
+      "documents": [
+        {
+          "doc_type": "gst_certificate",
+          "file": "K11_gst_certificate.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 1258.5,
+            "k12_reference_laplacian_variance": 1242.3,
+            "blur_ratio_vs_k12": 1.013,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 32.3,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "gstin": "03KGZXT1320R1ZZ",
+            "legal_name": "Trinity Bake House Pvt Ltd",
+            "trade_name": "Trinity Bake House Pvt Ltd",
+            "constitution": "Private Limited Company",
+            "address": "Shop/Unit 188, Industrial Area Phase 2, Ludhiana, Punjab - 541498",
+            "date_of_liability": "2019-08-19",
+            "type_of_registration": "Regular"
+          },
+          "raw_address_lines": [
+            "Shop/Unit 188, Industrial Area Phase 2, Ludhi",
+            "ana, Punjab - 541498"
+          ],
+          "ocr_notes": "GSTIN: plain (psm 6) and gray-Otsu read the leading zero as 'O' ('O3KGZXT1320R1ZZ'); red and red-Otsu exact; red x2 inserts a spurious '2' ('O3KGZXT1320R12ZZ', 16 chars). Positional coercion of indices 0-1 to digits fixes it; reject any non-15-char candidate. Address wrap 'Ludhi' / 'ana, Punjab - 541498' (mid-word). Other fields exact."
+        },
+        {
+          "doc_type": "udyam_certificate",
+          "file": "K11_udyam_certificate.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 966.7,
+            "k12_reference_laplacian_variance": 981.5,
+            "blur_ratio_vs_k12": 0.985,
+            "skew_deg_projection_profile": 0.1,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 29.5,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "udyam_number": "UDYAM-PB-00-9719478",
+            "enterprise_name": "Trinity Bake House Pvt Ltd",
+            "major_activity": "Services",
+            "city": "Ludhiana",
+            "state": "Punjab",
+            "date_of_registration": "2025-09-15"
+          },
+          "raw_address_lines": [],
+          "ocr_notes": "Spurious spaces: plain/red 'UDYAM- PB-00-9719478', Otsu variants 'UDYAM- PB- 00-9719478'; red x2 exact."
+        },
+        {
+          "doc_type": "signatory_id",
+          "file": "K11_signatory_id.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1012,
+            "height": 638,
+            "standard_size": true,
+            "laplacian_variance": 1848.7,
+            "k12_reference_laplacian_variance": 1777.5,
+            "blur_ratio_vs_k12": 1.04,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": -1.15,
+            "gray_std_contrast": 45.4,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "name": "Vikram Pillai",
+            "designation": "Owner",
+            "for_business": "Trinity Bake House Pvt Ltd",
+            "id_number": "SYN-ID-440312",
+            "valid_till": "2028-12-23"
+          },
+          "raw_address_lines": [],
+          "ocr_notes": "All fields exact in every variant."
+        },
+        {
+          "doc_type": "address_proof",
+          "file": "K11_address_proof.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 1011.3,
+            "k12_reference_laplacian_variance": 1006.4,
+            "blur_ratio_vs_k12": 1.005,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 28.6,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "consumer_number": "2710511786",
+            "billed_to": "Trinity Bake House Pvt Ltd",
+            "supply_address": "Shop/Unit 188, Industrial Area Phase 2, Ludhiana, Punjab - 541498",
+            "bill_date": "2025-10-31",
+            "units_consumed": "981",
+            "amount_due_inr": "2,768"
+          },
+          "raw_address_lines": [
+            "Shop/Unit 188, Industrial Area Phase 2, Ludhi",
+            "ana, Punjab - 541498"
+          ],
+          "ocr_notes": "amount_due '2,768' read as '2,/68' in the red x2 variant only (watermark stroke over the 7); all other variants exact. Bill date '2025-10-31' exact in every variant."
+        }
+      ],
+      "registry": {
+        "gstin_exact_found": true,
+        "gstin_record": {
+          "gstin": "03KGZXT1320R1ZZ",
+          "legal_name": "Trinity Bake House Pvt Ltd",
+          "trade_name": "Trinity Bake House Pvt Ltd",
+          "constitution": "Private Limited Company",
+          "principal_place_of_business": "Shop/Unit 188, Industrial Area Phase 2, Ludhiana, Punjab - 541498",
+          "state": "Punjab",
+          "registration_date": "2019-08-19",
+          "status": "Active"
+        },
+        "gstin_corrected_candidate": null,
+        "gstin_corrected_record": null,
+        "udyam_record": {
+          "udyam_number": "UDYAM-PB-00-9719478",
+          "enterprise_name": "Trinity Bake House Pvt Ltd",
+          "enterprise_type": "Micro",
+          "major_activity": "Trading",
+          "nic_description": "Bakery chain",
+          "state": "Punjab",
+          "city": "Ludhiana",
+          "date_of_registration": "2022-08-31"
+        },
+        "doc_vs_registry_differences": [
+          {
+            "document": "udyam_certificate",
+            "field": "major_activity",
+            "document_value": "Services",
+            "registry_value": "Trading",
+            "classification": "INFO - baseline noise (K12 golden case has the same kind of difference)",
+            "similarity": {
+              "ratio": 26.7,
+              "token_sort_ratio": 26.7
+            }
+          },
+          {
+            "document": "udyam_certificate",
+            "field": "date_of_registration",
+            "document_value": "2025-09-15",
+            "registry_value": "2022-08-31",
+            "classification": "INFO - baseline noise (K12 golden case has the same kind of difference)",
+            "similarity": {
+              "ratio": 70.0,
+              "token_sort_ratio": 70.0
+            }
+          }
+        ],
+        "lead_record": {
+          "lead_id": "L03485",
+          "business_name": "Trinity Bake House Pvt Ltd",
+          "business_type": "Bakery chain",
+          "segment": "Small multi-site businesses",
+          "city": "Ludhiana",
+          "city_tier": "2",
+          "state": "Punjab",
+          "has_gstin": "Y",
+          "gstin": "03KGZXT1320R1ZZ",
+          "has_udyam": "Y",
+          "udyam_number": "UDYAM-PB-00-9719478",
+          "contact_name": "Vikram Pillai",
+          "contact_role": "Owner",
+          "employee_count": "117",
+          "num_sites": "8",
+          "stage_reached": "Activated",
+          "outcome": "Activated",
+          "drop_reason": null,
+          "kyc_complete_date": "2026-06-11",
+          "activated_date": "2026-06-14"
+        },
+        "other_gst_records_with_same_trade_name": [
+          "29NFXXT0330H1Z7 (Karnataka, Active)"
+        ],
+        "note": "Printed GSTIN and Udyam number are exact registry hits (no confusable correction needed). Several other registry records share the same trade name in other cities - always look up by identifier."
+      },
+      "checks": {
+        "gstin_format_regex": {
+          "pattern": "^\\d{2}[A-Z]{5}\\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$",
+          "pass": true
+        },
+        "gstin_checksum": {
+          "computed": "Z",
+          "printed": "Z",
+          "pass": true
+        },
+        "gstin_pan_4th_char_X": {
+          "value": "X",
+          "pass": true
+        },
+        "gstin_pan_5th_char_vs_trade_initial": {
+          "pan_5th": "T",
+          "trade_initial": "T",
+          "pass": true,
+          "note": "Dataset regularity: GSTIN index 6 equals the first letter of trade_name for 3534/3534 registry rows."
+        },
+        "gstin_registry_status": {
+          "value": "Active",
+          "pass": true
+        },
+        "gstin_state_code_vs_state": {
+          "code": "03",
+          "code_state": "Punjab",
+          "udyam_state": "Punjab",
+          "registry_state": "Punjab",
+          "pass": true
+        },
+        "udyam_format_regex": {
+          "pattern": "^UDYAM-[A-Z]{2}-00-\\d{7}$",
+          "pass": true
+        },
+        "udyam_registry_found": {
+          "pass": true
+        },
+        "udyam_state_code_vs_state": {
+          "code": "PB",
+          "code_state": "Punjab",
+          "certificate_state": "Punjab",
+          "pass": true
+        },
+        "name_consistency_token_sort_ratio": {
+          "scores": {
+            "trade_name vs enterprise_name": 100.0,
+            "trade_name vs for_business": 100.0,
+            "trade_name vs billed_to": 100.0,
+            "enterprise_name vs for_business": 100.0,
+            "enterprise_name vs billed_to": 100.0,
+            "for_business vs billed_to": 100.0
+          },
+          "min": 100.0,
+          "threshold": 85,
+          "pass": true
+        },
+        "legal_name_vs_trade_name": {
+          "legal_name": "Trinity Bake House Pvt Ltd",
+          "proprietor": null,
+          "business_in_legal_name": null,
+          "business_in_legal_name_vs_trade_name_tsr": null,
+          "trade_name_in_legal_name_partial_ratio": 100.0,
+          "pass": true
+        },
+        "legal_name_vs_registry": {
+          "document": "Trinity Bake House Pvt Ltd",
+          "registry": "Trinity Bake House Pvt Ltd",
+          "exact": true,
+          "ratio": 100.0,
+          "token_sort_ratio": 100.0,
+          "pass": true
+        },
+        "signatory_vs_proprietor": {
+          "signatory": "Vikram Pillai",
+          "proprietor_in_legal_name": null,
+          "pass": null,
+          "note": "Not applicable: Private Limited Company legal name names no person; GST/Udyam registries cannot verify the signatory."
+        },
+        "signatory_vs_lead_contact": {
+          "signatory": "Vikram Pillai",
+          "lead_contact_name": "Vikram Pillai",
+          "lead_contact_role": "Owner",
+          "lead_id": "L03485",
+          "pass": true
+        },
+        "designation_authority": {
+          "designation": "Owner",
+          "constitution": "Private Limited Company",
+          "authorised_designations": [
+            "Director",
+            "Managing Director"
+          ],
+          "pass": false,
+          "note": ""
+        },
+        "signatory_id_validity": {
+          "valid_till": "2028-12-23",
+          "days_after_reference": 892,
+          "pass": true
+        },
+        "signatory_id_number_format": {
+          "value": "SYN-ID-440312",
+          "pattern": "^SYN-ID-\\d{6}$",
+          "pass": true
+        },
+        "bill_recency": {
+          "bill_date": "2025-10-31",
+          "reference_date": "2026-07-15",
+          "age_days": 257,
+          "limit_days": 90,
+          "pass": false
+        },
+        "address_match": {
+          "gst_address": "Shop/Unit 188, Industrial Area Phase 2, Ludhiana, Punjab - 541498",
+          "supply_address": "Shop/Unit 188, Industrial Area Phase 2, Ludhiana, Punjab - 541498",
+          "exact": true,
+          "token_sort_ratio": 100.0,
+          "registry_address": "Shop/Unit 188, Industrial Area Phase 2, Ludhiana, Punjab - 541498",
+          "gst_address_equals_registry": true,
+          "pass": true
+        },
+        "pin_match": {
+          "gst_pin": "541498",
+          "bill_pin": "541498",
+          "registry_pin": "541498",
+          "pass": true
+        },
+        "state_match": {
+          "gst_address_state": true,
+          "bill_address_state": true,
+          "pass": true
+        },
+        "udyam_city_state_vs_registry": {
+          "certificate": [
+            "Ludhiana",
+            "Punjab"
+          ],
+          "registry": [
+            "Ludhiana",
+            "Punjab"
+          ],
+          "pass": true
+        },
+        "udyam_city_in_gst_address": {
+          "city": "Ludhiana",
+          "pass": true
+        }
+      },
+      "anomalies": [
+        {
+          "code": "ADDRESS_PROOF_EXPIRED",
+          "severity": "NEEDS_REUPLOAD",
+          "description": "Electricity bill is older than 90 days relative to 2026-07-15 - request a bill dated on/after 2026-04-16.",
+          "evidence": "bill_date 2025-10-31 -> 257 days before 2026-07-15 (limit 90). Name, address and PIN on the bill otherwise match exactly."
+        },
+        {
+          "code": "SIGNATORY_NOT_AUTHORISED",
+          "severity": "MANUAL_REVIEW",
+          "description": "Designation 'Owner' is not a signing role for a Private Limited Company (expected Director, or a board-resolution-backed signatory); director status cannot be verified from GST/Udyam registries.",
+          "evidence": "Constitution 'Private Limited Company' (certificate and registry); signatory 'Vikram Pillai' / 'Owner' = lead L03485 contact (role copied from the lead; roles in smb_leads.csv are random w.r.t. constitution, so this is a generator artefact rather than the planted issue). Does not change the decision."
+        },
+        {
+          "code": "REGISTRY_MISMATCH",
+          "severity": "INFO",
+          "description": "Udyam certificate major_activity 'Services' vs registry 'Trading' - baseline noise (K12 same).",
+          "evidence": "Registry UDYAM-PB-00-9719478: Micro, Trading, 'Bakery chain'."
+        },
+        {
+          "code": "REGISTRY_MISMATCH",
+          "severity": "INFO",
+          "description": "Udyam certificate date_of_registration differs from registry - baseline noise.",
+          "evidence": "Certificate 2025-09-15 vs registry 2022-08-31."
+        }
+      ],
+      "expected_decision": "NEEDS_REUPLOAD",
+      "decision_rationale": "ADDRESS_PROOF_EXPIRED (NEEDS_REUPLOAD) outranks the MANUAL_REVIEW designation flag. The spec says REJECT, but its own rule 5.5.1 says 'Trigger re-upload' - a stale bill is curable, so the application should not be rejected outright.",
+      "must_not_flag": [
+        "Any GSTIN anomaly - 03KGZXT1320R1ZZ is valid and Active (plain-OCR misread O3KGZXT1320R1ZZ must be auto-corrected)",
+        "NAME_MISMATCH / ADDRESS_MISMATCH / PIN_MISMATCH",
+        "SIGNATORY_ID_EXPIRED (valid to 2028-12-23)"
+      ],
+      "one_line": "Bill dated 2025-10-31 is 257 days old -> ADDRESS_PROOF_EXPIRED -> NEEDS_REUPLOAD; also 'Owner' designation on a Pvt Ltd (MANUAL_REVIEW flag, generator artefact); GSTIN/Udyam/names/address clean.",
+      "spec_discrepancies": [
+        "Sec 9 expected 'FAIL / REJECT' - the remedy is a fresh bill (spec 5.5.1 itself says 'Trigger re-upload'), so NEEDS_REUPLOAD, not application rejection.",
+        "'>250 days' is right; exact age is 257 days (2025-10-31 -> 2026-07-15).",
+        "Spec omits the signatory designation 'Owner' on a Private Limited Company, which its own rule 5.5.3 (Pvt Ltd signatory must be Director) would flag."
+      ]
+    },
+    {
+      "applicant_id": "K12",
+      "business_name": "Star Electronics",
+      "documents": [
+        {
+          "doc_type": "gst_certificate",
+          "file": "K12_gst_certificate.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 1242.3,
+            "k12_reference_laplacian_variance": 1242.3,
+            "blur_ratio_vs_k12": 1.0,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 32.2,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "gstin": "37NBLXS1145E1ZU",
+            "legal_name": "Pooja Agarwal (Prop. Star Electronics)",
+            "trade_name": "Star Electronics",
+            "constitution": "Proprietorship",
+            "address": "Shop/Unit 216, Nehru Nagar, Visakhapatnam, Andhra Pradesh - 762071",
+            "date_of_liability": "2017-01-08",
+            "type_of_registration": "Regular"
+          },
+          "raw_address_lines": [
+            "Shop/Unit 216, Nehru Nagar, Visakhapatnam, An",
+            "dhra Pradesh - 762071"
+          ],
+          "ocr_notes": "All fields exact in every variant (benchmark values in KycDetailsASked.txt confirmed char-for-char)."
+        },
+        {
+          "doc_type": "udyam_certificate",
+          "file": "K12_udyam_certificate.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 981.5,
+            "k12_reference_laplacian_variance": 981.5,
+            "blur_ratio_vs_k12": 1.0,
+            "skew_deg_projection_profile": 0.1,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 29.6,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "udyam_number": "UDYAM-AP-00-5186772",
+            "enterprise_name": "Star Electronics",
+            "major_activity": "Services",
+            "city": "Visakhapatnam",
+            "state": "Andhra Pradesh",
+            "date_of_registration": "2024-02-03"
+          },
+          "raw_address_lines": [],
+          "ocr_notes": "Exact in plain/red/red x2; Otsu variants give 'UDYAM- AP- 00-5186772'."
+        },
+        {
+          "doc_type": "signatory_id",
+          "file": "K12_signatory_id.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1012,
+            "height": 638,
+            "standard_size": true,
+            "laplacian_variance": 1777.5,
+            "k12_reference_laplacian_variance": 1777.5,
+            "blur_ratio_vs_k12": 1.0,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.12,
+            "gray_std_contrast": 44.7,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "name": "Pooja Agarwal",
+            "designation": "Owner",
+            "for_business": "Star Electronics",
+            "id_number": "SYN-ID-365512",
+            "valid_till": "2029-03-03"
+          },
+          "raw_address_lines": [],
+          "ocr_notes": "All fields exact in every variant."
+        },
+        {
+          "doc_type": "address_proof",
+          "file": "K12_address_proof.png",
+          "present": true,
+          "image_condition": {
+            "label": "clean",
+            "width": 1240,
+            "height": 1754,
+            "standard_size": true,
+            "laplacian_variance": 1006.4,
+            "k12_reference_laplacian_variance": 1006.4,
+            "blur_ratio_vs_k12": 1.0,
+            "skew_deg_projection_profile": 0.0,
+            "skew_deg_hough_median": 0.0,
+            "gray_std_contrast": 28.6,
+            "frame_border_complete": true,
+            "notes": "Standard size, sharpness within +/-8% of the K12 clean reference, no measurable skew (0.0-0.1 deg; K12 shows the same 0.1 deg artefact on Udyam pages), full frame border and footer visible, no cropping, normal contrast. Pink diagonal watermark present as on every specimen."
+          },
+          "fields": {
+            "consumer_number": "6982457282",
+            "billed_to": "Star Electronics",
+            "supply_address": "Shop/Unit 216, Nehru Nagar, Visakhapatnam, Andhra Pradesh - 762071",
+            "bill_date": "2026-07-06",
+            "units_consumed": "492",
+            "amount_due_inr": "25,639"
+          },
+          "raw_address_lines": [
+            "Shop/Unit 216, Nehru Nagar, Visakhapatnam, An",
+            "dhra Pradesh - 762071"
+          ],
+          "ocr_notes": "All fields exact in every variant."
+        }
+      ],
+      "registry": {
+        "gstin_exact_found": true,
+        "gstin_record": {
+          "gstin": "37NBLXS1145E1ZU",
+          "legal_name": "Pooja Agarwal (Prop. Star Electronics)",
+          "trade_name": "Star Electronics",
+          "constitution": "Proprietorship",
+          "principal_place_of_business": "Shop/Unit 216, Nehru Nagar, Visakhapatnam, Andhra Pradesh - 762071",
+          "state": "Andhra Pradesh",
+          "registration_date": "2017-01-08",
+          "status": "Active"
+        },
+        "gstin_corrected_candidate": null,
+        "gstin_corrected_record": null,
+        "udyam_record": {
+          "udyam_number": "UDYAM-AP-00-5186772",
+          "enterprise_name": "Star Electronics",
+          "enterprise_type": "Micro",
+          "major_activity": "Trading",
+          "nic_description": "Electronics retail chain",
+          "state": "Andhra Pradesh",
+          "city": "Visakhapatnam",
+          "date_of_registration": "2021-10-17"
+        },
+        "doc_vs_registry_differences": [
+          {
+            "document": "udyam_certificate",
+            "field": "major_activity",
+            "document_value": "Services",
+            "registry_value": "Trading",
+            "classification": "INFO - baseline noise (K12 golden case has the same kind of difference)",
+            "similarity": {
+              "ratio": 26.7,
+              "token_sort_ratio": 26.7
+            }
+          },
+          {
+            "document": "udyam_certificate",
+            "field": "date_of_registration",
+            "document_value": "2024-02-03",
+            "registry_value": "2021-10-17",
+            "classification": "INFO - baseline noise (K12 golden case has the same kind of difference)",
+            "similarity": {
+              "ratio": 60.0,
+              "token_sort_ratio": 60.0
+            }
+          }
+        ],
+        "lead_record": {
+          "lead_id": "L03558",
+          "business_name": "Star Electronics",
+          "business_type": "Electronics retail chain",
+          "segment": "Small multi-site businesses",
+          "city": "Visakhapatnam",
+          "city_tier": "2",
+          "state": "Andhra Pradesh",
+          "has_gstin": "Y",
+          "gstin": "37NBLXS1145E1ZU",
+          "has_udyam": "Y",
+          "udyam_number": "UDYAM-AP-00-5186772",
+          "contact_name": "Pooja Agarwal",
+          "contact_role": "Owner",
+          "employee_count": "44",
+          "num_sites": "11",
+          "stage_reached": "Activated",
+          "outcome": "Activated",
+          "drop_reason": null,
+          "kyc_complete_date": "2026-06-08",
+          "activated_date": "2026-06-10"
+        },
+        "other_gst_records_with_same_trade_name": [
+          "33MFTXS9954Q1Z9 (Tamil Nadu, Active)",
+          "23CSXXS0826D1Z3 (Madhya Pradesh, Active)"
+        ],
+        "note": "Printed GSTIN and Udyam number are exact registry hits (no confusable correction needed). Several other registry records share the same trade name in other cities - always look up by identifier."
+      },
+      "checks": {
+        "gstin_format_regex": {
+          "pattern": "^\\d{2}[A-Z]{5}\\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$",
+          "pass": true
+        },
+        "gstin_checksum": {
+          "computed": "U",
+          "printed": "U",
+          "pass": true
+        },
+        "gstin_pan_4th_char_X": {
+          "value": "X",
+          "pass": true
+        },
+        "gstin_pan_5th_char_vs_trade_initial": {
+          "pan_5th": "S",
+          "trade_initial": "S",
+          "pass": true,
+          "note": "Dataset regularity: GSTIN index 6 equals the first letter of trade_name for 3534/3534 registry rows."
+        },
+        "gstin_registry_status": {
+          "value": "Active",
+          "pass": true
+        },
+        "gstin_state_code_vs_state": {
+          "code": "37",
+          "code_state": "Andhra Pradesh",
+          "udyam_state": "Andhra Pradesh",
+          "registry_state": "Andhra Pradesh",
+          "pass": true
+        },
+        "udyam_format_regex": {
+          "pattern": "^UDYAM-[A-Z]{2}-00-\\d{7}$",
+          "pass": true
+        },
+        "udyam_registry_found": {
+          "pass": true
+        },
+        "udyam_state_code_vs_state": {
+          "code": "AP",
+          "code_state": "Andhra Pradesh",
+          "certificate_state": "Andhra Pradesh",
+          "pass": true
+        },
+        "name_consistency_token_sort_ratio": {
+          "scores": {
+            "trade_name vs enterprise_name": 100.0,
+            "trade_name vs for_business": 100.0,
+            "trade_name vs billed_to": 100.0,
+            "enterprise_name vs for_business": 100.0,
+            "enterprise_name vs billed_to": 100.0,
+            "for_business vs billed_to": 100.0
+          },
+          "min": 100.0,
+          "threshold": 85,
+          "pass": true
+        },
+        "legal_name_vs_trade_name": {
+          "legal_name": "Pooja Agarwal (Prop. Star Electronics)",
+          "proprietor": "Pooja Agarwal",
+          "business_in_legal_name": "Star Electronics",
+          "business_in_legal_name_vs_trade_name_tsr": 100.0,
+          "trade_name_in_legal_name_partial_ratio": 100.0,
+          "pass": true
+        },
+        "legal_name_vs_registry": {
+          "document": "Pooja Agarwal (Prop. Star Electronics)",
+          "registry": "Pooja Agarwal (Prop. Star Electronics)",
+          "exact": true,
+          "ratio": 100.0,
+          "token_sort_ratio": 100.0,
+          "pass": true
+        },
+        "signatory_vs_proprietor": {
+          "signatory": "Pooja Agarwal",
+          "proprietor_in_legal_name": "Pooja Agarwal",
+          "token_sort_ratio": 100.0,
+          "pass": true
+        },
+        "signatory_vs_lead_contact": {
+          "signatory": "Pooja Agarwal",
+          "lead_contact_name": "Pooja Agarwal",
+          "lead_contact_role": "Owner",
+          "lead_id": "L03558",
+          "pass": true
+        },
+        "designation_authority": {
+          "designation": "Owner",
+          "constitution": "Proprietorship",
+          "authorised_designations": [
+            "Owner",
+            "Proprietor"
+          ],
+          "pass": true,
+          "note": ""
+        },
+        "signatory_id_validity": {
+          "valid_till": "2029-03-03",
+          "days_after_reference": 962,
+          "pass": true
+        },
+        "signatory_id_number_format": {
+          "value": "SYN-ID-365512",
+          "pattern": "^SYN-ID-\\d{6}$",
+          "pass": true
+        },
+        "bill_recency": {
+          "bill_date": "2026-07-06",
+          "reference_date": "2026-07-15",
+          "age_days": 9,
+          "limit_days": 90,
+          "pass": true
+        },
+        "address_match": {
+          "gst_address": "Shop/Unit 216, Nehru Nagar, Visakhapatnam, Andhra Pradesh - 762071",
+          "supply_address": "Shop/Unit 216, Nehru Nagar, Visakhapatnam, Andhra Pradesh - 762071",
+          "exact": true,
+          "token_sort_ratio": 100.0,
+          "registry_address": "Shop/Unit 216, Nehru Nagar, Visakhapatnam, Andhra Pradesh - 762071",
+          "gst_address_equals_registry": true,
+          "pass": true
+        },
+        "pin_match": {
+          "gst_pin": "762071",
+          "bill_pin": "762071",
+          "registry_pin": "762071",
+          "pass": true
+        },
+        "state_match": {
+          "gst_address_state": true,
+          "bill_address_state": true,
+          "pass": true
+        },
+        "udyam_city_state_vs_registry": {
+          "certificate": [
+            "Visakhapatnam",
+            "Andhra Pradesh"
+          ],
+          "registry": [
+            "Visakhapatnam",
+            "Andhra Pradesh"
+          ],
+          "pass": true
+        },
+        "udyam_city_in_gst_address": {
+          "city": "Visakhapatnam",
+          "pass": true
+        }
+      },
+      "anomalies": [
+        {
+          "code": "REGISTRY_MISMATCH",
+          "severity": "INFO",
+          "description": "Udyam certificate major_activity 'Services' vs registry 'Trading' - baseline noise.",
+          "evidence": "Registry UDYAM-AP-00-5186772: Micro, Trading, 'Electronics retail chain'."
+        },
+        {
+          "code": "REGISTRY_MISMATCH",
+          "severity": "INFO",
+          "description": "Udyam certificate date_of_registration differs from registry - baseline noise.",
+          "evidence": "Certificate 2024-02-03 vs registry 2021-10-17."
+        }
+      ],
+      "expected_decision": "APPROVED",
+      "decision_rationale": "Golden case: GSTIN Active and checksum-valid, Udyam found, names 100, signatory = proprietor with designation Owner and ID valid to 2029-03-03, bill 9 days old, address and PIN identical to the registry. Only INFO-level Udyam noise.",
+      "must_not_flag": [
+        "Anything above INFO - in particular do not fail on Udyam date_of_registration or major_activity differences"
+      ],
+      "one_line": "Golden case: every check passes; only INFO noise (Udyam date_of_registration 2024-02-03 vs registry 2021-10-17, major_activity Services vs Trading) -> APPROVED.",
+      "spec_discrepancies": [
+        "Sec 4.4 'Sample 1' misstates the K12 Udyam registry row: it shows major_activity 'Services' and nic_description 'Electronics repair and servicing'; the actual row is 'Trading' / 'Electronics retail chain' (Micro, 2021-10-17).",
+        "Sec 9 says K12 is fully clean - true for the decision, but the certificate still differs from the Udyam registry on date_of_registration and major_activity; these must be treated as INFO, or the golden case fails.",
+        "Spec 5.5.5 'Udyam Query: verify ... entity status is valid' cannot be implemented - mock_udyam_registry.csv has no status column; existence + state/city/name match is all that is checkable."
+      ]
+    }
+  ],
+  "k12_baseline_noise": [
+    "Udyam certificate date_of_registration never matches the Udyam registry (K12: 2024-02-03 vs 2021-10-17; K07-K11 differ too, in random direction) -> INFO only, never a failure.",
+    "Udyam certificate major_activity is printed 'Services' even when the registry says 'Trading' (K12, also K10, K11) -> INFO only.",
+    "Udyam registry enterprise_type and nic_description are not printed on the certificate - nothing to compare; the Udyam registry has no status column.",
+    "GST certificate fields are NOT noisy: for K12 (and K08-K11) gstin, legal_name, trade_name, constitution, address and date_of_liability (= registry registration_date) match mock_gstin_registry.csv exactly; any GST-field difference (K07 legal_name) is a real anomaly.",
+    "type_of_registration ('Regular') has no registry column; consumer_number, units_consumed, amount_due_inr and the SYN-ID number have no reference data - format checks only.",
+    "Addresses are hard-wrapped at exactly 45 characters of the registry string (line1 = addr[:45], line2 = addr[45:]), often mid-word ('Visakhapatnam, An' / 'dhra Pradesh - 762071'); after rejoining, GST address == bill supply address == registry address exactly, with identical PIN.",
+    "Signatory name/designation are copied from the lead's contact_name/contact_role (K12: L03558 Pooja Agarwal / Owner). contact_role in smb_leads.csv is random w.r.t. constitution (e.g. 461 'Partner' contacts on Proprietorships), so designation-vs-constitution oddities on LLP/Pvt Ltd applicants are generator artefacts, not necessarily planted.",
+    "Clean-image metrics (K12): 1240x1754 pages and a 1012x638 ID card (not 1013); Laplacian variance GST 1242 / Udyam 981 / ID 1777 / bill 1006; skew 0.0-0.1 deg; K07-K11 sit within +/-8% of these. Contrast: gray std ~28-32 (pages), ~45 (ID).",
+    "Pink diagonal watermark crosses value text on every page; it does not change OCR of any K12 field (red channel removes it entirely).",
+    "Every registry GSTIN is checksum-valid, has PAN 4th char 'X', entity code '1', and PAN 5th char = first letter of trade_name (3534/3534) - usable as extra validation.",
+    "Trade names repeat across cities (3 'Star Electronics' GSTINs and Udyams) - look up by identifier; use name+city only as a fallback.",
+    "KycDetailsASked.txt benchmark values for K12 match the images char-for-char."
+  ],
+  "ocr_hard_spots": [
+    "Identifiers use DejaVu Sans Mono (26 px, pitch 15.4 px) whose digit zero has a centre dot; letter O has none. Rendered-template matching separates them reliably (0 vs O correlation 0.999 vs 0.92-0.93) - a good O/0 adjudication fallback.",
+    "K07 GSTIN 07CPCXN0398P1ZT: Tesseract reads the dotted zero at index 7 as 'O' -> '07CPCXNO398P1ZT' in plain, gray-Otsu, red and red-Otsu; red x2 gives 17 chars 'O07CPCXNO0398P1ZT'. Coerce indices 0-1 and 7-10 to digits and 2-6, 11 to letters, then verify the checksum and look up.",
+    "K08 GSTIN 24XORXG9365M1Z3: index 3 is the LETTER O, but Tesseract outputs '24X0RXG9365M1Z3' in every variant (and a human reading the full page tends to see 0 too). Raw OCR fails checksum (computed G vs printed 3) and registry lookup; positional coercion recovers the exact registry GSTIN. Risk: a false GSTIN_TYPO_SUSPECTED/NOT_FOUND on K08.",
+    "K10 GSTIN 27QHJXK0658U1ZL: Tesseract outputs '27QHIXKO658U1ZL' in all standard variants (J->I, dotted 0->O) - identical to the wrong value in the user spec. Positional coercion fixes O->0 but not I/J; a checksum-guided single-substitution search (I<->J/1/L, 0<->O, 5<->S, 8<->B, 2<->Z, 6<->G) yields one checksum-valid candidate, 27QHJXK0658U1ZL, which is in the registry (Hamming 2 from raw OCR; next-nearest registry GSTIN is 7 away).",
+    "K11 GSTIN 03KGZXT1320R1ZZ: plain and gray-Otsu read the leading zero as 'O' ('O3KGZXT1320R1ZZ'); red / red-Otsu exact; red x2 inserts a spurious '2' (16 chars). Length-validate (15) and try several variants.",
+    "Udyam numbers: Tesseract inserts spaces after hyphens ('UDYAM-DL-00- 9565547', 'UDYAM- PB-00-9719478', 'UDYAM- AP- 00-9751562') and the Otsu variants can drop the 'UDYAM-' prefix (K07: 'DL- 00- 9565547'). Strip whitespace inside the token and rebuild the prefix before the regex; red x2 read all six exactly.",
+    "Address wrap: on GST certificates line 2 sits on the same row as the label 'place of business', so OCR emits 'place of business dhra Pradesh - 405337' - strip the label. Lines split at a fixed 45 characters, mid-word ('An'+'dhra', 'Ludhi'+'ana') or at a space ('Maharashtra' + '- 570043', 'Delhi -' + ' 334596'): join without a space when line 1 is a full 45 characters, otherwise with one; compare whitespace-normalised and take the PIN as the last 6-digit group.",
+    "K11 amount_due '2,768' becomes '2,/68' in the red x2 variant (watermark stroke over the 7); other variants exact.",
+    "Signatory ID cards: plain OCR also returns the pink line 'SYNTHETIC SPECIMEN - NOT A VALID DOCUMENT'; red channel removes it. Labels sit on their own line above each value (unlike the A4 docs, where label and value share a line); all values read exactly in every variant.",
+    "Names, dates, constitution and bill fields for K07-K12 were read exactly by Tesseract in every preprocessing variant; the hard part is the mono-font identifiers, not the watermark."
+  ]
+}

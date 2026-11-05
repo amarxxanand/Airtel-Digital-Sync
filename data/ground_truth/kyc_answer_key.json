@@ -1,0 +1,706 @@
+{
+  "reference_date": "2026-07-15",
+  "applicants": [
+    {
+      "applicant_id": "K01",
+      "business_name": "Vindhya Tours & Travels",
+      "documents": {
+        "gst_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "gstin": "37IHKXV5167L1ZS",
+            "legal_name": "Neha Kaur (Prop. Vindhya Tours & Travels)",
+            "trade_name": "Vindhya Tours & Travels",
+            "constitution": "Proprietorship",
+            "address": "Shop/Unit 1, Tech Park Road, Visakhapatnam, Andhra Pradesh - 118383",
+            "date_of_liability": "2025-06-07",
+            "type_of_registration": "Regular"
+          }
+        },
+        "udyam_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "udyam_number": null,
+            "enterprise_name": "Vindhya Tours & Travels",
+            "major_activity": "Services",
+            "city": "Visakhapatnam",
+            "state": "Andhra Pradesh",
+            "date_of_registration": "2024-03-24"
+          }
+        },
+        "signatory_id": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "name": "Neha Kaur",
+            "designation": "Office admin",
+            "for_business": "Vindhya Tours & Travels",
+            "id_number": "SYN-ID-346190",
+            "valid_till": "2028-03-26"
+          }
+        },
+        "address_proof": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "consumer_number": "9485717625",
+            "billed_to": "Vindhya Tours & Travels",
+            "supply_address": "Shop/Unit 1, Tech Park Road, Visakhapatnam, Andhra Pradesh - 118383",
+            "bill_date": "2026-06-26",
+            "units_consumed": "2203",
+            "amount_due_inr": "27071"
+          }
+        }
+      },
+      "expected_decision": "REJECTED",
+      "required_anomaly_codes": [
+        "GSTIN_CANCELLED",
+        "UDYAM_NUMBER_MISSING",
+        "SIGNATORY_NOT_AUTHORISED"
+      ],
+      "planted_problem_summary": "GSTIN 37IHKXV5167L1ZS is CANCELLED in the GST registry (regulatory reject). Udyam certificate has a blank registration number (name search only finds a Hyderabad, Telangana namesake, so no auto-fill). Signatory designation 'Office admin'."
+    },
+    {
+      "applicant_id": "K02",
+      "business_name": "Harmony Dental Care",
+      "documents": {
+        "gst_certificate": {
+          "present": true,
+          "image_condition": "rotated ~6 deg on an enlarged 1446x1894 canvas (deskew required; values land on the wrong label rows without it)",
+          "fields": {
+            "gstin": "19EOGXH4115Y1ZL",
+            "legal_name": "Joseph Shah (Prop. Harmony Dental Care)",
+            "trade_name": "Harmony Dental Care",
+            "constitution": "Proprietorship",
+            "address": "Shop/Unit 199, Station Road, Kolkata, West Bengal - 347550",
+            "date_of_liability": "2022-04-17",
+            "type_of_registration": "Regular"
+          }
+        },
+        "udyam_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "udyam_number": "UDYAM-WB-00-5053330",
+            "enterprise_name": "Harmony Dental Care",
+            "major_activity": "Services",
+            "city": "Kolkata",
+            "state": "West Bengal",
+            "date_of_registration": "2023-01-11"
+          }
+        },
+        "signatory_id": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "name": "Joseph Shah",
+            "designation": "Manager",
+            "for_business": "Harmony Dental Care",
+            "id_number": "SYN-ID-816907",
+            "valid_till": "2028-09-10"
+          }
+        },
+        "address_proof": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "consumer_number": "9790713533",
+            "billed_to": "Harmony Dental Care",
+            "supply_address": "Shop/Unit 199, Station Road, Kolkata, West Bengal - 347550",
+            "bill_date": "2026-05-22",
+            "units_consumed": "992",
+            "amount_due_inr": "7077"
+          }
+        }
+      },
+      "expected_decision": "APPROVED",
+      "required_anomaly_codes": [
+        "DOC_ROTATED"
+      ],
+      "planted_problem_summary": "GST certificate scanned ~6 deg rotated; after deskew every field is valid (GSTIN 19EOGXH4115Y1ZL Active, letter O at index 3). Spec's 'cropped / missing GSTIN' is wrong. Signatory 'Manager' is the proprietor himself (accepted)."
+    },
+    {
+      "applicant_id": "K03",
+      "business_name": "Ganesh Woodcraft",
+      "documents": {
+        "gst_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "gstin": "27XUIXG0767D1ZP",
+            "legal_name": "Joseph Singh (Prop. Ganesh Woodcraft)",
+            "trade_name": "Ganesh Woodcraft",
+            "constitution": "Proprietorship",
+            "address": "Shop/Unit 80, Civil Lines, Nagpur, Maharashtra - 411231",
+            "date_of_liability": "2020-02-10",
+            "type_of_registration": "Regular"
+          }
+        },
+        "udyam_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "udyam_number": "UDYAM-MH-00-9516696",
+            "enterprise_name": "Ganesh Woodcraft",
+            "major_activity": "Manufacturing",
+            "city": "Nagpur",
+            "state": "Maharashtra",
+            "date_of_registration": "2024-11-21"
+          }
+        },
+        "signatory_id": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "name": "Joseph Singh",
+            "designation": "Owner",
+            "for_business": "Ganesh Woodcraft",
+            "id_number": "SYN-ID-447889",
+            "valid_till": "2028-07-04"
+          }
+        },
+        "address_proof": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "consumer_number": "3438517928",
+            "billed_to": "Ganesh Woodcraft",
+            "supply_address": "Shop/Unit 80, Civil Lines, Nagpur, Maharashtra - 411231",
+            "bill_date": "2026-05-30",
+            "units_consumed": "231",
+            "amount_due_inr": "33615"
+          }
+        }
+      },
+      "expected_decision": "APPROVED",
+      "required_anomaly_codes": [],
+      "planted_problem_summary": "Clean. OCR trap: the GSTIN 27XUIXG0767D1ZP contains a dotted zero at index 7 that Tesseract reads as letter O; the spec's 'not in registry' (27XUIXGO767D1ZP) is that misread. Positional coercion gives the Active registry GSTIN."
+    },
+    {
+      "applicant_id": "K04",
+      "business_name": "Saffron Dental Care LLP",
+      "documents": {
+        "gst_certificate": {
+          "present": true,
+          "image_condition": "heavy Gaussian blur (variance of Laplacian ~1 vs ~900-1900 for clean pages): unreadable, request re-upload",
+          "fields": {
+            "gstin": "27PZSXS1936O1ZH",
+            "legal_name": "Saffron Dental Care LLP",
+            "trade_name": "Saffron Dental Care LLP",
+            "constitution": "Limited Liability Partnership",
+            "address": "Shop/Unit 75, Lake View Colony, Nagpur, Maharashtra - 137452",
+            "date_of_liability": "2020-05-12",
+            "type_of_registration": "Regular"
+          }
+        },
+        "udyam_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "udyam_number": "UDYAM-MH-00-6131836",
+            "enterprise_name": "Saffron Dental Care LLP",
+            "major_activity": "Services",
+            "city": "Nagpur",
+            "state": "Maharashtra",
+            "date_of_registration": "2025-05-17"
+          }
+        },
+        "signatory_id": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "name": "Fatima Pillai",
+            "designation": "Partner",
+            "for_business": "Saffron Dental Care LLP",
+            "id_number": "SYN-ID-609396",
+            "valid_till": "2028-08-03"
+          }
+        },
+        "address_proof": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "consumer_number": "7397844759",
+            "billed_to": "Saffron Dental Care LLP",
+            "supply_address": "Shop/Unit 75, Lake View Colony, Nagpur, Maharashtra - 137452",
+            "bill_date": "2026-05-28",
+            "units_consumed": "2295",
+            "amount_due_inr": "20713"
+          }
+        }
+      },
+      "expected_decision": "NEEDS_REUPLOAD",
+      "required_anomaly_codes": [
+        "DOC_UNREADABLE_BLUR"
+      ],
+      "planted_problem_summary": "GST certificate is heavily blurred and unreadable: ask for a sharper photo/scan. (Registry has 27PZSXS1936O1ZH Active for Saffron Dental Care LLP; signatory Partner of the LLP is fine.)"
+    },
+    {
+      "applicant_id": "K05",
+      "business_name": "Balaji Realty LLP",
+      "documents": {
+        "gst_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "gstin": "32TZAXB5481U1Z1",
+            "legal_name": "Balaji Realty LLP",
+            "trade_name": "Balaji Realty LLP",
+            "constitution": "Limited Liability Partnership",
+            "address": "Shop/Unit 38, Civil Lines, Kochi, Kerala - 752083",
+            "date_of_liability": "2020-07-26",
+            "type_of_registration": "Regular"
+          }
+        },
+        "udyam_certificate": {
+          "present": false,
+          "image_condition": "file missing",
+          "fields": {}
+        },
+        "signatory_id": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "name": "Anita Shah",
+            "designation": "Owner",
+            "for_business": "Balaji Realty LLP",
+            "id_number": "SYN-ID-587234",
+            "valid_till": "2029-09-11"
+          }
+        },
+        "address_proof": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "consumer_number": "4294969054",
+            "billed_to": "Balaji Realty LLP",
+            "supply_address": "Shop/Unit 38, Civil Lines, Kochi, Kerala - 752083",
+            "bill_date": "2026-06-11",
+            "units_consumed": "996",
+            "amount_due_inr": "22425"
+          }
+        }
+      },
+      "expected_decision": "MANUAL_REVIEW",
+      "required_anomaly_codes": [
+        "UDYAM_DOC_MISSING"
+      ],
+      "planted_problem_summary": "Udyam certificate not uploaded. Registry search by name and city finds UDYAM-KL-00-5521886 (Balaji Realty LLP, Kochi): auto-filled, needs confirmation. Signatory designated 'Owner' of an LLP (role mismatch, needs partner authorisation)."
+    },
+    {
+      "applicant_id": "K06",
+      "business_name": "Saffron Unisex Salon",
+      "documents": {
+        "gst_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "gstin": "08YKZXS8189L1ZO",
+            "legal_name": "Pooja Shah (Prop. Saffron Unisex Salon)",
+            "trade_name": "Saffron Unisex Salon",
+            "constitution": "Proprietorship",
+            "address": "Shop/Unit 71, Market Yard, Jaipur, Rajasthan - 194057",
+            "date_of_liability": "2019-09-25",
+            "type_of_registration": "Regular"
+          }
+        },
+        "udyam_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "udyam_number": "UDYAM-RJ-00-6577157",
+            "enterprise_name": "Saffron Unisex Salon",
+            "major_activity": "Services",
+            "city": "Jaipur",
+            "state": "Rajasthan",
+            "date_of_registration": "2023-01-24"
+          }
+        },
+        "signatory_id": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "name": "Pooja Shah",
+            "designation": "Owner",
+            "for_business": "Saffron Unisex Salon",
+            "id_number": "SYN-ID-118354",
+            "valid_till": "2028-09-15"
+          }
+        },
+        "address_proof": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "consumer_number": "9566781101",
+            "billed_to": "Saffron Unisex Salon",
+            "supply_address": "Shop/Unit 71, Market Yard, Jaipur, Rajasthan - 194057",
+            "bill_date": "2026-06-11",
+            "units_consumed": "1280",
+            "amount_due_inr": "27352"
+          }
+        }
+      },
+      "expected_decision": "MANUAL_REVIEW",
+      "required_anomaly_codes": [
+        "GSTIN_CHECKSUM_FAIL",
+        "GSTIN_TYPO_SUSPECTED"
+      ],
+      "planted_problem_summary": "Printed GSTIN 08YKZXS8189L1ZO fails the checksum and is not in the registry; a single-digit correction (index 7: 8 to 5) gives 08YKZXS5189L1ZO, Active, Pooja Shah (Prop. Saffron Unisex Salon). Suggest the correction; the customer must confirm. The spec's 'O instead of 0' description is inaccurate."
+    },
+    {
+      "applicant_id": "K07",
+      "business_name": "Neelgiri Physio Clinic",
+      "documents": {
+        "gst_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "gstin": "07CPCXN0398P1ZT",
+            "legal_name": "Neha Banerjee (Prop. Shri Physio Clinic)",
+            "trade_name": "Neelgiri Physio Clinic",
+            "constitution": "Proprietorship",
+            "address": "Shop/Unit 52, Transport Nagar, Delhi, Delhi - 334596",
+            "date_of_liability": "2024-01-13",
+            "type_of_registration": "Regular"
+          }
+        },
+        "udyam_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "udyam_number": "UDYAM-DL-00-9565547",
+            "enterprise_name": "Neelgiri Physio Clinic",
+            "major_activity": "Services",
+            "city": "Delhi",
+            "state": "Delhi",
+            "date_of_registration": "2024-07-14"
+          }
+        },
+        "signatory_id": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "name": "Neha Banerjee",
+            "designation": "Manager",
+            "for_business": "Neelgiri Physio Clinic",
+            "id_number": "SYN-ID-178237",
+            "valid_till": "2030-05-05"
+          }
+        },
+        "address_proof": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "consumer_number": "7545812405",
+            "billed_to": "Neelgiri Physio Clinic",
+            "supply_address": "Shop/Unit 52, Transport Nagar, Delhi, Delhi - 334596",
+            "bill_date": "2026-07-05",
+            "units_consumed": "1652",
+            "amount_due_inr": "10690"
+          }
+        }
+      },
+      "expected_decision": "REJECTED",
+      "required_anomaly_codes": [
+        "LEGAL_NAME_MISMATCH",
+        "REGISTRY_MISMATCH"
+      ],
+      "planted_problem_summary": "GST certificate legal name 'Neha Banerjee (Prop. Shri Physio Clinic)' contradicts its own trade name and the GST registry ('Neha Banerjee (Prop. Neelgiri Physio Clinic)') for the same GSTIN: document integrity failure."
+    },
+    {
+      "applicant_id": "K08",
+      "business_name": "Green Leaf Legal Associates",
+      "documents": {
+        "gst_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "gstin": "24XORXG9365M1Z3",
+            "legal_name": "Joseph Rao (Prop. Green Leaf Legal Associates)",
+            "trade_name": "Green Leaf Legal Associates",
+            "constitution": "Proprietorship",
+            "address": "Shop/Unit 238, Ring Road, Vadodara, Gujarat - 348176",
+            "date_of_liability": "2018-12-01",
+            "type_of_registration": "Regular"
+          }
+        },
+        "udyam_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "udyam_number": "UDYAM-GJ-00-8477445",
+            "enterprise_name": "Green Leaf Legal Associates",
+            "major_activity": "Services",
+            "city": "Vadodara",
+            "state": "Gujarat",
+            "date_of_registration": "2022-11-12"
+          }
+        },
+        "signatory_id": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "name": "Joseph Rao",
+            "designation": "Office admin",
+            "for_business": "Green Leaf Legal Associates",
+            "id_number": "SYN-ID-393148",
+            "valid_till": "2027-09-18"
+          }
+        },
+        "address_proof": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "consumer_number": "2568472785",
+            "billed_to": "Green Leaf Legal Associates",
+            "supply_address": "Shop/Unit 238, Ring Road, Vadodara, Gujarat - 348176",
+            "bill_date": "2026-05-26",
+            "units_consumed": "2219",
+            "amount_due_inr": "33859"
+          }
+        }
+      },
+      "expected_decision": "MANUAL_REVIEW",
+      "required_anomaly_codes": [
+        "SIGNATORY_NOT_AUTHORISED"
+      ],
+      "planted_problem_summary": "Signatory ID designation 'Office admin' for a proprietorship: request the proprietor's authorisation letter."
+    },
+    {
+      "applicant_id": "K09",
+      "business_name": "Kaveri Insurance Advisors",
+      "documents": {
+        "gst_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "gstin": "37LDYXK0296F1ZB",
+            "legal_name": "Anita Kulkarni (Prop. Kaveri Insurance Advisors)",
+            "trade_name": "Kaveri Insurance Advisors",
+            "constitution": "Proprietorship",
+            "address": "Shop/Unit 217, Civil Lines, Visakhapatnam, Andhra Pradesh - 405337",
+            "date_of_liability": "2023-09-20",
+            "type_of_registration": "Regular"
+          }
+        },
+        "udyam_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "udyam_number": "UDYAM-AP-00-9751562",
+            "enterprise_name": "Kaveri Insurance Advisors",
+            "major_activity": "Services",
+            "city": "Visakhapatnam",
+            "state": "Andhra Pradesh",
+            "date_of_registration": "2023-07-04"
+          }
+        },
+        "signatory_id": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "name": "Anita Kulkarni",
+            "designation": "Office admin",
+            "for_business": "Kaveri Insurance Advisors",
+            "id_number": "SYN-ID-126040",
+            "valid_till": "2027-12-22"
+          }
+        },
+        "address_proof": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "consumer_number": "9375012581",
+            "billed_to": "Kaveri Insurance Advisors",
+            "supply_address": "Shop/Unit 217, Civil Lines, Visakhapatnam, Andhra Pradesh - 405337",
+            "bill_date": "2026-07-10",
+            "units_consumed": "2026",
+            "amount_due_inr": "28569"
+          }
+        }
+      },
+      "expected_decision": "MANUAL_REVIEW",
+      "required_anomaly_codes": [
+        "SIGNATORY_NOT_AUTHORISED"
+      ],
+      "planted_problem_summary": "Signatory ID designation 'Office admin' for a proprietorship: request the proprietor's authorisation letter."
+    },
+    {
+      "applicant_id": "K10",
+      "business_name": "Kaveri Stays LLP",
+      "documents": {
+        "gst_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "gstin": "27QHJXK0658U1ZL",
+            "legal_name": "Kaveri Stays LLP",
+            "trade_name": "Kaveri Stays LLP",
+            "constitution": "Limited Liability Partnership",
+            "address": "Shop/Unit 21, Sector 14, Mumbai, Maharashtra - 570043",
+            "date_of_liability": "2022-07-13",
+            "type_of_registration": "Regular"
+          }
+        },
+        "udyam_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "udyam_number": "UDYAM-MH-00-7183141",
+            "enterprise_name": "Kaveri Stays LLP",
+            "major_activity": "Services",
+            "city": "Mumbai",
+            "state": "Maharashtra",
+            "date_of_registration": "2024-01-09"
+          }
+        },
+        "signatory_id": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "name": "Nisha Arora",
+            "designation": "Owner",
+            "for_business": "Kaveri Stays LLP",
+            "id_number": "SYN-ID-247542",
+            "valid_till": "2029-06-01"
+          }
+        },
+        "address_proof": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "consumer_number": "6910330901",
+            "billed_to": "Kaveri Stays LLP",
+            "supply_address": "Shop/Unit 21, Sector 14, Mumbai, Maharashtra - 570043",
+            "bill_date": "2026-06-18",
+            "units_consumed": "675",
+            "amount_due_inr": "23713"
+          }
+        }
+      },
+      "expected_decision": "MANUAL_REVIEW",
+      "required_anomaly_codes": [
+        "SIGNATORY_ROLE_MISMATCH"
+      ],
+      "planted_problem_summary": "GSTIN 27QHJXK0658U1ZL is Active. OCR trap: Tesseract reads J as I and the dotted 0 as O; the spec's 'not in registry' (27QHIXKO658U1ZL) is that misread. Signatory designated 'Owner' for an LLP (needs Partner / authorisation)."
+    },
+    {
+      "applicant_id": "K11",
+      "business_name": "Trinity Bake House Pvt Ltd",
+      "documents": {
+        "gst_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "gstin": "03KGZXT1320R1ZZ",
+            "legal_name": "Trinity Bake House Pvt Ltd",
+            "trade_name": "Trinity Bake House Pvt Ltd",
+            "constitution": "Private Limited Company",
+            "address": "Shop/Unit 188, Industrial Area Phase 2, Ludhiana, Punjab - 541498",
+            "date_of_liability": "2019-08-19",
+            "type_of_registration": "Regular"
+          }
+        },
+        "udyam_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "udyam_number": "UDYAM-PB-00-9719478",
+            "enterprise_name": "Trinity Bake House Pvt Ltd",
+            "major_activity": "Services",
+            "city": "Ludhiana",
+            "state": "Punjab",
+            "date_of_registration": "2025-09-15"
+          }
+        },
+        "signatory_id": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "name": "Vikram Pillai",
+            "designation": "Owner",
+            "for_business": "Trinity Bake House Pvt Ltd",
+            "id_number": "SYN-ID-440312",
+            "valid_till": "2028-12-23"
+          }
+        },
+        "address_proof": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "consumer_number": "2710511786",
+            "billed_to": "Trinity Bake House Pvt Ltd",
+            "supply_address": "Shop/Unit 188, Industrial Area Phase 2, Ludhiana, Punjab - 541498",
+            "bill_date": "2025-10-31",
+            "units_consumed": "981",
+            "amount_due_inr": "2768"
+          }
+        }
+      },
+      "expected_decision": "NEEDS_REUPLOAD",
+      "required_anomaly_codes": [
+        "ADDRESS_PROOF_EXPIRED"
+      ],
+      "planted_problem_summary": "Electricity bill dated 2025-10-31 is 257 days old vs 2026-07-15 (limit 90): request a bill dated on/after 2026-04-16. Signatory 'Owner' of a Pvt Ltd also needs director confirmation."
+    },
+    {
+      "applicant_id": "K12",
+      "business_name": "Star Electronics",
+      "documents": {
+        "gst_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "gstin": "37NBLXS1145E1ZU",
+            "legal_name": "Pooja Agarwal (Prop. Star Electronics)",
+            "trade_name": "Star Electronics",
+            "constitution": "Proprietorship",
+            "address": "Shop/Unit 216, Nehru Nagar, Visakhapatnam, Andhra Pradesh - 762071",
+            "date_of_liability": "2017-01-08",
+            "type_of_registration": "Regular"
+          }
+        },
+        "udyam_certificate": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "udyam_number": "UDYAM-AP-00-5186772",
+            "enterprise_name": "Star Electronics",
+            "major_activity": "Services",
+            "city": "Visakhapatnam",
+            "state": "Andhra Pradesh",
+            "date_of_registration": "2024-02-03"
+          }
+        },
+        "signatory_id": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "name": "Pooja Agarwal",
+            "designation": "Owner",
+            "for_business": "Star Electronics",
+            "id_number": "SYN-ID-365512",
+            "valid_till": "2029-03-03"
+          }
+        },
+        "address_proof": {
+          "present": true,
+          "image_condition": "clean",
+          "fields": {
+            "consumer_number": "6982457282",
+            "billed_to": "Star Electronics",
+            "supply_address": "Shop/Unit 216, Nehru Nagar, Visakhapatnam, Andhra Pradesh - 762071",
+            "bill_date": "2026-07-06",
+            "units_consumed": "492",
+            "amount_due_inr": "25639"
+          }
+        }
+      },
+      "expected_decision": "APPROVED",
+      "required_anomaly_codes": [],
+      "planted_problem_summary": "Golden clean case: Active GSTIN, valid Udyam, Owner = proprietor, bill 9 days old, names/addresses/PIN match."
+    }
+  ]
+}

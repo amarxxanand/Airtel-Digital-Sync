@@ -1,0 +1,316 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Udyam Digital - one EC2 instance running the Docker image (FastAPI + static
+  Next.js) behind CloudFront (free HTTPS on *.cloudfront.net, required for
+  camera + voice in the browser). Secrets in SSM Parameter Store, Claude via
+  Amazon Bedrock using the instance role, and budget alarms on gross spend.
+
+Parameters:
+  ImageUri:
+    Type: String
+    Description: ECR image URI (with tag) used on first boot. deploy.sh updates /udyam/image_uri for later releases.
+  InstanceType:
+    Type: String
+    Default: t3.medium
+    AllowedValues: [t3.small, t3.medium, t3.large]
+    Description: t3.small (2 GB) is enough for light demos; t3.medium (4 GB) is recommended.
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+  CloudFrontPrefixListId:
+    Type: String
+    Description: Managed prefix list id of com.amazonaws.global.cloudfront.origin-facing in this region (deploy.sh looks it up).
+  LlmProvider:
+    Type: String
+    Default: none
+    AllowedValues: [none, bedrock, anthropic]
+    Description: GenAI advisor provider. "none" = deterministic templates (zero LLM cost).
+  BedrockModel:
+    Type: String
+    Default: anthropic.claude-opus-5-5
+    Description: Claude model id on Amazon Bedrock (enable access in the Bedrock console first).
+  AnthropicModel:
+    Type: String
+    Default: claude-opus-5-5
+    Description: Claude model id for the first-party Anthropic API (key in SSM /udyam/anthropic_api_key).
+  AlertEmail:
+    Type: String
+    Description: Email address for AWS Budgets alerts (confirm the subscription email AWS sends).
+  MonthlyBudgetUsd:
+    Type: Number
+    Default: 50
+    Description: Monthly gross-spend budget (credits excluded) that triggers alerts at 50/80/100%.
+
+Conditions:
+  IsUsEast1: !Equals [!Ref "AWS::Region", us-east-1]
+
+Resources:
+  # ---------------- Network ----------------
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.42.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{ Key: Name, Value: udyam-digital }]
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref InternetGateway
+
+  PublicSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.42.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      MapPublicIpOnLaunch: true
+      Tags: [{ Key: Name, Value: udyam-digital-public }]
+
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+
+  DefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+
+  SubnetRouteAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnet
+      RouteTableId: !Ref PublicRouteTable
+
+  AppSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: HTTP from CloudFront origin-facing servers only (no SSH; use SSM Session Manager)
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourcePrefixListId: !Ref CloudFrontPrefixListId
+      SecurityGroupEgress:
+        - IpProtocol: "-1"
+          CidrIp: 0.0.0.0/0
+
+  # ---------------- IAM ----------------
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+        - arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly
+      Policies:
+        - PolicyName: udyam-runtime
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ClaudeOnBedrock
+                Effect: Allow
+                Action:
+                  - bedrock-mantle:CreateInference
+                  - bedrock:InvokeModel
+                  - bedrock:InvokeModelWithResponseStream
+                Resource: "*"
+              - Sid: ReadAppParameters
+                Effect: Allow
+                Action: [ssm:GetParameter, ssm:GetParameters]
+                Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/udyam/*
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref InstanceRole]
+
+  # ---------------- Compute ----------------
+  LaunchTemplate:
+    Type: AWS::EC2::LaunchTemplate
+    Properties:
+      LaunchTemplateData:
+        MetadataOptions:
+          HttpTokens: required # IMDSv2 only
+          HttpPutResponseHopLimit: 2 # lets the container reach IMDS for role credentials
+        BlockDeviceMappings:
+          - DeviceName: /dev/xvda
+            Ebs: { VolumeSize: 20, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true }
+
+  AppInstance:
+    Type: AWS::EC2::Instance
+    DependsOn: DefaultRoute
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref InstanceProfile
+      SubnetId: !Ref PublicSubnet
+      SecurityGroupIds: [!Ref AppSecurityGroup]
+      LaunchTemplate:
+        LaunchTemplateId: !Ref LaunchTemplate
+        Version: !GetAtt LaunchTemplate.LatestVersionNumber
+      Tags: [{ Key: Name, Value: udyam-digital-app }]
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          dnf install -y docker
+          systemctl enable --now docker
+          # 2 GB swap: headroom for OCR + ML on small instances
+          if [ ! -f /swapfile ]; then
+            fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+            echo '/swapfile none swap sw 0 0' >> /etc/fstab
+          fi
+          mkdir -p /opt/udyam /var/lib/udyam
+          chown 10001:10001 /var/lib/udyam
+          echo "${AWS::Region}" > /opt/udyam/region
+          echo "${ImageUri}" > /opt/udyam/default_image
+          cat > /opt/udyam/base.env <<'ENV'
+          UDYAM_ENV=prod
+          UDYAM_LLM_PROVIDER=${LlmProvider}
+          UDYAM_BEDROCK_MODEL=${BedrockModel}
+          UDYAM_ANTHROPIC_MODEL=${AnthropicModel}
+          UDYAM_AWS_REGION=${AWS::Region}
+          AWS_REGION=${AWS::Region}
+          ENV
+          sed -i 's/^[[:space:]]*//' /opt/udyam/base.env
+          cat > /opt/udyam/prestart.sh <<'SH'
+          #!/bin/bash
+          set -euo pipefail
+          REGION=$(cat /opt/udyam/region)
+          get() { aws ssm get-parameter --region "$REGION" --name "$1" --with-decryption --query Parameter.Value --output text 2>/dev/null || true; }
+          IMAGE=$(get /udyam/image_uri); [ -z "$IMAGE" ] && IMAGE=$(cat /opt/udyam/default_image)
+          {
+            cat /opt/udyam/base.env
+            v=$(get /udyam/public_base_url); if [ -n "$v" ]; then echo "UDYAM_PUBLIC_BASE_URL=$v"; echo "UDYAM_CORS_ORIGINS=[\"$v\"]"; fi
+            v=$(get /udyam/admin_token); [ -n "$v" ] && echo "UDYAM_ADMIN_TOKEN=$v"
+            v=$(get /udyam/pii_hash_salt); [ -n "$v" ] && echo "UDYAM_PII_HASH_SALT=$v"
+            v=$(get /udyam/encryption_key); [ -n "$v" ] && echo "UDYAM_ENCRYPTION_KEY=$v"
+            v=$(get /udyam/anthropic_api_key); [ -n "$v" ] && echo "ANTHROPIC_API_KEY=$v"
+            v=$(get /udyam/llm_provider); [ -n "$v" ] && echo "UDYAM_LLM_PROVIDER=$v"
+            true
+          } > /opt/udyam/app.env
+          chmod 600 /opt/udyam/app.env
+          echo "$IMAGE" > /opt/udyam/current_image
+          aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "${!IMAGE%%/*}"
+          docker pull "$IMAGE"
+          SH
+          chmod 700 /opt/udyam/prestart.sh
+          cat > /opt/udyam/run.sh <<'SH'
+          #!/bin/bash
+          exec /usr/bin/docker run --rm --name udyam -p 80:8000 --env-file /opt/udyam/app.env -v /var/lib/udyam:/var/lib/udyam --log-opt max-size=10m --log-opt max-file=3 "$(cat /opt/udyam/current_image)"
+          SH
+          chmod 700 /opt/udyam/run.sh
+          cat > /etc/systemd/system/udyam.service <<'UNIT'
+          [Unit]
+          Description=Udyam Digital container
+          After=docker.service network-online.target
+          Requires=docker.service
+          [Service]
+          Restart=always
+          RestartSec=5
+          TimeoutStartSec=600
+          ExecStartPre=-/usr/bin/docker rm -f udyam
+          ExecStartPre=/opt/udyam/prestart.sh
+          ExecStart=/opt/udyam/run.sh
+          ExecStop=/usr/bin/docker stop -t 20 udyam
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+          sed -i 's/^[[:space:]]*//' /etc/systemd/system/udyam.service
+          systemctl daemon-reload
+          systemctl enable --now udyam.service
+
+  AppEip:
+    Type: AWS::EC2::EIP
+    DependsOn: GatewayAttachment
+    Properties:
+      Domain: vpc
+      InstanceId: !Ref AppInstance
+
+  # ---------------- CDN / HTTPS ----------------
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Udyam Digital
+        HttpVersion: http2and3
+        PriceClass: PriceClass_200 # includes India edge locations
+        Origins:
+          - Id: app
+            DomainName: !If
+              - IsUsEast1
+              - !Sub
+                - ec2-${Dashed}.compute-1.amazonaws.com
+                - { Dashed: !Join ["-", !Split [".", !Ref AppEip]] }
+              - !Sub
+                - ec2-${Dashed}.${AWS::Region}.compute.amazonaws.com
+                - { Dashed: !Join ["-", !Split [".", !Ref AppEip]] }
+            CustomOriginConfig:
+              OriginProtocolPolicy: http-only
+              HTTPPort: 80
+              OriginReadTimeout: 60
+              OriginKeepaliveTimeout: 5
+        DefaultCacheBehavior:
+          TargetOriginId: app
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # Managed-CachingDisabled
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # Managed-AllViewerExceptHostHeader
+        CacheBehaviors:
+          - PathPattern: /_next/static/*
+            TargetOriginId: app
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+
+  # ---------------- Cost guardrail ----------------
+  MonthlyBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: !Sub ${AWS::StackName}-monthly
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: { Amount: !Ref MonthlyBudgetUsd, Unit: USD }
+        CostTypes:
+          IncludeCredit: false # track gross usage, i.e. how fast credits are burning
+          IncludeRefund: false
+      NotificationsWithSubscribers:
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 50, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 80, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+        - Notification: { NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+
+Outputs:
+  AppUrl:
+    Description: Public HTTPS URL of the app
+    Value: !Sub https://${Distribution.DomainName}
+  InstanceId:
+    Value: !Ref AppInstance
+  ElasticIp:
+    Value: !Ref AppEip
+  DistributionId:
+    Value: !Ref Distribution

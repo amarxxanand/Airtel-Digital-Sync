@@ -1,0 +1,176 @@
+[
+  {
+    "id": "S01", "title": "Kirana, Tier 2, no GSTIN, tight budget, wants UPI + WhatsApp", "language": "hi",
+    "utterances": ["मेरी लखनऊ में किराने की दुकान है, दो लोग काम करते हैं।", "UPI और बिलिंग के लिए अच्छा इंटरनेट चाहिए, WhatsApp पर ऑर्डर भी लेना है।", "GST नंबर नहीं है, महीने का बजट 2000 रुपये है।"],
+    "profile": {"business_type": "Kirana store", "city": "Lucknow", "employee_count": 2, "num_sites": 1, "has_gstin": false, "monthly_budget_inr": 2000, "needs": ["upi_pos", "whatsapp"], "preferred_language": "hi"},
+    "expect": {"segment": "micro", "must_include": ["P01", "P19"], "must_exclude": ["P15", "P03", "P05"], "must_block": ["P15"], "max_monthly_inr": 2000, "notes": "WhatsApp API needs GSTIN -> blocked + GST nudge; budget respected."}
+  },
+  {
+    "id": "S02", "title": "Salon in Delhi wants guest Wi-Fi and WhatsApp catalogue", "language": "hi-Latn",
+    "utterances": ["Bhaiya Delhi mein mera salon hai, 4 log kaam karte hain", "customers ke liye alag wifi chahiye aur WhatsApp pe catalogue", "GST hai haan"],
+    "profile": {"business_type": "Salon", "city": "Delhi", "employee_count": 4, "num_sites": 1, "has_gstin": true, "needs": ["wifi_guest", "whatsapp"], "preferred_language": "hi"},
+    "expect": {"segment": "micro", "must_include": ["P01", "P22", "P15", "P07"], "must_exclude": ["P03", "P10"], "notes": "Micro retail, Tier 1."}
+  },
+  {
+    "id": "S03", "title": "Chennai pharmacy with POS and 2 cameras", "language": "ta",
+    "utterances": ["சென்னையில் என் மருந்தகம் உள்ளது, மூன்று பேர் வேலை செய்கிறார்கள்.", "பில்லிங் மற்றும் UPI-க்கு POS வேண்டும், இரண்டு CCTV கேமரா வேண்டும்.", "GST பதிவு உள்ளது."],
+    "profile": {"business_type": "Pharmacy", "city": "Chennai", "employee_count": 3, "num_sites": 1, "has_gstin": true, "needs": ["upi_pos", "cctv"], "quantities": {"cameras": 2}, "preferred_language": "ta"},
+    "expect": {"segment": "micro", "must_include": ["P01", "P19", "P23"], "must_exclude": ["P04"], "notes": "CCTV depends on the fibre base."}
+  },
+  {
+    "id": "S04", "title": "Pune CA firm, 12 staff, email + backup + security", "language": "mr",
+    "utterances": ["पुण्यात आमची CA फर्म आहे, १२ लोक काम करतात.", "सगळ्यांना ऑफिस ईमेल, डेटा बॅकअप आणि अँटीव्हायरस हवा आहे.", "GSTIN आहे."],
+    "profile": {"business_type": "CA firm", "city": "Pune", "employee_count": 12, "num_sites": 1, "has_gstin": true, "needs": ["email", "backup", "security"], "preferred_language": "mr"},
+    "expect": {"segment": "prof", "must_include": ["P02", "P16", "P17", "P20", "P08"], "must_exclude": ["P04", "P07"], "notes": "Professional office with 10+ staff gets 300 Mbps."}
+  },
+  {
+    "id": "S05", "title": "Kolkata dental clinic wants email and a website", "language": "bn",
+    "utterances": ["কলকাতায় আমার দাঁতের ক্লিনিক, ছয়জন কাজ করে।", "নিজের ডোমেইনে ইমেল আর একটা ওয়েবসাইট চাই।", "জিএসটি আছে।"],
+    "profile": {"business_type": "Dental clinic", "city": "Kolkata", "employee_count": 6, "num_sites": 1, "has_gstin": true, "needs": ["email", "website"], "preferred_language": "bn"},
+    "expect": {"segment": "prof", "must_include": ["P01", "P16", "P18"], "must_exclude": ["P05", "P10"], "notes": "Small clinic: 100 Mbps fibre is enough."}
+  },
+  {
+    "id": "S06", "title": "Surat textile unit, 80 staff, leased line + machine monitoring", "language": "gu",
+    "utterances": ["સુરતમાં અમારું ટેક્સટાઇલ યુનિટ છે, ૮૦ કામદારો છે.", "લીઝ્ડ લાઇન જોઈએ અને ૨૦ મશીનનું મોનિટરિંગ કરવું છે.", "GST છે."],
+    "profile": {"business_type": "Textile unit", "city": "Surat", "employee_count": 80, "num_sites": 1, "has_gstin": true, "needs": ["dedicated_line", "iot"], "quantities": {"machines": 20}, "preferred_language": "gu"},
+    "expect": {"segment": "mfg", "must_include": ["P05", "P24", "P08"], "must_exclude": ["P03", "P04"], "notes": "Tier 2: no 1 Gbps; leased line 20 Mbps."}
+  },
+  {
+    "id": "S07", "title": "Hyderabad restaurant chain, 6 outlets, CCTV + failover + central management", "language": "te",
+    "utterances": ["హైదరాబాద్‌లో మాకు 6 రెస్టారెంట్ శాఖలు ఉన్నాయి, 60 మంది సిబ్బంది.", "అన్ని చోట్ల CCTV, నెట్ పోతే బ్యాకప్, అన్నిటినీ ఒకే చోట నుండి చూసుకోవాలి.", "GST ఉంది."],
+    "profile": {"business_type": "Restaurant chain", "city": "Hyderabad", "employee_count": 60, "num_sites": 6, "has_gstin": true, "needs": ["cctv", "failover", "multi_site_network"], "preferred_language": "te"},
+    "expect": {"segment": "multi", "must_include": ["P02", "P09", "P10", "P23", "P08"], "must_exclude": ["P04"], "notes": "Per-site quantities x 6; contract 24 months (SD-WAN)."}
+  },
+  {
+    "id": "S08", "title": "Tier-2 coaching centre asks for 1 Gbps", "language": "kn",
+    "utterances": ["ಮೈಸೂರಿನಲ್ಲಿ ನಮ್ಮ ಕೋಚಿಂಗ್ ಸೆಂಟರ್ ಇದೆ, 8 ಜನ ಸಿಬ್ಬಂದಿ.", "ಆನ್‌ಲೈನ್ ಕ್ಲಾಸ್‌ಗೆ 1 Gbps ಇಂಟರ್ನೆಟ್ ಬೇಕು.", "GST ಇದೆ."],
+    "profile": {"business_type": "Coaching centre", "city": "Mysuru", "employee_count": 8, "num_sites": 1, "has_gstin": true, "needs": ["high_speed"], "preferred_language": "kn"},
+    "expect": {"segment": "prof", "must_include": ["P02"], "must_exclude": ["P03"], "must_block": ["P03"], "notes": "Biz Fibre 1G is Tier-1 only -> blocked, 300 Mbps offered."}
+  },
+  {
+    "id": "S09", "title": "Ludhiana auto-parts unit with fleet and machine IoT", "language": "pa",
+    "utterances": ["ਲੁਧਿਆਣਾ ਵਿੱਚ ਸਾਡੀ ਆਟੋ ਪਾਰਟਸ ਫੈਕਟਰੀ ਹੈ, 45 ਕਾਮੇ ਹਨ।", "6 ਗੱਡੀਆਂ ਦੀ GPS ਟਰੈਕਿੰਗ ਅਤੇ ਮਸ਼ੀਨਾਂ ਦੀ ਨਿਗਰਾਨੀ ਚਾਹੀਦੀ ਹੈ।", "GST ਹੈ।"],
+    "profile": {"business_type": "Auto-parts unit", "city": "Ludhiana", "employee_count": 45, "num_sites": 1, "has_gstin": true, "needs": ["fleet", "iot"], "quantities": {"vehicles": 6}, "preferred_language": "pa"},
+    "expect": {"segment": "mfg", "must_include": ["P05", "P25", "P24"], "must_exclude": ["P03", "P06"], "notes": "Manufacturer default base is leased line 20."}
+  },
+  {
+    "id": "S10", "title": "Kochi travel agency without GSTIN wants toll-free and phone lines", "language": "ml",
+    "utterances": ["കൊച്ചിയിൽ എന്റെ ട്രാവൽ ഏജൻസി, അഞ്ച് ജീവനക്കാർ.", "ടോൾ ഫ്രീ നമ്പറും ഓഫീസ് ഫോൺ ലൈനുകളും വേണം.", "GST ഇല്ല."],
+    "profile": {"business_type": "Travel agency", "city": "Kochi", "employee_count": 5, "num_sites": 1, "has_gstin": false, "needs": ["tollfree", "calling"], "preferred_language": "ml"},
+    "expect": {"segment": "prof", "must_include": ["P01", "P08"], "must_exclude": ["P13", "P12"], "must_block": ["P13", "P12"], "notes": "Both need a GSTIN; mobile lines are the calling fallback; GST nudge."}
+  },
+  {
+    "id": "S11", "title": "One-person mobile repair shop on a 1,200 budget", "language": "en",
+    "utterances": ["I run a small mobile repair shop in Indore, just me.", "I only need internet and one phone line, max 1200 a month.", "No GST registration."],
+    "profile": {"business_type": "Mobile repair shop", "city": "Indore", "employee_count": 1, "num_sites": 1, "has_gstin": false, "monthly_budget_inr": 1200, "preferred_language": "en"},
+    "expect": {"segment": "micro", "must_include": ["P04", "P07"], "must_exclude": ["P03", "P05", "P12"], "max_monthly_inr": 1200, "notes": "Budget fitting downgrades fibre to AirFiber (never drops connectivity)."}
+  },
+  {
+    "id": "S12", "title": "3 salons but only 5 staff asks for SD-WAN", "language": "hi-Latn",
+    "utterances": ["Mere 3 salon hain Jaipur mein, total 5 staff", "teeno ko ek jagah se manage karna hai, SD-WAN chahiye", "GST registered hai"],
+    "profile": {"business_type": "Salon", "city": "Jaipur", "employee_count": 5, "num_sites": 3, "has_gstin": true, "needs": ["multi_site_network"], "preferred_language": "hi"},
+    "expect": {"segment": "multi", "must_include": ["P02"], "must_exclude": ["P10"], "must_block": ["P10"], "notes": "SD-WAN needs 10+ employees -> blocked; 3 sites makes it multi-site."}
+  },
+  {
+    "id": "S13", "title": "General store wants only CCTV, no internet yet", "language": "hi",
+    "utterances": ["पटना में मेरी जनरल स्टोर है, बस 4 CCTV कैमरा लगवाने हैं।", "अभी कोई इंटरनेट नहीं है, फोन का हॉटस्पॉट चलाते हैं।"],
+    "profile": {"business_type": "general store", "city": "Patna", "employee_count": 2, "num_sites": 1, "has_gstin": false, "current_internet": "Mobile hotspot", "needs": ["cctv"], "quantities": {"cameras": 4}, "preferred_language": "hi"},
+    "expect": {"segment": "micro", "must_include": ["P01", "P23"], "must_exclude": ["P05"], "notes": "Cloud CCTV requires a base connection, so fibre is added."}
+  },
+  {
+    "id": "S14", "title": "8-person law office asks for a leased line", "language": "en",
+    "utterances": ["We're an 8-person law firm in Mumbai.", "We want a leased line, our files are all on the cloud.", "Yes we have a GSTIN."],
+    "profile": {"business_type": "Law office", "city": "Mumbai", "employee_count": 8, "num_sites": 1, "has_gstin": true, "needs": ["dedicated_line"], "preferred_language": "en"},
+    "expect": {"segment": "prof", "must_include": ["P03"], "must_exclude": ["P05", "P06"], "must_block": ["P05"], "notes": "Leased line needs 10+ employees; Tier-1 1 Gbps fibre is the alternative."}
+  },
+  {
+    "id": "S15", "title": "Kirana on AirFiber wants failover", "language": "hi-Latn",
+    "utterances": ["Meri kirana dukaan Nagpur mein hai, abhi AirFiber chalta hai", "net jaata hai toh UPI ruk jaata hai, backup internet chahiye"],
+    "profile": {"business_type": "Kirana store", "city": "Nagpur", "employee_count": 2, "num_sites": 1, "has_gstin": false, "current_internet": "5G AirFiber", "needs": ["failover", "upi_pos"], "preferred_language": "hi"},
+    "expect": {"segment": "micro", "must_include": ["P01", "P09", "P19"], "must_exclude": ["P04"], "notes": "Failover is not supported on AirFiber, so the base is fibre."}
+  },
+  {
+    "id": "S16", "title": "Bengaluru pharmacy chain, 5 stores, POS + CCTV", "language": "en",
+    "utterances": ["We have 5 pharmacy stores in Bangalore with 40 staff.", "Need billing counters and cameras at every store, GST registered."],
+    "profile": {"business_type": "Pharmacy chain", "city": "Bangalore", "employee_count": 40, "num_sites": 5, "has_gstin": true, "needs": ["upi_pos", "cctv"], "preferred_language": "en"},
+    "expect": {"segment": "multi", "must_include": ["P02", "P19", "P23", "P09", "P10"], "must_exclude": ["P04"], "notes": "Multi-site defaults: failover + SD-WAN."}
+  },
+  {
+    "id": "S17", "title": "Bakery chain on a tight budget", "language": "mr",
+    "utterances": ["नागपूरमध्ये आमच्या ३ बेकरी शाखा आहेत, १८ कर्मचारी.", "CCTV आणि नेट गेले तर बॅकअप हवा, पण बजेट महिना ६००० रुपये.", "GST आहे."],
+    "profile": {"business_type": "Bakery chain", "city": "Nagpur", "employee_count": 18, "num_sites": 3, "has_gstin": true, "monthly_budget_inr": 6000, "needs": ["cctv", "failover"], "preferred_language": "mr"},
+    "expect": {"segment": "multi", "must_include": ["P01", "P09"], "must_exclude": ["P10", "P04"], "max_monthly_inr": 6000, "notes": "Drop order: defaults, mobile, base downgrade, then CCTV before failover."}
+  },
+  {
+    "id": "S18", "title": "Furniture workshop without GSTIN", "language": "hi",
+    "utterances": ["जयपुर में हमारी फर्नीचर वर्कशॉप है, 15 कारीगर।", "GST अभी नहीं है, बस अच्छा इंटरनेट और सुरक्षा चाहिए।"],
+    "profile": {"business_type": "Furniture workshop", "city": "Jaipur", "employee_count": 15, "num_sites": 1, "has_gstin": false, "needs": ["firewall"], "preferred_language": "hi"},
+    "expect": {"segment": "mfg", "must_include": ["P02", "P20"], "must_exclude": ["P05", "P21", "P24", "P03"], "must_block": ["P21"], "notes": "Managed firewall needs GSTIN -> endpoint security fallback."}
+  },
+  {
+    "id": "S19", "title": "Gym chain wants guest Wi-Fi, CCTV, firewall", "language": "gu",
+    "utterances": ["અમદાવાદમાં અમારી 4 જિમ શાખા છે, 30 સ્ટાફ.", "ગ્રાહકો માટે Wi-Fi, CCTV અને ફાયરવોલ જોઈએ.", "GST છે."],
+    "profile": {"business_type": "Gym chain", "city": "Ahmedabad", "employee_count": 30, "num_sites": 4, "has_gstin": true, "needs": ["wifi_guest", "cctv", "firewall"], "preferred_language": "gu"},
+    "expect": {"segment": "multi", "must_include": ["P02", "P22", "P23", "P21", "P10"], "must_exclude": ["P04"], "notes": "Per-site security + Wi-Fi."}
+  },
+  {
+    "id": "S20", "title": "Architecture studio wants speed, static IP and backup", "language": "en",
+    "utterances": ["Architecture studio in Bengaluru, 15 people, huge drawing files.", "Need the fastest internet, a static IP for our server and cloud backup."],
+    "profile": {"business_type": "Architecture studio", "city": "Bengaluru", "employee_count": 15, "num_sites": 1, "has_gstin": true, "needs": ["high_speed", "static_ip", "backup"], "preferred_language": "en"},
+    "expect": {"segment": "prof", "must_include": ["P03", "P11", "P17"], "must_exclude": ["P04", "P01"], "notes": "Tier-1 + GSTIN + 5 staff -> 1 Gbps allowed."}
+  },
+  {
+    "id": "S21", "title": "Boutique without GSTIN wants a website and WhatsApp", "language": "hi-Latn",
+    "utterances": ["Jaipur mein boutique hai, main aur meri behen", "website banana hai aur whatsapp business bhi", "GST nahi hai abhi"],
+    "profile": {"business_type": "Boutique", "city": "Jaipur", "employee_count": 2, "num_sites": 1, "has_gstin": false, "needs": ["website", "whatsapp"], "preferred_language": "hi"},
+    "expect": {"segment": "micro", "must_include": ["P01", "P18"], "must_exclude": ["P15"], "must_block": ["P15"], "notes": "Website has no GSTIN rule; WhatsApp API does."}
+  },
+  {
+    "id": "S22", "title": "Printing press wants a big leased line", "language": "mr",
+    "utterances": ["नाशिकमध्ये आमचा प्रिंटिंग प्रेस आहे, २५ कामगार.", "मोठ्या फाइल्ससाठी जास्त स्पीडची लीज्ड लाइन आणि ईमेल हवे.", "GST आहे."],
+    "profile": {"business_type": "Printing press", "city": "Nashik", "employee_count": 25, "num_sites": 1, "has_gstin": true, "needs": ["dedicated_line", "high_speed", "email"], "preferred_language": "mr"},
+    "expect": {"segment": "mfg", "must_include": ["P06", "P16"], "must_exclude": ["P03", "P05"], "notes": "25+ staff and high speed -> Leased Line 100 (24-month contract)."}
+  },
+  {
+    "id": "S23", "title": "Diagnostic lab wants cloud telephony", "language": "te",
+    "utterances": ["విశాఖపట్నంలో మా డయాగ్నొస్టిక్ ల్యాబ్ ఉంది, 10 మంది ఉద్యోగులు.", "రోగుల కాల్స్ కోసం IVR ఫోన్ లైన్లు, ఆఫీస్ ఇమెయిల్ కావాలి.", "GST ఉంది."],
+    "profile": {"business_type": "Diagnostic lab", "city": "Visakhapatnam", "employee_count": 10, "num_sites": 1, "has_gstin": true, "needs": ["calling", "email"], "preferred_language": "te"},
+    "expect": {"segment": "prof", "must_include": ["P02", "P12", "P16"], "must_exclude": ["P03"], "notes": "Telephony is eligible at 3+ staff with GSTIN."}
+  },
+  {
+    "id": "S24", "title": "Sweet shop, GSTIN not stated, wants SMS offers", "language": "bn",
+    "utterances": ["কলকাতায় আমার মিষ্টির দোকান, তিনজন কর্মচারী।", "বিলিং মেশিন আর অফারের জন্য SMS পাঠাতে চাই।"],
+    "profile": {"business_type": "Sweet shop", "city": "Kolkata", "employee_count": 3, "num_sites": 1, "needs": ["upi_pos", "sms"], "preferred_language": "bn"},
+    "expect": {"segment": "micro", "must_include": ["P01", "P19"], "must_exclude": ["P14"], "notes": "GSTIN unknown for micro -> assumed no; SMS held back until verified."}
+  },
+  {
+    "id": "S25", "title": "Coimbatore food processing unit with fleet and CCTV", "language": "ta",
+    "utterances": ["கோயம்புத்தூரில் எங்கள் உணவு பதப்படுத்தும் தொழிற்சாலை, 60 பேர்.", "வண்டிகளுக்கு GPS, தொழிற்சாலையில் CCTV வேண்டும்.", "GST உள்ளது."],
+    "profile": {"business_type": "Food processing unit", "city": "Coimbatore", "employee_count": 60, "num_sites": 1, "has_gstin": true, "needs": ["fleet", "cctv"], "preferred_language": "ta"},
+    "expect": {"segment": "mfg", "must_include": ["P05", "P25", "P23"], "must_exclude": ["P03"], "notes": "Tier 2 manufacturer."}
+  },
+  {
+    "id": "S26", "title": "Unknown city IT firm asks for 1 Gbps", "language": "en",
+    "utterances": ["Small software company in Hosur, 7 engineers, GST registered.", "We need gigabit internet."],
+    "profile": {"business_type": "software company", "city": "Hosur", "employee_count": 7, "num_sites": 1, "has_gstin": true, "needs": ["high_speed"], "preferred_language": "en"},
+    "expect": {"segment": "prof", "must_include": ["P02"], "must_exclude": ["P03"], "notes": "Unknown city -> Tier 2 assumption flagged; 1 Gbps not offered."}
+  },
+  {
+    "id": "S27", "title": "Hotel group, guest Wi-Fi, failover, toll-free", "language": "kn",
+    "utterances": ["ಬೆಂಗಳೂರಿನಲ್ಲಿ ನಮ್ಮ 4 ಬಜೆಟ್ ಹೋಟೆಲ್‌ಗಳಿವೆ, 50 ಸಿಬ್ಬಂದಿ.", "ಅತಿಥಿಗಳಿಗೆ Wi-Fi, ಇಂಟರ್ನೆಟ್ ಬ್ಯಾಕಪ್ ಮತ್ತು ಟೋಲ್ ಫ್ರೀ ನಂಬರ್ ಬೇಕು.", "GST ಇದೆ."],
+    "profile": {"business_type": "Budget hotel group", "city": "Bengaluru", "employee_count": 50, "num_sites": 4, "has_gstin": true, "needs": ["wifi_guest", "failover", "tollfree"], "preferred_language": "kn"},
+    "expect": {"segment": "multi", "must_include": ["P02", "P22", "P09", "P13"], "must_exclude": ["P04"], "notes": "Multi-site hospitality."}
+  },
+  {
+    "id": "S28", "title": "Kochi pharmacy, no GSTIN, wants internet backup", "language": "ml",
+    "utterances": ["കൊച്ചിയിൽ എന്റെ മെഡിക്കൽ സ്റ്റോർ, രണ്ട് ജീവനക്കാർ.", "നെറ്റ് പോയാൽ ബാക്കപ്പ് വേണം. GST ഇല്ല."],
+    "profile": {"business_type": "Pharmacy", "city": "Kochi", "employee_count": 2, "num_sites": 1, "has_gstin": false, "needs": ["failover"], "preferred_language": "ml"},
+    "expect": {"segment": "micro", "must_include": ["P01", "P09"], "must_exclude": ["P04", "P15"], "notes": "Failover has no GSTIN rule but needs a fibre base."}
+  },
+  {
+    "id": "S29", "title": "Empty profile (advisor just started)", "language": "en",
+    "utterances": ["Hi, I want internet for my business."],
+    "profile": {},
+    "expect": {"segment": "micro", "must_include": ["P01"], "must_exclude": ["P03", "P05", "P06", "P10", "P15"], "notes": "Defaults: micro, Tier 2, no GSTIN assumed; all assumptions listed."}
+  }
+]

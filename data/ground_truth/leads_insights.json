@@ -1,0 +1,712 @@
+{
+  "generated_at": "2026-11-04T15:18:54+00:00",
+  "source": "data/smb_leads.csv (Apr-Jun 2026, 5,000 leads)",
+  "funnel": [
+    {
+      "stage": "Lead",
+      "leads": 5000,
+      "pct_of_previous": null,
+      "cumulative_pct": 100.0
+    },
+    {
+      "stage": "Contacted",
+      "leads": 3406,
+      "pct_of_previous": 68.1,
+      "cumulative_pct": 68.12
+    },
+    {
+      "stage": "Needs assessed",
+      "leads": 1974,
+      "pct_of_previous": 58.0,
+      "cumulative_pct": 39.48
+    },
+    {
+      "stage": "Quote accepted",
+      "leads": 861,
+      "pct_of_previous": 43.6,
+      "cumulative_pct": 17.22
+    },
+    {
+      "stage": "KYC complete",
+      "leads": 588,
+      "pct_of_previous": 68.3,
+      "cumulative_pct": 11.76
+    },
+    {
+      "stage": "Activated",
+      "leads": 368,
+      "pct_of_previous": 62.6,
+      "cumulative_pct": 7.36
+    }
+  ],
+  "kpis": {
+    "total_leads": 5000,
+    "activations": 368,
+    "overall_conversion_pct": 7.36,
+    "avg_days_lead_to_activation": 17.6,
+    "avg_follow_up_calls": 3.0,
+    "blended_cac_inr": 15053,
+    "total_acquisition_cost_inr": 5539640,
+    "median_monthly_bundle_value_inr": 6900,
+    "avg_monthly_bundle_value_inr": 12351,
+    "micro_avg_monthly_bundle_value_inr": 2505,
+    "activation_rate_with_gstin_pct": 9.6,
+    "activation_rate_without_gstin_pct": 2.0,
+    "activation_rate_regional_language_pct": 6.2,
+    "activation_rate_english_hindi_pct": 8.0,
+    "avg_one_time_setup_inr": 13879
+  },
+  "drop_reasons": {
+    "total_dropped": 4632,
+    "by_reason": [
+      {
+        "reason": "Unreachable after 3 attempts",
+        "count": 805,
+        "share_pct": 17.4,
+        "stage": "Lead",
+        "category": "Reachability & visit logistics",
+        "recoverability": 0.7,
+        "digitally_fixable": true
+      },
+      {
+        "reason": "Owner had no time for a visit",
+        "count": 531,
+        "share_pct": 11.5,
+        "stage": "Contacted",
+        "category": "Reachability & visit logistics",
+        "recoverability": 0.8,
+        "digitally_fixable": true
+      },
+      {
+        "reason": "Not interested on first call",
+        "count": 470,
+        "share_pct": 10.1,
+        "stage": "Lead",
+        "category": "Intent & fit",
+        "recoverability": 0.2,
+        "digitally_fixable": false
+      },
+      {
+        "reason": "Price too high",
+        "count": 414,
+        "share_pct": 8.9,
+        "stage": "Needs assessed",
+        "category": "Price & competition",
+        "recoverability": 0.45,
+        "digitally_fixable": false
+      },
+      {
+        "reason": "Locked in with current provider",
+        "count": 325,
+        "share_pct": 7.0,
+        "stage": "Contacted",
+        "category": "Price & competition",
+        "recoverability": 0.15,
+        "digitally_fixable": false
+      },
+      {
+        "reason": "Wrong or invalid number",
+        "count": 319,
+        "share_pct": 6.9,
+        "stage": "Lead",
+        "category": "Reachability & visit logistics",
+        "recoverability": 0.3,
+        "digitally_fixable": false
+      },
+      {
+        "reason": "Visit not scheduled by sales",
+        "count": 296,
+        "share_pct": 6.4,
+        "stage": "Contacted",
+        "category": "Reachability & visit logistics",
+        "recoverability": 0.75,
+        "digitally_fixable": true
+      },
+      {
+        "reason": "Only wanted a mobile plan",
+        "count": 280,
+        "share_pct": 6.0,
+        "stage": "Contacted",
+        "category": "Intent & fit",
+        "recoverability": 0.25,
+        "digitally_fixable": false
+      },
+      {
+        "reason": "Competitor offered cheaper plan",
+        "count": 207,
+        "share_pct": 4.5,
+        "stage": "Needs assessed",
+        "category": "Price & competition",
+        "recoverability": 0.2,
+        "digitally_fixable": false
+      },
+      {
+        "reason": "Quote too complex to understand",
+        "count": 206,
+        "share_pct": 4.4,
+        "stage": "Needs assessed",
+        "category": "Quote experience",
+        "recoverability": 0.85,
+        "digitally_fixable": true
+      },
+      {
+        "reason": "Quote took too long to arrive",
+        "count": 179,
+        "share_pct": 3.9,
+        "stage": "Needs assessed",
+        "category": "Quote experience",
+        "recoverability": 0.85,
+        "digitally_fixable": true
+      },
+      {
+        "reason": "Decided to wait",
+        "count": 107,
+        "share_pct": 2.3,
+        "stage": "Needs assessed",
+        "category": "Intent & fit",
+        "recoverability": 0.35,
+        "digitally_fixable": false
+      },
+      {
+        "reason": "Installation delayed beyond 21 days",
+        "count": 98,
+        "share_pct": 2.1,
+        "stage": "KYC complete",
+        "category": "Delivery & fulfilment",
+        "recoverability": 0.4,
+        "digitally_fixable": false
+      },
+      {
+        "reason": "Missing GST or Udyam document",
+        "count": 94,
+        "share_pct": 2.0,
+        "stage": "Quote accepted",
+        "category": "Paperwork & KYC",
+        "recoverability": 0.8,
+        "digitally_fixable": true
+      },
+      {
+        "reason": "Found paperwork too long",
+        "count": 79,
+        "share_pct": 1.7,
+        "stage": "Quote accepted",
+        "category": "Paperwork & KYC",
+        "recoverability": 0.85,
+        "digitally_fixable": true
+      },
+      {
+        "reason": "Authorised signatory not available",
+        "count": 53,
+        "share_pct": 1.1,
+        "stage": "Quote accepted",
+        "category": "Paperwork & KYC",
+        "recoverability": 0.7,
+        "digitally_fixable": true
+      },
+      {
+        "reason": "Customer cancelled before install",
+        "count": 53,
+        "share_pct": 1.1,
+        "stage": "KYC complete",
+        "category": "Delivery & fulfilment",
+        "recoverability": 0.3,
+        "digitally_fixable": false
+      },
+      {
+        "reason": "Document details did not match",
+        "count": 47,
+        "share_pct": 1.0,
+        "stage": "Quote accepted",
+        "category": "Paperwork & KYC",
+        "recoverability": 0.7,
+        "digitally_fixable": true
+      },
+      {
+        "reason": "Site not feasible for fibre",
+        "count": 41,
+        "share_pct": 0.9,
+        "stage": "KYC complete",
+        "category": "Delivery & fulfilment",
+        "recoverability": 0.2,
+        "digitally_fixable": false
+      },
+      {
+        "reason": "First payment failed",
+        "count": 28,
+        "share_pct": 0.6,
+        "stage": "KYC complete",
+        "category": "Delivery & fulfilment",
+        "recoverability": 0.6,
+        "digitally_fixable": true
+      }
+    ],
+    "by_category": [
+      {
+        "category": "Reachability & visit logistics",
+        "count": 1951,
+        "reasons": [
+          "Unreachable after 3 attempts",
+          "Owner had no time for a visit",
+          "Wrong or invalid number",
+          "Visit not scheduled by sales"
+        ],
+        "share_pct": 42.1
+      },
+      {
+        "category": "Price & competition",
+        "count": 946,
+        "reasons": [
+          "Price too high",
+          "Locked in with current provider",
+          "Competitor offered cheaper plan"
+        ],
+        "share_pct": 20.4
+      },
+      {
+        "category": "Intent & fit",
+        "count": 857,
+        "reasons": [
+          "Not interested on first call",
+          "Only wanted a mobile plan",
+          "Decided to wait"
+        ],
+        "share_pct": 18.5
+      },
+      {
+        "category": "Quote experience",
+        "count": 385,
+        "reasons": [
+          "Quote too complex to understand",
+          "Quote took too long to arrive"
+        ],
+        "share_pct": 8.3
+      },
+      {
+        "category": "Paperwork & KYC",
+        "count": 273,
+        "reasons": [
+          "Missing GST or Udyam document",
+          "Found paperwork too long",
+          "Authorised signatory not available",
+          "Document details did not match"
+        ],
+        "share_pct": 5.9
+      },
+      {
+        "category": "Delivery & fulfilment",
+        "count": 220,
+        "reasons": [
+          "Installation delayed beyond 21 days",
+          "Customer cancelled before install",
+          "Site not feasible for fibre",
+          "First payment failed"
+        ],
+        "share_pct": 4.7
+      }
+    ],
+    "digitally_fixable_count": 2318,
+    "digitally_fixable_share_pct": 50.0,
+    "expected_recoverable_leads": 2404
+  },
+  "by_lead_source": [
+    {
+      "lead_source": "Referral",
+      "leads": 413,
+      "activations": 61,
+      "activation_rate": 0.1477,
+      "cac_inr": 4099,
+      "avg_cost_per_lead_inr": 605
+    },
+    {
+      "lead_source": "Inbound call",
+      "leads": 504,
+      "activations": 48,
+      "activation_rate": 0.0952,
+      "cac_inr": 5113,
+      "avg_cost_per_lead_inr": 487
+    },
+    {
+      "lead_source": "Channel partner",
+      "leads": 1010,
+      "activations": 81,
+      "activation_rate": 0.0802,
+      "cac_inr": 20851,
+      "avg_cost_per_lead_inr": 1672
+    },
+    {
+      "lead_source": "Field sales",
+      "leads": 1720,
+      "activations": 125,
+      "activation_rate": 0.0727,
+      "cac_inr": 24335,
+      "avg_cost_per_lead_inr": 1769
+    },
+    {
+      "lead_source": "Website form",
+      "leads": 995,
+      "activations": 43,
+      "activation_rate": 0.0432,
+      "cac_inr": 6352,
+      "avg_cost_per_lead_inr": 274
+    },
+    {
+      "lead_source": "WhatsApp campaign",
+      "leads": 358,
+      "activations": 10,
+      "activation_rate": 0.0279,
+      "cac_inr": 4026,
+      "avg_cost_per_lead_inr": 112
+    }
+  ],
+  "by_segment": [
+    {
+      "segment": "Small manufacturers",
+      "leads": 289,
+      "activations": 37,
+      "activation_rate": 0.128
+    },
+    {
+      "segment": "Professional offices",
+      "leads": 1247,
+      "activations": 138,
+      "activation_rate": 0.1107
+    },
+    {
+      "segment": "Small multi-site businesses",
+      "leads": 755,
+      "activations": 83,
+      "activation_rate": 0.1099
+    },
+    {
+      "segment": "Micro retail & services",
+      "leads": 2709,
+      "activations": 110,
+      "activation_rate": 0.0406
+    }
+  ],
+  "by_language": {
+    "regional_vs_english_hindi": [
+      {
+        "language_group": "English / Hindi",
+        "leads": 3305,
+        "activations": 263,
+        "activation_rate": 0.0796
+      },
+      {
+        "language_group": "Regional language",
+        "leads": 1695,
+        "activations": 105,
+        "activation_rate": 0.0619
+      }
+    ],
+    "by_language": [
+      {
+        "preferred_language": "Bengali",
+        "leads": 111,
+        "activations": 10,
+        "activation_rate": 0.0901
+      },
+      {
+        "preferred_language": "Malayalam",
+        "leads": 83,
+        "activations": 7,
+        "activation_rate": 0.0843
+      },
+      {
+        "preferred_language": "English",
+        "leads": 1168,
+        "activations": 94,
+        "activation_rate": 0.0805
+      },
+      {
+        "preferred_language": "Hindi",
+        "leads": 2137,
+        "activations": 169,
+        "activation_rate": 0.0791
+      },
+      {
+        "preferred_language": "Telugu",
+        "leads": 207,
+        "activations": 16,
+        "activation_rate": 0.0773
+      },
+      {
+        "preferred_language": "Marathi",
+        "leads": 505,
+        "activations": 32,
+        "activation_rate": 0.0634
+      },
+      {
+        "preferred_language": "Gujarati",
+        "leads": 233,
+        "activations": 14,
+        "activation_rate": 0.0601
+      },
+      {
+        "preferred_language": "Kannada",
+        "leads": 253,
+        "activations": 13,
+        "activation_rate": 0.0514
+      },
+      {
+        "preferred_language": "Tamil",
+        "leads": 207,
+        "activations": 9,
+        "activation_rate": 0.0435
+      },
+      {
+        "preferred_language": "Punjabi",
+        "leads": 96,
+        "activations": 4,
+        "activation_rate": 0.0417
+      }
+    ]
+  },
+  "by_city_tier": [
+    {
+      "city_tier_label": "Tier-1",
+      "leads": 2578,
+      "activations": 221,
+      "activation_rate": 0.0857
+    },
+    {
+      "city_tier_label": "Tier-2",
+      "leads": 2422,
+      "activations": 147,
+      "activation_rate": 0.0607
+    }
+  ],
+  "by_gstin": [
+    {
+      "gstin": "With GSTIN",
+      "leads": 3534,
+      "activations": 338,
+      "activation_rate": 0.0956
+    },
+    {
+      "gstin": "No GSTIN",
+      "leads": 1466,
+      "activations": 30,
+      "activation_rate": 0.0205
+    }
+  ],
+  "churn_nps": {
+    "churn_rate_6m": 0.1522,
+    "avg_nps": 6.9,
+    "nps_score": -25.3,
+    "by_segment": [
+      {
+        "segment": "Micro retail & services",
+        "churn_rate": 0.2273,
+        "avg_nps": 7.0,
+        "n": 110
+      },
+      {
+        "segment": "Professional offices",
+        "churn_rate": 0.1377,
+        "avg_nps": 6.9,
+        "n": 138
+      },
+      {
+        "segment": "Small manufacturers",
+        "churn_rate": 0.0811,
+        "avg_nps": 6.5,
+        "n": 37
+      },
+      {
+        "segment": "Small multi-site businesses",
+        "churn_rate": 0.1084,
+        "avg_nps": 6.7,
+        "n": 83
+      }
+    ]
+  },
+  "top_bundles_by_segment": {
+    "Micro retail & services": [
+      {
+        "product_id": "P07",
+        "product_name": "Business Postpaid 299",
+        "attach_rate": 1.0,
+        "orders": 110
+      },
+      {
+        "product_id": "P01",
+        "product_name": "Biz Fibre 100",
+        "attach_rate": 0.918,
+        "orders": 101
+      },
+      {
+        "product_id": "P19",
+        "product_name": "Cloud POS & Billing",
+        "attach_rate": 0.336,
+        "orders": 37
+      },
+      {
+        "product_id": "P22",
+        "product_name": "Secure Wi-Fi with Guest Network",
+        "attach_rate": 0.309,
+        "orders": 34
+      },
+      {
+        "product_id": "P23",
+        "product_name": "Cloud CCTV",
+        "attach_rate": 0.3,
+        "orders": 33
+      }
+    ],
+    "Professional offices": [
+      {
+        "product_id": "P16",
+        "product_name": "Cloud Email & Office Suite",
+        "attach_rate": 1.0,
+        "orders": 138
+      },
+      {
+        "product_id": "P08",
+        "product_name": "Business Postpaid 599",
+        "attach_rate": 0.522,
+        "orders": 72
+      },
+      {
+        "product_id": "P20",
+        "product_name": "Endpoint Security",
+        "attach_rate": 0.486,
+        "orders": 67
+      },
+      {
+        "product_id": "P07",
+        "product_name": "Business Postpaid 299",
+        "attach_rate": 0.478,
+        "orders": 66
+      },
+      {
+        "product_id": "P02",
+        "product_name": "Biz Fibre 300",
+        "attach_rate": 0.442,
+        "orders": 61
+      }
+    ],
+    "Small manufacturers": [
+      {
+        "product_id": "P08",
+        "product_name": "Business Postpaid 599",
+        "attach_rate": 1.0,
+        "orders": 37
+      },
+      {
+        "product_id": "P16",
+        "product_name": "Cloud Email & Office Suite",
+        "attach_rate": 1.0,
+        "orders": 37
+      },
+      {
+        "product_id": "P05",
+        "product_name": "Internet Leased Line 20",
+        "attach_rate": 0.514,
+        "orders": 19
+      },
+      {
+        "product_id": "P20",
+        "product_name": "Endpoint Security",
+        "attach_rate": 0.432,
+        "orders": 16
+      },
+      {
+        "product_id": "P21",
+        "product_name": "Managed Firewall",
+        "attach_rate": 0.378,
+        "orders": 14
+      }
+    ],
+    "Small multi-site businesses": [
+      {
+        "product_id": "P08",
+        "product_name": "Business Postpaid 599",
+        "attach_rate": 1.0,
+        "orders": 83
+      },
+      {
+        "product_id": "P09",
+        "product_name": "Backup 4G/5G Failover",
+        "attach_rate": 0.566,
+        "orders": 47
+      },
+      {
+        "product_id": "P01",
+        "product_name": "Biz Fibre 100",
+        "attach_rate": 0.518,
+        "orders": 43
+      },
+      {
+        "product_id": "P19",
+        "product_name": "Cloud POS & Billing",
+        "attach_rate": 0.518,
+        "orders": 43
+      },
+      {
+        "product_id": "P02",
+        "product_name": "Biz Fibre 300",
+        "attach_rate": 0.482,
+        "orders": 40
+      }
+    ]
+  },
+  "monthly_value_by_segment": {
+    "Micro retail & services": {
+      "median_monthly_inr": 2470,
+      "avg_monthly_inr": 2505,
+      "n": 110
+    },
+    "Professional offices": {
+      "median_monthly_inr": 6575,
+      "avg_monthly_inr": 6796,
+      "n": 138
+    },
+    "Small manufacturers": {
+      "median_monthly_inr": 15910,
+      "avg_monthly_inr": 19980,
+      "n": 37
+    },
+    "Small multi-site businesses": {
+      "median_monthly_inr": 28080,
+      "avg_monthly_inr": 31233,
+      "n": 83
+    }
+  },
+  "planted_signals": [
+    {
+      "signal": "GSTIN present",
+      "odds_ratio": 3.63,
+      "note": "9.6% vs 2.0% activation"
+    },
+    {
+      "signal": "Referral lead",
+      "odds_ratio": 2.3
+    },
+    {
+      "signal": "WhatsApp campaign lead",
+      "odds_ratio": 0.47
+    },
+    {
+      "signal": "Website form lead",
+      "odds_ratio": 0.6
+    },
+    {
+      "signal": "Micro retail segment",
+      "odds_ratio": 0.6
+    },
+    {
+      "signal": "Tier-2 city",
+      "odds_ratio": 0.65
+    },
+    {
+      "signal": "Regional-language owner",
+      "odds_ratio": 0.71,
+      "note": "supports the multilingual advisor"
+    },
+    {
+      "signal": "Existing Accel customer",
+      "odds_ratio": 1.5
+    }
+  ]
+}

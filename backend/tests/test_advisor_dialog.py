@@ -1,0 +1,229 @@
+"""Advisor dialog + API (provider 'none': templates only)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+SCENARIOS = json.loads((Path(__file__).parent / "fixtures" / "advisor_scenarios.json").read_text(encoding="utf-8")) \
+    if (Path(__file__).parent / "fixtures" / "advisor_scenarios.json").exists() else []
+API = "/api/v1/advisor"
+
+
+def _start(client, lang="en", **kw):
+    r = client.post(f"{API}/sessions", json={"language": lang, **kw})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def _say(client, sid, text=None, qr=None):
+    body = {"text": text} if text is not None else {"quick_reply_id": qr}
+    r = client.post(f"{API}/sessions/{sid}/messages", json=body)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def _ids(turn):
+    return {ln["product_id"] for ln in turn["recommendation"]["lines"]}
+
+
+def test_start_session_greets_and_asks_business(client):
+    t = _start(client)
+    assert t["session_id"].startswith("ADV-") and t["journey_id"]
+    assert t["state"] == "ASK_BUSINESS"
+    assert [m["kind"] for m in t["messages"]] == ["text", "question"]
+    assert any(q["id"].startswith("bt:") for q in t["quick_replies"])
+    assert "business_type" in t["missing_slots"]
+    assert t["llm_used"] is False
+
+
+def test_one_shot_full_scenario_recommends_immediately(client):
+    t = _start(client)
+    t = _say(client, t["session_id"], "I run a kirana store in Indore with 3 staff. We need UPI billing. "
+                                      "Budget Rs 2000 a month, no GST yet.")
+    assert t["state"] == "RECOMMENDED"
+    assert t["recommendation"] and "P19" in _ids(t) and "P01" in _ids(t)
+    rec_msg = t["messages"][-1]
+    assert rec_msg["kind"] == "recommendation"
+    assert "₹" in rec_msg["text"] and "GST" in rec_msg["text"]
+    assert set(t["reasons_localized"]) >= _ids(t)
+    j = client.get(f"/api/v1/journeys/{t['journey_id']}").json()
+    assert "recommended" in json.dumps(j)
+
+
+def test_multi_turn_reaches_recommendation_within_four_questions(client):
+    t = _start(client)
+    sid = t["session_id"]
+    questions = sum(m["kind"] == "question" for m in t["messages"])
+    for text in ["We are a dental clinic", "6 people, one clinic, in Pune", "Need WhatsApp for appointments",
+                 "budget 4000, yes we have GST"]:
+        t = _say(client, sid, text)
+        questions += sum(m["kind"] == "question" for m in t["messages"])
+        if t["recommendation"]:
+            break
+    assert t["recommendation"] is not None
+    assert questions <= 4
+    assert "P15" in _ids(t)
+
+
+def test_unanswered_questions_are_not_repeated(client):
+    t = _start(client)
+    sid = t["session_id"]
+    asked = 1
+    for _ in range(6):
+        t = _say(client, sid, "hmm")
+        asked += sum(m["kind"] == "question" for m in t["messages"])
+        if t["recommendation"]:
+            break
+    assert t["recommendation"] is not None and asked <= 4
+
+
+def test_hindi_session_replies_in_devanagari(client):
+    t = _start(client, "hi")
+    t = _say(client, t["session_id"], "मेरी लखनऊ में किराने की दुकान है, दो लोग काम करते हैं। GST नंबर नहीं है, "
+                                      "बजट 2000 रुपये है। UPI बिलिंग चाहिए।")
+    assert t["language"] == "hi" and t["recommendation"]
+    assert "महीना" in t["messages"][-1]["text"]
+
+
+def test_script_switches_language(client):
+    t = _start(client, "en")
+    t = _say(client, t["session_id"], "சென்னையில் என் மருந்தகம் உள்ளது, மூன்று பேர் வேலை செய்கிறார்கள். GST உள்ளது.")
+    assert t["language"] == "ta"
+
+
+@pytest.fixture()
+def rec_session(client):
+    t = _start(client)
+    t = _say(client, t["session_id"], "Pharmacy in Delhi, 4 staff, GST registered, need UPI billing and WhatsApp")
+    assert t["recommendation"]
+    return t
+
+
+def test_refine_add_remove(client, rec_session):
+    sid = rec_session["session_id"]
+    t = _say(client, sid, "add 4 cameras")
+    assert "P23" in _ids(t)
+    cctv = next(ln for ln in t["recommendation"]["lines"] if ln["product_id"] == "P23")
+    assert cctv["quantity"] == 4
+    assert "added" in t["messages"][-1]["text"].lower()
+    t = _say(client, sid, "remove WhatsApp")
+    assert "P15" not in _ids(t)
+    t = _say(client, sid, "actually add whatsapp back")
+    assert "P15" in _ids(t)
+
+
+def test_refine_cheaper_and_correction(client, rec_session):
+    sid = rec_session["session_id"]
+    before = rec_session["recommendation"]["monthly_total_inr"]
+    t = _say(client, sid, "too expensive")
+    assert t["recommendation"]["monthly_total_inr"] <= before
+    t = _say(client, sid, "actually we have 12 employees")
+    assert t["profile"]["employee_count"] == 12
+
+
+def test_refine_explain_and_proceed(client, rec_session):
+    sid = rec_session["session_id"]
+    t = _say(client, sid, "what is SD-WAN?")
+    assert t["messages"][-1]["kind"] == "explanation" and "branch" in t["messages"][-1]["text"].lower()
+    t = _say(client, sid, qr="act:why")
+    assert t["messages"][-1]["kind"] == "explanation"
+    t = _say(client, sid, "get quote")
+    assert t["done"] is True
+    assert t["quote_preview"] is not None
+    assert t["quote_preview"]["monthly_total_inr"] > 0
+    assert {ln["product_id"] for ln in t["quote_preview"]["lines"]} == _ids(t)
+
+
+def test_quick_replies_drive_the_flow(client):
+    t = _start(client, "en")
+    sid = t["session_id"]
+    for qr in ["bt:Salon", "emp:3", "sites:1"]:
+        t = _say(client, sid, qr=qr)
+    t = _say(client, sid, "Mumbai")
+    assert t["profile"]["city"] == "Mumbai"
+    t = _say(client, sid, qr="need:wifi_guest")
+    t = _say(client, sid, qr="gst:yes")
+    assert t["recommendation"] and "P22" in _ids(t)
+
+
+def test_patch_profile_and_resume(client):
+    t = _start(client)
+    sid = t["session_id"]
+    r = client.patch(f"{API}/sessions/{sid}/profile", json={"business_type": "CA firm", "employee_count": 12,
+                                                             "city": "Pune", "has_gstin": True})
+    assert r.status_code == 200
+    t = r.json()
+    assert t["recommendation"] is not None and t["state"] == "RECOMMENDED"
+    g = client.get(f"{API}/sessions/{sid}").json()
+    assert g["recommendation"] is not None and len(g["messages"]) >= 3
+    assert client.get(f"{API}/sessions/ADV-NOPE").status_code == 404
+
+
+def test_explain_endpoint_and_languages(client):
+    r = client.post(f"{API}/explain", json={"product_id": "P10", "language": "hi"})
+    assert r.status_code == 200 and "SD-WAN" in r.json()["text"]
+    r = client.post(f"{API}/explain", json={"product_id": "P23", "language": "ta"})
+    assert r.status_code == 200 and r.json()["text"]
+    assert client.post(f"{API}/explain", json={"product_id": "P99", "language": "en"}).status_code == 404
+    langs = client.get(f"{API}/languages").json()
+    assert len(langs) == 10
+
+
+def test_transcript_is_redacted(client, db):
+    from app.advisor.models import AdvisorSession
+
+    t = _start(client)
+    _say(client, t["session_id"], "My GSTIN is 27AAPFU0939F1ZV and phone 9876543210")
+    s = db.get(AdvisorSession, t["session_id"])
+    dump = json.dumps(s.transcript)
+    assert "27AAPFU0939F1ZV" not in dump and "9876543210" not in dump
+
+
+def test_partner_attribution_is_safe(client):
+    t = _start(client, partner_code="UNKNOWN-PARTNER", assisted=True)
+    assert t["session_id"]
+
+
+def _check(rec, expect):
+    ids = {ln["product_id"] for ln in rec["lines"]}
+    blocked = {b["product_id"] for b in rec["blocked"]}
+    for p in expect.get("must_include", []):
+        assert p in ids, (p, ids)
+    for p in expect.get("must_exclude", []):
+        assert p not in ids, (p, ids)
+    for p in expect.get("must_block", []):
+        assert p in blocked, (p, blocked)
+
+
+@pytest.mark.parametrize("scenario", SCENARIOS, ids=[s["id"] for s in SCENARIOS])
+def test_scenarios_multi_turn(client, scenario):
+    lang = scenario.get("language", "en").split("-")[0]
+    t = _start(client, lang)
+    for u in scenario["utterances"]:
+        t = _say(client, t["session_id"], u)
+    if not t["recommendation"]:
+        t = _say(client, t["session_id"], qr="act:recommend")
+    _check(t["recommendation"], scenario["expect"])
+
+
+@pytest.mark.parametrize("scenario", SCENARIOS, ids=[s["id"] for s in SCENARIOS])
+def test_scenarios_one_shot(client, scenario):
+    lang = scenario.get("language", "en").split("-")[0]
+    t = _start(client, lang)
+    t = _say(client, t["session_id"], " ".join(scenario["utterances"]))
+    if not t["recommendation"]:
+        t = _say(client, t["session_id"], qr="act:recommend")
+    _check(t["recommendation"], scenario["expect"])
+
+
+@pytest.mark.parametrize("scenario", SCENARIOS, ids=[s["id"] for s in SCENARIOS])
+def test_scenarios_structured_profile(client, scenario):
+    """Quick-reply / chip path: the structured profile via PATCH gives the same result."""
+    t = _start(client, scenario.get("language", "en").split("-")[0])
+    body = {k: v for k, v in scenario["profile"].items()}
+    body["recommend_now"] = True
+    t = client.patch(f"{API}/sessions/{t['session_id']}/profile", json=body).json()
+    _check(t["recommendation"], scenario["expect"])

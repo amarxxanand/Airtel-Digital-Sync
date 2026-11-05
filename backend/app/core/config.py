@@ -1,0 +1,93 @@
+"""Application settings.
+
+All settings can be overridden with environment variables prefixed ``UDYAM_``
+(e.g. ``UDYAM_LLM_PROVIDER=anthropic``) or via a ``.env`` file at the repo root
+or in ``backend/``. Provider SDK credentials use their own standard variables
+(``ANTHROPIC_API_KEY``; AWS credentials / instance role for Bedrock).
+"""
+
+from __future__ import annotations
+
+from datetime import date
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]  # .../backend
+REPO_DIR = BACKEND_DIR.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(str(REPO_DIR / ".env"), str(BACKEND_DIR / ".env")),
+        env_prefix="UDYAM_",
+        extra="ignore",
+    )
+
+    # --- runtime -----------------------------------------------------------
+    env: Literal["dev", "test", "prod"] = "dev"
+    app_version: str = "1.0.0"
+    data_dir: Path = REPO_DIR / "data"
+    # Runtime state: SQLite DB, encrypted upload store, ML artifacts.
+    var_dir: Path = BACKEND_DIR / "var"
+    database_url: str | None = None  # default: sqlite file in var_dir
+    # Built Next.js static export to serve at "/" (prod). Ignored if missing.
+    frontend_dist: Path | None = None
+
+    # "Today" for every date-based rule (dataset README: use 2026-07-15).
+    reference_date: date = date(2026, 7, 15)
+
+    # Public URL of the web app, used to build magic links / share links.
+    public_base_url: str = "http://localhost:3000"
+    cors_origins: list[str] = Field(
+        default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
+    )
+
+    # --- GenAI advisor -----------------------------------------------------
+    # ollama  = local open-source model (dev on RTX 3060)
+    # anthropic = Claude via the Anthropic API (ANTHROPIC_API_KEY)
+    # bedrock = Claude via Amazon Bedrock (AWS credentials / instance role)
+    # none    = deterministic templates only (zero cost, always available)
+    llm_provider: Literal["ollama", "anthropic", "bedrock", "none"] = "ollama"
+    llm_timeout_s: float = 30.0
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "qwen2.5:3b"
+    anthropic_model: str = "claude-opus-5-5"
+    bedrock_model: str = "anthropic.claude-opus-5-5"
+    aws_region: str = "ap-south-1"
+
+    # --- Privacy / DPDP ----------------------------------------------------
+    # Uploaded raw documents are processed in memory; only applications that
+    # need human review keep an encrypted copy, purged after this many days.
+    upload_retention_days: int = 30
+    # Fernet key (urlsafe base64, 32 bytes). Auto-generated into var_dir in dev.
+    encryption_key: str | None = None
+    # Salt for hashing IPs / user agents in consent + audit logs.
+    pii_hash_salt: str = "udyam-dev-salt-change-me"
+    consent_notice_version: str = "2026-07-01.v1"
+
+    # Token guarding demo/admin endpoints (simulate milestones, reset demo data).
+    admin_token: str = "demo-admin-token"
+
+    # --- OCR ---------------------------------------------------------------
+    tesseract_cmd: str | None = None  # path override for pytesseract
+
+    @property
+    def sqlalchemy_url(self) -> str:
+        if self.database_url:
+            return self.database_url
+        return f"sqlite:///{(self.var_dir / 'udyam.db').as_posix()}"
+
+    def ensure_dirs(self) -> None:
+        for sub in ("", "uploads", "ml", "quotes"):
+            (self.var_dir / sub).mkdir(parents=True, exist_ok=True)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    settings = Settings()
+    settings.ensure_dirs()
+    return settings
