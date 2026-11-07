@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -43,9 +44,11 @@ export function Modal({ open, onClose, title, children, footer, variant = 'cente
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
   const sheet = variant === 'sheet';
-  return (
+  // Portal to <body>: an ancestor with backdrop-filter/transform (e.g. the blurred sticky header that holds the
+  // language switcher) would otherwise become the containing block for `fixed`, pushing the dialog off-screen.
+  return createPortal(
     <div className={cn('fixed inset-0 z-50 flex justify-center', sheet ? 'items-end md:items-center' : 'items-center', 'p-0 md:p-6')}>
       <div className="absolute inset-0 animate-fade-in bg-ink/50 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <div
@@ -70,7 +73,8 @@ export function Modal({ open, onClose, title, children, footer, variant = 'cente
         <div className="overflow-y-auto px-5 pb-5 sm:px-6">{children}</div>
         {footer && <div className="border-t border-slate-100 px-5 py-4 pb-safe sm:px-6">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

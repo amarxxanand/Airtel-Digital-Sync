@@ -6,12 +6,12 @@ Udyam Digital is a working prototype of a digital-first acquisition and onboardi
 
 | Brief | What is built | Where |
 |---|---|---|
-| **Advisor** (GenAI assistant, plain-language reasons) | Dialog state machine with LLM slot extraction and phrasing in 10 languages (EN, HI, MR, GU, TA, TE, KN, BN, PA, ML), voice input and read-aloud, deterministic recommender so the LLM can never pick an ineligible product | `backend/app/advisor`, `backend/app/catalogue`, `/advisor/` |
+| **Advisor** (GenAI assistant, plain-language reasons) | Dialog state machine with LLM slot extraction and phrasing in 10 languages (EN, HI, MR, GU, TA, TE, KN, BN, PA, ML), voice input and read-aloud, deterministic recommender so the LLM can never pick an ineligible product; fibre check by pincode before the quote (5G AirFiber where fibre isn't available) and today's spend vs the bundle | `backend/app/advisor`, `backend/app/catalogue`, `/advisor/` |
 | **Quote and checkout** (single price, toggles) | Live repricing with add-on toggles and contract length, GST breakdown, dependency and eligibility rules, 1-page PDF with QR in all 10 languages (vendored Noto fonts, HarfBuzz shaping), read-only share link | `backend/app/quote`, `/quote/`, `/q/` |
 | **Smart KYC** (extraction, validation, mocked lookups, consent) | Versioned consent notice in 10 languages, preprocessing (blur gate, deskew), Tesseract OCR, parsers, validators, GSTIN/Udyam registry lookups, cross-document checks, decision with remediation. Matches **12/12** adjudicated K01-K12 specimens at about 1 s each | `backend/app/kyc`, `/kyc/` |
 | **Tracker** | Milestones, SLA-based ETA, install slot with reschedule, simulated WhatsApp Cloud API and DLT SMS notifications | `backend/app/orders`, `/track/` |
 | Stretch: **voice / WhatsApp front end** | Browser speech input and output; WhatsApp Business simulator emitting Cloud-API-shaped text, button, list and document messages | `backend/app/whatsapp`, `/whatsapp/` |
-| Stretch: **back-office view for leads the advisor could not close** | Partner portal with dashboard, ranked triage queue, lead detail, referral link and QR, attribution and commissions | `backend/app/partner`, `/partner/` |
+| Stretch: **back-office view for leads the advisor could not close** | Partner portal with dashboard, ranked triage queue, lead detail, referral link and QR, attribution and retention-linked commissions (half on activation, half after 6 months) | `backend/app/partner`, `/partner/` |
 | Stretch: **propensity score** | Logistic regression on the 5,000 historical leads (7 features, ROC-AUC 0.73, top-10% lift 2.4x in 5-fold CV), with model card and explanations | `backend/app/ml`, `GET /api/v1/leads/model-card` |
 | Judge tooling | Console with health, K01-K12 benchmark, sample multilingual prompts, order simulator | `/demo/` |
 
@@ -70,6 +70,8 @@ docker compose up --build        # one image: API + static frontend on http://lo
 ```
 
 The compose file uses host networking on Linux so the container can reach a native Ollama at `localhost:11434` (see the comments in `docker-compose.yml` for macOS / Windows). State lives in the `udyam-var` volume; `docker compose down -v` resets it.
+
+The image runs with `UDYAM_ENV=prod`, which never accepts the public `demo-admin-token`. Export `UDYAM_ADMIN_TOKEN=<your secret>` before `docker compose up`, or read the generated one with `docker compose logs app | grep "Admin token"`, and enter it in the `/demo/` order simulator.
 
 ## Deploy on AWS
 

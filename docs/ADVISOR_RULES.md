@@ -21,11 +21,14 @@ this **precedence** and returns every issue, deduplicated on `(product_id, code)
 
 1. `UNKNOWN_PRODUCT` (other checks skipped): "We couldn't find product {id} in the catalogue."
 2. `CITY_TIER`: "{name} is currently available only in Tier-1 cities, and {city} is a Tier-2 city."
-3. `REQUIRES_GSTIN`: "{name} requires an active, verified GSTIN." (gives **"Managed SD-WAN requires an active, verified GSTIN."** verbatim)
-4. `MIN_EMPLOYEES`: "{name} is offered to businesses with {n} or more employees."
-5. `MIN_SITES`: "{name} is designed for businesses with {n} or more locations." (gives **"Managed SD-WAN is designed for businesses with 3 or more locations."** verbatim)
-6. `REQUIRES_BASE`: P09 is fixed text **"Backup Failover requires an active primary broadband or leased line connection."**; others "{name} needs {plain base list} in the same order." A base counts only if it is in the cart **and has no error of its own** (an ineligible P03 does not unlock P09).
-7. `QUANTITY` (warning): a per-site product with quantity > `num_sites`.
+3. `FIBRE_NOT_FEASIBLE`: only when the profile has a `pincode` and the coverage check says no fibre there; applies to the
+   fibre products P01, P02, P03, P05, P06: "{name} needs a fibre line, which isn't available at pincode {pincode} yet."
+   (see section 8).
+4. `REQUIRES_GSTIN`: "{name} requires an active, verified GSTIN." (gives **"Managed SD-WAN requires an active, verified GSTIN."** verbatim)
+5. `MIN_EMPLOYEES`: "{name} is offered to businesses with {n} or more employees."
+6. `MIN_SITES`: "{name} is designed for businesses with {n} or more locations." (gives **"Managed SD-WAN is designed for businesses with 3 or more locations."** verbatim)
+7. `REQUIRES_BASE`: P09 is fixed text **"Backup Failover requires an active primary broadband or leased line connection."**; others "{name} needs {plain base list} in the same order." A base counts only if it is in the cart **and has no error of its own** (an ineligible P03 does not unlock P09). In the recommender, a fibre-only add-on (P09, P10, P11, P21) blocked this way at a no-fibre pincode is reported as `FIBRE_NOT_FEASIBLE` instead, because that is the real cause.
+8. `QUANTITY` (warning): a per-site product with quantity > `num_sites`.
 
 Unknown facts produce **warnings**, not errors (KYC verifies them): `has_gstin is None` with a
 GSTIN product; `employee_count is None` with `min_employees > 1`; an unknown city with a Tier-1-only
@@ -150,3 +153,29 @@ first bill = monthly total + one-time total; contract value = monthly total x mo
 All amounts are integer rupees rounded half-up. If the requested contract is shorter than required, it
 is raised to the minimum and a `CONTRACT_TOO_SHORT` warning is added. Quotes are valid 15 days from
 `business_today()`.
+
+## 8. Fibre feasibility before the quote
+
+`app/catalogue/feasibility.py`. Why: in `smb_leads.csv`, tier-2 leads that finished KYC still dropped 48.2%
+of the time (tier 1: 27.3%), mostly at fulfilment ("Installation delayed beyond 21 days", "Site not feasible
+for fibre"). Coverage is now checked while the owner is still choosing.
+
+- **Pincode** (`profile.pincode`, 6 digits, first digit 1-9): read from text with a pincode keyword in any of the
+  10 languages ("pincode 226101", "पिन कोड 226101", "பின் கோடு 641001"), or as a bare 6-digit reply right after
+  the advisor asked for it. When the bundle has a fibre line and no pincode is known, the recommendation text
+  ends by asking for it.
+- **Coverage** (mock): production calls the network-planning / GIS feasibility API. Here a pincode lacks fibre with
+  the probability seen in the data for its city tier (4.6% tier 1, 9.5% tier 2, 7% unknown), using a stable hash,
+  so the same pincode always gives the same answer. Demo pincodes: **226101 = no fibre**, **411001 = fibre**.
+- **No fibre**: P01, P02, P03, P05, P06 get `FIBRE_NOT_FEASIBLE`, so the base falls back to P04 Biz 5G AirFiber
+  (2 days to install); fibre-only add-ons are listed as blocked with the reason; the quote cannot include fibre.
+- **Fibre available**: the advisor confirms it with the fibre line's install days.
+
+## 9. Savings view
+
+When the owner mentions what they pay today (`current_monthly_spend_inr`: "we currently pay 1500",
+"अभी हम 1500 रुपये देते हैं"), the recommendation carries `spend`: today's spend against the bundle on the
+recommended plan **with GST** (the same number as the quote's monthly total), the difference, the cost per day and
+per year, and the number of services on the one bill. A cheaper bundle shows the saving; a dearer one shows the
+extra per day and what it buys. Indian-language extraction needs a "currently" word and a rupee amount, and never
+takes a number from a budget phrase.

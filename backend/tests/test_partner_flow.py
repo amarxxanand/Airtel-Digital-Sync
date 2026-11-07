@@ -39,7 +39,29 @@ def test_attribution_idempotent_and_commission(db):
     assert len(acts) == 1 and acts[0]["commission_inr"] == 5000  # 100% x rate factor 100
     orders = [e for e in c["events"] if e["event"] == "order" and e["ref_id"] == "ORD-T1"]
     assert len(orders) == 1 and orders[0]["commission_inr"] == 0
-    assert c["earned_inr"] >= 5000
+    # retention-linked: half on activation, half held until the customer has stayed 6 months
+    assert acts[0]["upfront_inr"] == 2500 and acts[0]["retention_inr"] == 2500 and acts[0]["retention_status"] == "held"
+    assert c["earned_inr"] >= 2500 and c["retention_held_inr"] >= 2500
+
+
+def test_retention_share_released_after_six_months_or_forfeited_on_cancel(db):
+    from datetime import date, datetime, timedelta, timezone
+
+    from app.orders.models import Order
+
+    j = create_journey(db, partner_code="CP-PUNE-014")
+    service.record_attribution(db, partner_code="CP-PUNE-014", event="activation", journey_id=j.id, ref_id="ORD-RET-OK", value_inr=4000)
+    db.add(Order(id="ORD-RET-X", quote_id="Q-X", kyc_application_id="K-X", status="cancelled",
+                 placed_on=date(2026, 7, 1), eta_date=date(2026, 7, 8)))
+    service.record_attribution(db, partner_code="CP-PUNE-014", event="activation", journey_id=j.id, ref_id="ORD-RET-X", value_inr=2000)
+    db.commit()
+    later = datetime.now(timezone.utc) + timedelta(days=service.RETENTION_DAYS + 1)
+    now_c, later_c = service.commissions(db, "CP-PUNE-014"), service.commissions(db, "CP-PUNE-014", now=later)
+    ev = {e["ref_id"]: e for e in later_c["events"] if e["event"] == "activation"}
+    assert ev["ORD-RET-OK"]["retention_status"] == "released" and ev["ORD-RET-X"]["retention_status"] == "forfeited"
+    assert later_c["earned_inr"] - now_c["earned_inr"] >= 2000  # ORD-RET-OK's held half is now paid
+    assert later_c["retention_forfeited_inr"] >= 1000 and "6 months" in later_c["rule"]
+    assert service.dashboard(db, "CP-PUNE-014")["kpis"]["commission_retention_held_inr"] >= 2000
 
 
 def test_field_rep_rate_factor_and_journey_value_fallback(db):

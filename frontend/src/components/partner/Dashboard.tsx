@@ -114,7 +114,8 @@ export function Dashboard({ partner }: { partner: PartnerInfo }) {
               <StatCard label={t('partner.kpi.conversion')} value={`${k.conversion_pct}%`} icon={<Percent className="h-5 w-5" />}
                 delta={{ value: `${(k.conversion_pct / k.historical_conversion_pct).toFixed(1)}x`, positive: k.conversion_pct >= k.historical_conversion_pct }}
                 hint={t('partner.kpi.vsHist', { pct: k.historical_conversion_pct })} className="col-span-2 lg:col-span-1" />
-              <StatCard label={t('partner.kpi.earned')} value={formatINR(k.commission_earned_inr)} icon={<IndianRupee className="h-5 w-5" />} />
+              <StatCard label={t('partner.kpi.earned')} value={formatINR(k.commission_earned_inr)} icon={<IndianRupee className="h-5 w-5" />}
+                hint={k.commission_retention_held_inr ? t('partner.kpi.held', { amt: formatINR(k.commission_retention_held_inr) }) : undefined} />
               <StatCard label={t('partner.kpi.pending')} value={formatINR(k.commission_pending_inr)} icon={<Clock className="h-5 w-5" />} />
               <Link href="/partner/triage/" className="col-span-2 flex min-h-[44px] items-center justify-center rounded-2xl bg-brand p-4 text-center font-bold text-white shadow-card hover:bg-brand-hover lg:col-span-1">{t('partner.dash.toQueue')}</Link>
             </>

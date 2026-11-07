@@ -10,7 +10,7 @@ from __future__ import annotations
 import io
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from sqlalchemy import func, select
@@ -113,23 +113,61 @@ def _aware(dt: datetime | None) -> datetime | None:
     return dt
 
 
-def commissions(db: Session, partner_code: str | None) -> dict:
-    """Earned (activated) and pending (ordered, not yet activated) commission."""
+# Retention-linked payout. In smb_leads.csv, 6-month churn is 24.6% for referral customers and 18.5% for
+# channel-partner customers, against 9.6% for field sales: paying everything at activation rewards sign-ups that
+# leave. So half the commission is paid at activation and half once the customer has stayed six months.
+UPFRONT_SHARE = 0.5
+RETENTION_DAYS = 180
+
+
+def commission_split(total: int) -> tuple[int, int]:
+    """(paid at activation, held for 6-month retention)."""
+    upfront = int(round(total * UPFRONT_SHARE))
+    return upfront, total - upfront
+
+
+def _cancelled_orders(db: Session, order_ids: list[str]) -> set[str]:
+    from app.orders.models import Order  # local import: orders imports this module
+
+    if not order_ids:
+        return set()
+    return set(db.scalars(select(Order.id).where(Order.id.in_(order_ids), Order.status == "cancelled")))
+
+
+def commissions(db: Session, partner_code: str | None, now: datetime | None = None) -> dict:
+    """Earned (upfront share + retention released), held for retention, and pending (ordered, not yet activated)."""
     code = _norm(partner_code)
+    now = _aware(now) or datetime.now(timezone.utc)
     q = select(AttributionEvent).order_by(AttributionEvent.ts.desc())
     if code:
         q = q.where(AttributionEvent.partner_code == code)
     events = list(db.scalars(q))
     partners = {p.code: p for p in db.scalars(select(Partner))}
     activated = {e.journey_id for e in events if e.event == "activation" and e.journey_id}
-    earned = sum(e.commission_inr for e in events if e.event == "activation")
+    cancelled = _cancelled_orders(db, [e.ref_id for e in events if e.event == "activation" and e.ref_id])
+    earned = held = forfeited = 0
     pending = 0
     rows = []
     for e in events:
         pending_amt = 0
         status = None
+        retention: dict = {}
         if e.event == "activation":
             status = "earned"
+            upfront, ret = commission_split(e.commission_inr)
+            due = _aware(e.ts) + timedelta(days=RETENTION_DAYS) if e.ts else None
+            if e.ref_id in cancelled:
+                ret_status = "forfeited"
+                forfeited += ret
+            elif due is not None and now >= due:
+                ret_status = "released"
+                earned += ret
+            else:
+                ret_status = "held"
+                held += ret
+            earned += upfront
+            retention = {"upfront_inr": upfront, "retention_inr": ret, "retention_status": ret_status,
+                         "retention_due": due.date().isoformat() if due else None}
         elif e.event == "order":
             if e.journey_id in activated:
                 status = "converted"
@@ -141,13 +179,20 @@ def commissions(db: Session, partner_code: str | None) -> dict:
         rows.append({
             "event": e.event, "journey_id": e.journey_id, "ref_id": e.ref_id, "value_inr": e.value_inr, "commission_inr": e.commission_inr,
             "pending_inr": pending_amt, "status": status, "ts": _aware(e.ts).isoformat() if e.ts else None, "partner_code": e.partner_code,
+            **retention,
         })
     p = partners.get(code) if code else None
     return {
         "partner_code": code,
         "rate_pct": p.commission_rate_pct if p else None,
-        "rule": "Commission = 100% of the first month's recurring value x partner rate factor, paid on activation.",
+        "rule": (f"Commission = 100% of the first month's recurring value x partner rate factor: "
+                 f"{UPFRONT_SHARE:.0%} paid on activation, the rest after the customer stays {RETENTION_DAYS // 30} "
+                 "months (forfeited if they cancel first)."),
         "earned_inr": earned,
+        "retention_held_inr": held,
+        "retention_forfeited_inr": forfeited,
+        "upfront_share": UPFRONT_SHARE,
+        "retention_days": RETENTION_DAYS,
         "pending_inr": pending,
         "activations": sum(1 for e in events if e.event == "activation"),
         "events": rows,
@@ -236,6 +281,7 @@ def dashboard(db: Session, partner_code: str | None = None) -> dict:
             "avg_hours_to_activation": avg_hours,
             "historical_avg_days_to_activation": 17.6,
             "commission_earned_inr": comm["earned_inr"],
+            "commission_retention_held_inr": comm["retention_held_inr"],
             "commission_pending_inr": comm["pending_inr"],
         },
         "digital_funnel": digital,

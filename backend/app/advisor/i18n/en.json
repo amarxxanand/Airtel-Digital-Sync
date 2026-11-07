@@ -218,5 +218,12 @@
  "pdf.footer": "Synthetic hackathon data · Accel Business is a fictional telecom (Airtel SYNC / YTL Hackathon 2026).",
  "pdf.footer_right": "{n}-product catalogue · prices in Indian rupees",
  "pdf.issue.CONTRACT_TOO_SHORT": "{product} needs a minimum {n}-month contract, so your plan was set to {n} months.",
- "pdf.issue.EMPTY_CART": "Add at least one product to get a price."
+ "pdf.issue.EMPTY_CART": "Add at least one product to get a price.",
+ "feas_ask": "Share your 6-digit pincode and I'll check fibre coverage at your address before you get the quote.",
+ "feas_ok": "Fibre is available at pincode {pincode}: installation in about {days} days.",
+ "feas_no": "Fibre isn't available at pincode {pincode} yet, so I've chosen Biz 5G AirFiber: no cables, ready in about {days} days.",
+ "spend_save": "You pay about {current}/month today. This bundle is {bundle}/month with GST, so you save {delta} a month ({year} a year).",
+ "spend_more": "You pay about {current}/month today. This bundle is {bundle}/month with GST: {delta} more, about {day} a day, for {n} business services on one bill.",
+ "block.fibre": "Fibre isn't available at your pincode yet.",
+ "issue.FIBRE_NOT_FEASIBLE": "{product} needs a fibre line, which isn't available at pincode {pincode} yet."
 }

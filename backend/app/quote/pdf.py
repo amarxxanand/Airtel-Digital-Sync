@@ -35,7 +35,15 @@ _LOCK = threading.Lock()
 
 
 def rs(v: int) -> str:
-    return f"Rs. {v:,}"
+    """Indian digit grouping like the web app: 188184 -> 'Rs. 1,88,184'."""
+    s = str(abs(int(v)))
+    if len(s) > 3:
+        head, groups = s[:-3], [s[-3:]]
+        while len(head) > 2:
+            groups.insert(0, head[-2:])
+            head = head[:-2]
+        s = ",".join(([head] if head else []) + groups)
+    return f"Rs. {'-' if v < 0 else ''}{s}"
 
 
 def _qr(url: str) -> ImageReader:

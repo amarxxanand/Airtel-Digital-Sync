@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from decimal import Decimal
 
 from app.catalogue.eligibility import check_eligibility, has_errors, product_issues, tier_of
 from app.catalogue.peer import peer_insight
 from app.catalogue.segments import classify_detail, lookup_city
 from app.core.data import products
-from app.quote.pricing import list_unit_price, term_unit_price
-from app.schemas.commerce import Recommendation, RecommendedLine
+from app.catalogue import feasibility
+from app.quote.pricing import GST_RATE, list_unit_price, rupees, term_unit_price
+from app.schemas.commerce import Recommendation, RecommendedLine, SpendComparison
 from app.schemas.common import SEGMENT_LABELS, BusinessProfile, CartLine, EligibilityIssue
 
 NEED_TAGS = ("upi_pos", "whatsapp", "sms", "cctv", "email", "backup", "security", "firewall", "failover",
@@ -226,7 +228,9 @@ def _choose_base(ctx: Ctx, blocked: list[EligibilityIssue]) -> str:
         pref += ["P03", "P02"]
     # only needs we can actually serve influence the base choice
     servable = {n for n in needs if n not in NEED_PRODUCT or not _errors(ctx, NEED_PRODUCT[n])}
-    fibre_only = bool(servable & {"failover", "static_ip", "firewall", "multi_site_network"})
+    fibre_ok = _fibre_ok(ctx)
+    # fibre-only add-ons can't steer the base when the pincode has no fibre: AirFiber is then the only connection
+    fibre_only = bool(servable & {"failover", "static_ip", "firewall", "multi_site_network"}) and fibre_ok is not False
     hint = " ".join([ctx.profile.current_internet or "", *ctx.profile.pain_points])
     if ctx.segment == "micro":
         pref += ["P04", "P01"] if FIBRE_HINT.search(hint) and not fibre_only else ["P01"]
@@ -243,7 +247,35 @@ def _choose_base(ctx: Ctx, blocked: list[EligibilityIssue]) -> str:
             return pid
         if pid in explicit:
             blocked.extend(errs)
-    return "P01"  # unreachable in practice (P01 has no restrictions)
+    return feasibility.AIRFIBER if fibre_ok is False else "P01"  # unreachable in practice
+
+
+def _fibre_ok(ctx: Ctx) -> bool | None:
+    """True/False from the pincode coverage check; None while no pincode is known."""
+    f = feasibility.check(ctx.profile.pincode, ctx.tier)
+    return None if f is None else f.fibre_available
+
+
+def _no_fibre_issue(ctx: Ctx, issue: EligibilityIssue) -> EligibilityIssue:
+    """A fibre-only add-on blocked for lack of a base, when the real cause is no fibre at the pincode."""
+    p = products().get(issue.product_id)
+    if (issue.code != "REQUIRES_BASE" or p is None or _fibre_ok(ctx) is not False
+            or not set(p.requires_one_of) <= feasibility.FIBRE_PRODUCTS):
+        return issue
+    return EligibilityIssue(product_id=p.product_id, code="FIBRE_NOT_FEASIBLE",
+                            message=f"{p.product_name} needs a fibre or leased line, which isn't available at pincode "
+                                    f"{ctx.profile.pincode} yet.")
+
+
+def spend_comparison(profile: BusinessProfile, monthly_before_gst: int, services: int) -> SpendComparison | None:
+    """Owner's current monthly telecom spend vs this bundle on its plan, both with GST (the bill they compare)."""
+    current = profile.current_monthly_spend_inr
+    if not current:
+        return None
+    bundle = monthly_before_gst + rupees(Decimal(monthly_before_gst) * Decimal(str(GST_RATE)))
+    delta = bundle - current
+    return SpendComparison(current_monthly_inr=current, bundle_monthly_inr=bundle, delta_inr=delta,
+                           per_day_inr=rupees(abs(delta) / 30), yearly_inr=abs(delta) * 12, services=services)
 
 
 def _line(ctx: Ctx, it: Item, optional: bool, locked: str | None = None) -> RecommendedLine:
@@ -388,7 +420,7 @@ def recommend(profile: BusinessProfile) -> Recommendation:
             break
         for i in issues:
             if i.product_id in bad and i.severity == "error":
-                blocked.append(i)
+                blocked.append(_no_fibre_issue(ctx, i))
         core = [i for i in core if i.pid not in bad or i.kind == "base"]
         if all(i.kind == "base" for i in core if i.pid in bad):
             break
@@ -477,6 +509,8 @@ def recommend(profile: BusinessProfile) -> Recommendation:
         segment=ctx.segment, segment_label=SEGMENT_LABELS[ctx.segment], lines=lines, addons=addon_lines,
         blocked=blocked_out, monthly_total_inr=monthly, one_time_total_inr=one_time, contract_months=contract,
         monthly_contract_inr=on_plan,
+        feasibility=feasibility.check(profile.pincode, ctx.tier),
+        spend=spend_comparison(profile, on_plan, len(lines)),
         within_budget=within, budget_note=budget_note, peer_insight=insight, summary=summary,
         assumptions=ctx.assumptions, business_type_canonical=ctx.canonical, nudges=nudges,
     )

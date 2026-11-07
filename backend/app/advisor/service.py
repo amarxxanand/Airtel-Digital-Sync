@@ -89,7 +89,8 @@ def _track(db: Session, s: AdvisorSession, d: Dialog, r: TurnResult) -> None:
             fields["city"] = p.city
         if d.rec is not None:
             fields["segment"] = d.rec.segment
-            fields["monthly_value_inr"] = d.rec.monthly_total_inr
+            # what the owner would pay on the recommended plan (list price minus the contract saving)
+            fields["monthly_value_inr"] = d.rec.monthly_contract_inr or d.rec.monthly_total_inr
         elif p.segment:
             fields["segment"] = p.segment
         update_journey(db, j, **fields)

@@ -140,6 +140,11 @@ export default function QuoteBuilder() {
     return () => clearTimeout(timer);
   }, [rows, months, quote, editable, persist]);
 
+  /** Save unsaved edits now (before the PDF or share link is used); errors leave the last saved version in place. */
+  const flushEdits = useCallback(async () => {
+    if (editable && touched.current) { try { await persist(); } catch { /* the PDF shows the last saved version */ } }
+  }, [editable, persist]);
+
   // ---- edits
   const edit = (fn: (r: CartRow[]) => CartRow[]) => { touched.current = true; setRows(fn); };
   const setOn = (pid: string, on: boolean) => edit((r) => r.map((x) => (x.product_id === pid ? { ...x, on } : x)));
@@ -226,7 +231,9 @@ export default function QuoteBuilder() {
     <div className="space-y-3">
       {acceptBtn()}
       {editable && blocked && !empty && !updating && !priceErr && <p className="text-center text-sm text-warning">{t('quote.act.fix')}</p>}
-      <QuoteActions quote={priced} />
+      {/* The saved quote, not `priced`: live repricing returns an unsaved preview (quote_id "PREVIEW", no share token),
+          which broke the PDF link and the share link. flushEdits saves pending edits first so both show the screen. */}
+      <QuoteActions quote={quote} beforeOpen={flushEdits} />
     </div>
   );
 

@@ -55,7 +55,8 @@ export function LanguageSwitcher({ className }: { className?: string }) {
         <span lang={cur.code}>{cur.native}</span>
       </button>
       <BottomSheet open={open} onClose={() => setOpen(false)} title={t('common.lang.choose')} closeLabel={t('common.btn.close')}>
-        <LanguagePicker columns={2} onChange={(l) => { setLang(l); setOpen(false); }} />
+        {/* p-1: room for the selected ring, which the sheet's scroll area would otherwise clip */}
+        <LanguagePicker columns={2} className="p-1" onChange={(l) => { setLang(l); setOpen(false); }} />
       </BottomSheet>
     </>
   );

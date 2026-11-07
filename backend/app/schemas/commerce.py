@@ -31,6 +31,25 @@ class RecommendedLine(BaseModel):
     locked_reason: str | None = None  # why it can't be removed (others depend on it)
 
 
+class Feasibility(BaseModel):
+    """Fibre coverage at the owner's pincode, checked before the quote (app/catalogue/feasibility.py)."""
+    pincode: str
+    fibre_available: bool
+    fibre_install_days: int | None = None
+    airfiber_install_days: int
+    source: Literal["mock_coverage_map"] = "mock_coverage_map"
+
+
+class SpendComparison(BaseModel):
+    """What the owner pays today vs this bundle on the recommended plan, both per month with GST."""
+    current_monthly_inr: int
+    bundle_monthly_inr: int  # recommended plan incl. GST (= the quote's monthly total for the same cart)
+    delta_inr: int  # bundle - current; negative = the owner saves
+    per_day_inr: int  # |delta| / 30
+    yearly_inr: int  # |delta| x 12
+    services: int  # products in the bundle (one bill)
+
+
 class Recommendation(BaseModel):
     segment: SegmentCode
     segment_label: str
@@ -41,6 +60,8 @@ class Recommendation(BaseModel):
     one_time_total_inr: int
     contract_months: int
     monthly_contract_inr: int | None = None  # core lines on the recommended plan, before GST (= quote after discount)
+    feasibility: Feasibility | None = None  # fibre coverage at profile.pincode (None until a pincode is known)
+    spend: SpendComparison | None = None  # vs profile.current_monthly_spend_inr (None if unknown)
     within_budget: bool | None = None
     budget_note: str | None = None
     peer_insight: str | None = None  # "68% of clinics like yours chose ..."

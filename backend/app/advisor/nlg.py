@@ -15,6 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from app.catalogue.feasibility import FIBRE_PRODUCTS
 from app.core.data import products
 from app.schemas.commerce import QuoteOut, Recommendation
 from app.schemas.common import LANGUAGES, BusinessProfile
@@ -159,6 +160,12 @@ def recommendation_text(
             out.append(t(lang, "over_budget", budget=inr(profile.monthly_budget_inr)))
         elif rec.within_budget:
             out.append(t(lang, "within_budget", budget=inr(profile.monthly_budget_inr)))
+    if rec.spend is not None:
+        s = rec.spend
+        out.append(t(lang, "spend_save" if s.delta_inr <= 0 else "spend_more", current=inr(s.current_monthly_inr),
+                     bundle=inr(s.bundle_monthly_inr), delta=inr(abs(s.delta_inr)), year=inr(s.yearly_inr),
+                     day=inr(s.per_day_inr), n=s.services))
+    out.extend(feasibility_lines(rec, lang))
     if rec.blocked:
         out.append("")
         out.append(t(lang, "blocked_intro"))
@@ -188,7 +195,22 @@ def recommendation_text(
 
 
 _BLOCK_KEYS = {"REQUIRES_GSTIN": "block.gstin", "CITY_TIER": "block.tier", "MIN_EMPLOYEES": "block.employees",
-               "MIN_SITES": "block.sites", "REQUIRES_BASE": "block.base"}
+               "MIN_SITES": "block.sites", "REQUIRES_BASE": "block.base", "FIBRE_NOT_FEASIBLE": "block.fibre"}
+
+
+def needs_pincode(rec: Recommendation) -> bool:
+    """The bundle relies on a fibre line and coverage at the site is not checked yet."""
+    return rec.feasibility is None and any(ln.product_id in FIBRE_PRODUCTS for ln in rec.lines)
+
+
+def feasibility_lines(rec: Recommendation, lang: str) -> list[str]:
+    f = rec.feasibility
+    if f is None:
+        return [t(lang, "feas_ask")] if needs_pincode(rec) else []
+    if not f.fibre_available:
+        return [t(lang, "feas_no", pincode=f.pincode, days=f.airfiber_install_days)]
+    fibre = next((ln for ln in rec.lines if ln.product_id in FIBRE_PRODUCTS), None)
+    return [t(lang, "feas_ok", pincode=f.pincode, days=fibre.install_days)] if fibre else []
 
 
 def _blocked_reason(issue: Any, lang: str) -> str:
@@ -225,6 +247,9 @@ def _issue_text(issue: Any, profile: BusinessProfile, lang: str) -> str:
     elif code == "REQUIRES_BASE":
         kw["bases"] = ", ".join(products()[b].product_name for b in p.requires_one_of if b in products())
         key = "issue.REQUIRES_BASE"
+    elif code == "FIBRE_NOT_FEASIBLE" and profile.pincode:
+        kw["pincode"] = profile.pincode
+        key = "issue.FIBRE_NOT_FEASIBLE"
     else:
         return issue.message
     if lang != "en" and not has(lang, key):
@@ -302,7 +327,10 @@ def rec_facts(rec: Recommendation, preview: QuoteOut | None = None) -> tuple[set
                         preview.one_time_subtotal_inr, preview.first_bill_inr, preview.total_contract_value_inr})
     else:
         amounts.add(int(round(rec.monthly_total_inr * 1.18 + 1e-9)))
-    prods = {ln.product_id for ln in [*rec.lines, *rec.addons]} | {b.product_id for b in rec.blocked}
+    if rec.spend is not None:
+        s = rec.spend
+        amounts.update({s.current_monthly_inr, s.bundle_monthly_inr, abs(s.delta_inr), s.per_day_inr, s.yearly_inr})
+    prods ={ln.product_id for ln in [*rec.lines, *rec.addons]} | {b.product_id for b in rec.blocked}
     return amounts, prods
 
 

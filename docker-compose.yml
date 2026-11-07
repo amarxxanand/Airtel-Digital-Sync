@@ -17,6 +17,8 @@ services:
       UDYAM_OLLAMA_MODEL: ${UDYAM_OLLAMA_MODEL:-qwen2.5:3b}
       UDYAM_PUBLIC_BASE_URL: http://localhost:8000
       UDYAM_CORS_ORIGINS: '["http://localhost:8000"]'
+      # demo console / tracker simulator token; unset -> a random one is generated and printed in the logs
+      UDYAM_ADMIN_TOKEN: ${UDYAM_ADMIN_TOKEN:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     volumes:
       - udyam-var:/var/lib/udyam

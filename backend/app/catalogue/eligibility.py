@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from app.core.data import get_product, products
+from app.catalogue.feasibility import FIBRE_PRODUCTS, fibre_available, valid_pincode
 from app.catalogue.segments import lookup_city
 from app.schemas.common import BusinessProfile, CartLine, EligibilityIssue, Product
 
-PRECEDENCE = ("UNKNOWN_PRODUCT", "CITY_TIER", "REQUIRES_GSTIN", "MIN_EMPLOYEES", "MIN_SITES",
+PRECEDENCE = ("UNKNOWN_PRODUCT", "CITY_TIER", "FIBRE_NOT_FEASIBLE", "REQUIRES_GSTIN", "MIN_EMPLOYEES", "MIN_SITES",
               "REQUIRES_BASE", "QUANTITY")
 
 # Verbatim / friendlier dependency messages.
@@ -57,6 +58,10 @@ def product_issues(profile: BusinessProfile, p: Product, quantity: int = 1) -> l
         out.append(_issue(p.product_id, "CITY_TIER",
                           f"{p.product_name} is currently available only in Tier-"
                           f"{'/'.join(map(str, p.city_tiers))} cities{where}."))
+    if p.product_id in FIBRE_PRODUCTS and valid_pincode(profile.pincode) and not fibre_available(profile.pincode, tier):
+        out.append(_issue(p.product_id, "FIBRE_NOT_FEASIBLE",
+                          f"{p.product_name} needs a fibre line, which isn't available at pincode {profile.pincode} yet. "
+                          "Biz 5G AirFiber works there without cables."))
     if p.requires_gstin:
         if profile.has_gstin is False:
             out.append(_issue(p.product_id, "REQUIRES_GSTIN", f"{p.product_name} requires an active, verified GSTIN."))

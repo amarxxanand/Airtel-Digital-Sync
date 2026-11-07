@@ -30,6 +30,7 @@ export interface PartnerKpis {
   avg_hours_to_activation: number | null;
   historical_avg_days_to_activation: number | null;
   commission_earned_inr: number;
+  commission_retention_held_inr?: number; // retention half, paid once the customer stays 6 months
   commission_pending_inr: number;
 }
 

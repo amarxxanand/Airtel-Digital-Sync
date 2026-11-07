@@ -95,9 +95,11 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     settings = Settings()
-    if settings.env == "prod" and settings.admin_token == DEFAULT_ADMIN_TOKEN:
-        # Fail closed: the default token is public, so admin endpoints stay locked until one is configured.
+    if settings.env == "prod" and settings.admin_token in (DEFAULT_ADMIN_TOKEN, ""):
+        # Fail closed: the default token is public, so a random one replaces it. It is logged once so an operator
+        # running `docker compose up` can still use the demo console (`docker compose logs app | grep ADMIN`).
         settings.admin_token = secrets.token_hex(16)
-        log.warning("UDYAM_ADMIN_TOKEN is not set; admin endpoints are locked. Set UDYAM_ADMIN_TOKEN to use them.")
+        log.warning("UDYAM_ADMIN_TOKEN is not set, so the public default is refused. Admin token for this run: %s "
+                    "(set UDYAM_ADMIN_TOKEN to choose a fixed one).", settings.admin_token)
     settings.ensure_dirs()
     return settings

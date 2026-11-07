@@ -1,9 +1,12 @@
 'use client';
-import { ArrowRight, HelpCircle, Info, Lock, Plus, Sparkles, TrendingDown, Users } from 'lucide-react';
+import { ArrowRight, HelpCircle, Info, Lock, MapPin, Plus, Sparkles, TrendingDown, Users, Wallet } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { Badge, Button, formatINR } from '@/components/ui';
 import type { RecommendedLine } from '@/lib/types';
 import type { RecX } from './types';
+
+/** Fibre broadband and leased lines (backend app/catalogue/feasibility.py FIBRE_PRODUCTS). */
+const FIBRE_PRODUCTS = new Set(['P01', 'P02', 'P03', 'P05', 'P06']);
 
 interface Props {
   rec: RecX;
@@ -24,6 +27,10 @@ export function RecommendationCard({ rec, reasons, interactive, assisted, busy, 
   const reasonOf = (l: RecommendedLine) => reasons[l.product_id] || l.reason;
   const needsReg = (rec.blocked ?? []).some((b) => b.code === 'REQUIRES_GSTIN');
   const showAssistReg = assisted && needsReg && !(rec.nudges && rec.nudges.length);
+  const onPlan = rec.monthly_contract_inr ?? rec.monthly_total_inr;
+  const spend = rec.spend;
+  const feas = rec.feasibility;
+  const hasFibre = rec.lines.some((l) => FIBRE_PRODUCTS.has(l.product_id));
 
   return (
     <div className="mt-2 w-full overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
@@ -67,7 +74,11 @@ export function RecommendationCard({ rec, reasons, interactive, assisted, busy, 
       <div className="space-y-1.5 border-t border-slate-200 bg-slate-50 px-4 py-3">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-sm font-semibold text-slate-700">{t('advisor.rec.monthly')}</span>
-          <span className="text-xl font-extrabold tabular-nums text-ink">{formatINR(rec.monthly_total_inr)}</span>
+          {/* What the owner pays on the recommended plan (= the quote), with the list price struck through when lower. */}
+          <span className="flex items-baseline gap-2">
+            {onPlan < rec.monthly_total_inr && <s className="text-sm font-medium tabular-nums text-slate-400">{formatINR(rec.monthly_total_inr)}</s>}
+            <span className="text-xl font-extrabold tabular-nums text-ink">{formatINR(onPlan)}</span>
+          </span>
         </div>
         {rec.one_time_total_inr > 0 && (
           <div className="flex items-baseline justify-between gap-3 text-sm text-slate-600">
@@ -76,6 +87,37 @@ export function RecommendationCard({ rec, reasons, interactive, assisted, busy, 
           </div>
         )}
         <p className="text-xs text-slate-500">{t('advisor.rec.contract', { n: rec.contract_months })}</p>
+        {spend && (
+          <div data-testid="rec-spend" className="rounded-xl bg-white px-3 py-2 text-sm ring-1 ring-slate-200">
+            <div className="flex items-baseline justify-between gap-3 text-slate-600">
+              <span>{t('advisor.rec.spend.today')}</span>
+              <span className="font-semibold tabular-nums text-ink">{formatINR(spend.current_monthly_inr)}</span>
+            </div>
+            <div className="flex items-baseline justify-between gap-3 text-slate-600">
+              <span>{t('advisor.rec.spend.bundle')}</span>
+              <span className="font-semibold tabular-nums text-ink">{formatINR(spend.bundle_monthly_inr)}</span>
+            </div>
+            <p className={`mt-1 flex items-start gap-1.5 ${spend.delta_inr <= 0 ? 'font-semibold text-success' : 'text-slate-600'}`}>
+              <Wallet className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              {spend.delta_inr <= 0
+                ? t('advisor.rec.spend.save', { amt: formatINR(-spend.delta_inr) })
+                : t('advisor.rec.spend.more', { amt: formatINR(spend.delta_inr), day: formatINR(spend.per_day_inr), n: spend.services })}
+            </p>
+          </div>
+        )}
+        {feas ? (feas.fibre_available ? hasFibre : true) && (
+          <p data-testid="rec-feasibility" className={`flex items-start gap-1.5 text-sm font-medium ${feas.fibre_available ? 'text-success' : 'text-amber-700'}`}>
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            {feas.fibre_available
+              ? t('advisor.rec.feas.ok', { pin: feas.pincode })
+              : t('advisor.rec.feas.no', { pin: feas.pincode, days: feas.airfiber_install_days })}
+          </p>
+        ) : interactive && hasFibre && (
+          // fibre not checked yet: the advisor understands a bare 6-digit reply as the pincode
+          <p data-testid="rec-feas-ask" className="flex items-start gap-1.5 text-sm text-slate-600">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{t('advisor.rec.feas.ask')}
+          </p>
+        )}
         {rec.budget_note && (
           <p className={`flex items-start gap-1.5 text-sm font-medium ${rec.within_budget === false ? 'text-amber-700' : 'text-success'}`}>
             <TrendingDown className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{rec.budget_note}

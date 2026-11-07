@@ -85,6 +85,7 @@ class BusinessProfile(BaseModel):
     monthly_budget_inr: int | None = Field(default=None, ge=0)
     current_internet: str | None = None  # e.g. "Mobile hotspot", "Home broadband"
     current_monthly_spend_inr: int | None = Field(default=None, ge=0)
+    pincode: str | None = Field(default=None, pattern=r"^[1-9]\d{5}$")  # site pincode, for the fibre feasibility check
     # Canonical need tags (see docs/ADVISOR_RULES.md), e.g. "upi_pos", "cctv".
     needs: list[str] = Field(default_factory=list)
     pain_points: list[str] = Field(default_factory=list)

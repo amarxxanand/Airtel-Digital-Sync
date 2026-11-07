@@ -42,6 +42,7 @@ export interface BusinessProfile {
   monthly_budget_inr?: number | null;
   current_internet?: string | null;
   current_monthly_spend_inr?: number | null;
+  pincode?: string | null; // site pincode, for the fibre feasibility check
   needs?: string[];
   pain_points?: string[];
   quantities?: Record<string, number>;
@@ -89,6 +90,8 @@ export interface Recommendation {
   one_time_total_inr: number;
   contract_months: number;
   monthly_contract_inr?: number | null; // core lines on the recommended plan, before GST
+  feasibility?: Feasibility | null; // fibre coverage at the owner's pincode
+  spend?: SpendComparison | null; // owner's current monthly spend vs this bundle
   within_budget?: boolean | null;
   budget_note?: string | null;
   peer_insight?: string | null;
@@ -96,6 +99,23 @@ export interface Recommendation {
   assumptions?: string[];
   business_type_canonical?: string | null;
   nudges?: string[];
+}
+
+export interface Feasibility {
+  pincode: string;
+  fibre_available: boolean;
+  fibre_install_days?: number | null;
+  airfiber_install_days: number;
+  source: 'mock_coverage_map';
+}
+
+export interface SpendComparison {
+  current_monthly_inr: number;
+  bundle_monthly_inr: number; // recommended plan, with GST
+  delta_inr: number; // bundle - current; negative = the owner saves
+  per_day_inr: number;
+  yearly_inr: number;
+  services: number;
 }
 
 export interface QuoteLineOut {

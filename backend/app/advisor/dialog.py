@@ -22,7 +22,7 @@ from typing import Any
 from app.advisor import nlg, nlu
 from app.advisor.schemas import ChatMessage, QuickReply
 from app.catalogue import service as catalogue_service
-from app.catalogue.recommender import plan_for
+from app.catalogue.recommender import plan_for, spend_comparison
 from app.core.data import products
 from app.quote import service as quote_service
 from app.schemas.commerce import QuoteOut, Recommendation
@@ -474,6 +474,8 @@ class Dialog:
         self.result.recommendation = rec
         self.result.reasons = reasons
         self._say(text, "recommendation")
+        # the text asked for the site pincode: a bare 6-digit reply next turn is that pincode
+        self.meta["asked_pincode"] = nlg.needs_pincode(rec)
         self.result.quick_replies = chips_for("recommended", self.profile, self.lang, rec)
 
     def _apply_exclusions(self, rec: Recommendation) -> Recommendation:
@@ -494,7 +496,8 @@ class Dialog:
         contract, on_plan = plan_for([(ln.product_id, ln.quantity) for ln in keep], budget)
         upd: dict[str, Any] = {"lines": keep, "addons": addons, "monthly_total_inr": monthly,
                                "one_time_total_inr": sum(ln.one_time_inr for ln in keep),
-                               "contract_months": contract, "monthly_contract_inr": on_plan}
+                               "contract_months": contract, "monthly_contract_inr": on_plan,
+                               "spend": spend_comparison(self.profile, on_plan, len(keep))}
         if budget:
             upd["within_budget"] = on_plan <= budget
         return rec.model_copy(update=upd)
@@ -544,7 +547,7 @@ class Dialog:
     def _refine(self, text: str) -> None:
         t = nlu.normalize(text)
         tags, pids = self._refs(t)
-        slots = nlu.extract(text)
+        slots = nlu.extract(text, ["pincode"] if self.meta.get("asked_pincode") else [])
         slot_updates = {k: v for k, v in slots.items() if k not in ("needs", "business_type", "pain_points")}
         if slots.get("business_type") and not tags and not pids:
             slot_updates["business_type"] = slots["business_type"]

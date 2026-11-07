@@ -52,6 +52,9 @@ def test_prod_never_accepts_the_public_default_admin_token(monkeypatch):
         monkeypatch.delenv("UDYAM_ADMIN_TOKEN", raising=False)
         get_settings.cache_clear()
         assert get_settings().admin_token != DEFAULT_ADMIN_TOKEN
+        monkeypatch.setenv("UDYAM_ADMIN_TOKEN", "")  # docker compose passes an empty value when unset
+        get_settings.cache_clear()
+        assert len(get_settings().admin_token) == 32
         monkeypatch.setenv("UDYAM_ADMIN_TOKEN", "configured-secret")
         get_settings.cache_clear()
         assert get_settings().admin_token == "configured-secret"

@@ -339,6 +339,18 @@ _RX_BUDGET = [
 _RX_SPEND = re.compile(
     rf"(?:currently|right now|abhi|at present)?\s*(?:pay|paying|spend|spending|bill is|kharcha|खर्च)[^\d]{{0,20}}?{_CURRENCY}?\s*(?P<n>\d{{3,7}})"
 )
+# Indian-language "currently ... Rs N" (the amount must carry a currency word; budget phrases are excluded in extract)
+_NOW_WORDS = r"(?:अभी|सध्या|এখন|હાલ|இப்போது|ప్రస్తుతం|ಈಗ|ഇപ്പോൾ|ਹੁਣ)"
+_RX_SPEND_NOW = re.compile(
+    rf"{_NOW_WORDS}[^\d]{{0,30}}?(?:{_CURRENCY}\s*(?P<n>\d{{3,7}})|(?P<m>\d{{3,7}})\s*{_CURRENCY})"
+)
+# Site pincode for the fibre feasibility check: a keyword in any of the 10 languages, then 6 digits ("226 101" too)
+_PIN_WORDS = (r"(?:pin\s*-?\s*code|pincode|postal\s*code|zip\s*code|pin|zip|पिन\s*कोड|पिनकोड|पिन|পিন\s*কোড|পিন|"
+              r"પિન\s*કોડ|પિન|பின்\s*கோடு|பின்கோடு|பின்\s*கோட்|పిన్\s*కోడ్|పిన్|ಪಿನ್\s*ಕೋಡ್|ಪಿನ್|പിൻ\s*കോഡ്|പിൻ|"
+              r"ਪਿੰਨ\s*ਕੋਡ|ਪਿਨ\s*ਕੋਡ|ਪਿੰਨ|ਪਿਨ)")
+_PIN_DIGITS = r"[1-9]\d{2} ?\d{3}"
+_RX_PINCODE = re.compile(rf"(?<![a-z]){_PIN_WORDS}(?![a-z])\D{{0,12}}?(?P<pin>{_PIN_DIGITS})(?!\d)")
+_RX_PIN_BARE = re.compile(rf"(?<!\d)(?P<pin>{_PIN_DIGITS})(?!\d)")
 
 # ---------------------------------------------------------------------------
 # Yes / no (GSTIN, Udyam)
@@ -561,12 +573,23 @@ def extract(text: str | None, expecting: list[str] | tuple[str, ...] = ()) -> di
             quantities[slot] = v
 
     # --- money ------------------------------------------------------------------
+    pin_m = _RX_PINCODE.search(t)
+    if pin_m:
+        out["pincode"] = pin_m.group("pin").replace(" ", "")
     spend_m = _RX_SPEND.search(t)
+    spend_at: int | None = None
     if spend_m:
         out["current_monthly_spend_inr"] = int(spend_m.group("n"))
+        spend_at = spend_m.start("n")
+    else:
+        now_m = _RX_SPEND_NOW.search(t)
+        if now_m and not re.search(_BUDGET_WORDS, now_m.group(0)):
+            g = "n" if now_m.group("n") else "m"
+            out["current_monthly_spend_inr"] = int(now_m.group(g))
+            spend_at = now_m.start(g)
     for rx in _RX_BUDGET:
         m = rx.search(t)
-        if m and not (spend_m and m.start("n") == spend_m.start("n")):
+        if m and m.start("n") != spend_at and not (pin_m and pin_m.start("pin") <= m.start("n") < pin_m.end("pin")):
             out["monthly_budget_inr"] = int(m.group("n"))
             break
 
@@ -722,8 +745,12 @@ def _bare_answers(t: str, out: dict[str, Any], expecting: list[str] | tuple[str,
     filler = bool(_FILLER.match(t.strip()))
     nums = [to_int(n) for n in re.findall(rf"\d+(?:\.\d+)?|{_NUMW_RE}", t)]
     nums = [n for n in nums if n is not None]
+    if "pincode" in expecting and "pincode" not in out:
+        bare_pin = _RX_PIN_BARE.search(t)
+        if bare_pin:
+            out["pincode"] = bare_pin.group("pin").replace(" ", "")
     used = {out.get("employee_count"), out.get("num_sites"), out.get("monthly_budget_inr"),
-            *out.get("quantities", {}).values()}
+            int(out["pincode"]) if "pincode" in out else None, *out.get("quantities", {}).values()}
     free = [n for n in nums if n not in used]
     yn = yes_no(t)
     if yn is None and len(t) <= 40:
