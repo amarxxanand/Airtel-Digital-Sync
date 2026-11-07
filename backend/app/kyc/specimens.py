@@ -31,10 +31,10 @@ def specimen_files() -> dict[str, dict[str, Path]]:
 
 @lru_cache
 def expected() -> dict[str, Any]:
-    """Adjudicated oracle (tests/fixtures/kyc_expected.json, else data/ground_truth/kyc_answer_key.json)."""
-    for p in (BACKEND_DIR / "tests" / "fixtures" / "kyc_expected.json", ground_truth_path("kyc_answer_key.json")):
+    """Team-adjudicated expected results, not the judges' key (tests/fixtures/kyc_expected.json, else data/ground_truth/kyc_team_adjudication.json)."""
+    for p in (BACKEND_DIR / "tests" / "fixtures" / "kyc_expected.json", ground_truth_path("kyc_team_adjudication.json")):
         if p.exists():
-            data = json.loads(p.read_text())
+            data = json.loads(p.read_text(encoding="utf-8"))
             if isinstance(data, dict) and any(k.startswith("K") for k in data):
                 return {k: v for k, v in data.items() if re.fullmatch(r"K\d{2}", k)}
     return {}

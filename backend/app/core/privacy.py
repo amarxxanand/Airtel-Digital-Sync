@@ -146,10 +146,10 @@ def _fernet() -> Fernet:
     if not key:
         key_file = settings.var_dir / "encryption.key"
         if key_file.exists():
-            key = key_file.read_text().strip()
+            key = key_file.read_text(encoding="utf-8").strip()
         else:
             key = Fernet.generate_key().decode()
-            key_file.write_text(key)
+            key_file.write_text(key, encoding="utf-8")
             key_file.chmod(0o600)
     return Fernet(key.encode() if isinstance(key, str) else key)
 

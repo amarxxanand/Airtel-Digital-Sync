@@ -13,6 +13,7 @@ from app.catalogue.eligibility import check_eligibility, has_errors, product_iss
 from app.catalogue.peer import peer_insight
 from app.catalogue.segments import classify_detail, lookup_city
 from app.core.data import products
+from app.quote.pricing import list_unit_price, term_unit_price
 from app.schemas.commerce import Recommendation, RecommendedLine
 from app.schemas.common import SEGMENT_LABELS, BusinessProfile, CartLine, EligibilityIssue
 
@@ -249,17 +250,38 @@ def _line(ctx: Ctx, it: Item, optional: bool, locked: str | None = None) -> Reco
     p = products()[it.pid]
     key, text = REASONS[it.pid]
     reason = text if not it.note else f"{text} {it.note}"
+    unit = list_unit_price(p.price_min_inr, p.price_max_inr)
     return RecommendedLine(
         product_id=p.product_id, product_name=p.product_name, category=p.category, unit=p.unit,
-        quantity=it.qty, unit_price_inr=p.price_min_inr, monthly_inr=p.price_min_inr * it.qty,
+        quantity=it.qty, unit_price_inr=unit, monthly_inr=unit * it.qty,
         one_time_inr=p.setup_fee_inr * it.qty, min_contract_months=p.min_contract_months,
         install_days=p.install_days, reason=reason, reason_key=f"reason.{key}", optional=optional,
         locked_reason=locked,
     )
 
 
-def _monthly(items: list[Item]) -> int:
-    return sum(products()[i.pid].price_min_inr * i.qty for i in items)
+FLOOR_MONTHS = 24  # plan length that reaches the catalogue floor price
+
+
+def _contract(items: list[Item]) -> int:
+    return max((products()[i.pid].min_contract_months for i in items), default=12)
+
+
+def _monthly(items: list[Item], months: int | None = None) -> int:
+    """What the owner pays per month (before GST) on a plan of `months` (default: the plan these items need)."""
+    months = months or _contract(items)
+    return sum(term_unit_price(products()[i.pid].price_min_inr, products()[i.pid].price_max_inr, months) * i.qty
+               for i in items)
+
+
+def plan_for(lines: list[tuple[str, int]], budget: int | None) -> tuple[int, int]:
+    """(contract months, monthly before GST) for product/quantity pairs: the plan the products need, or a
+    24-month plan (catalogue floor) when only that fits the owner's budget."""
+    items = [Item(pid, qty, "need") for pid, qty in lines]
+    months = _contract(items)
+    if budget and _monthly(items) > budget and months < FLOOR_MONTHS and _monthly(items, FLOOR_MONTHS) <= budget:
+        months = FLOOR_MONTHS
+    return months, _monthly(items, months)
 
 
 def _valid(ctx: Ctx, items: list[Item]) -> bool:
@@ -267,11 +289,14 @@ def _valid(ctx: Ctx, items: list[Item]) -> bool:
 
 
 def _fit_budget(ctx: Ctx, core: list[Item], moved: list[Item], budget: int) -> None:
-    """Mutates core/moved following the drop order in ADVISOR_RULES.md section 6.5."""
+    """Mutates core/moved following the drop order in ADVISOR_RULES.md section 6.5.
+
+    Fits against the best price the owner can get (24-month plan = catalogue floor); plan_for() then picks the
+    shortest plan that still fits, so a longer contract is offered before products are cut."""
     needs = set(ctx.needs)
 
     def over() -> bool:
-        return _monthly(core) > budget
+        return _monthly(core, FLOOR_MONTHS) > budget
 
     # (0) segment defaults the owner didn't ask for
     for it in [i for i in core if i.kind == "default"][::-1]:
@@ -318,7 +343,7 @@ def _fit_budget(ctx: Ctx, core: list[Item], moved: list[Item], budget: int) -> N
             moved.append(it)
     # refill: put back anything that now fits (most important = dropped last, first)
     for it in list(reversed(moved)):
-        if _monthly(core + [it]) <= budget and _valid(ctx, core + [it]):
+        if _monthly(core + [it], FLOOR_MONTHS) <= budget and _valid(ctx, core + [it]):
             core.append(it)
             moved.remove(it)
 
@@ -405,21 +430,29 @@ def recommend(profile: BusinessProfile) -> Recommendation:
 
     monthly = sum(ln.monthly_inr for ln in lines)
     one_time = sum(ln.one_time_inr for ln in lines)
-    contract = max((ln.min_contract_months for ln in lines), default=12)
+    contract, on_plan = plan_for([(i.pid, i.qty) for i in core], budget)
 
     within: bool | None = None
     budget_note: str | None = None
     if budget:
-        within = monthly <= budget
-        if within and moved:
+        within = on_plan <= budget
+        if within and contract > _contract(core):
+            budget_note = (f"Fits your ₹{budget:,}/month budget on a {contract}-month plan at the lowest catalogue "
+                           f"price (₹{on_plan:,}/month before GST); a {_contract(core)}-month plan would be "
+                           f"₹{_monthly(core):,}.")
+            if moved:
+                budget_note += (" We also moved " + ", ".join(products()[i.pid].product_name for i in moved)
+                                + " to optional add-ons.")
+        elif within and moved:
             names = ", ".join(products()[i.pid].product_name for i in moved)
-            budget_note = (f"To stay within your ₹{budget:,}/month budget we kept the essentials (₹{monthly:,}/month "
-                           f"before GST) and moved {names} to optional add-ons.")
+            budget_note = (f"To stay within your ₹{budget:,}/month budget we kept the essentials (₹{on_plan:,}/month "
+                           f"on a {contract}-month plan, before GST) and moved {names} to optional add-ons.")
         elif within:
-            budget_note = f"Fits your budget of ₹{budget:,}/month (₹{monthly:,}/month before GST)."
+            budget_note = (f"Fits your budget of ₹{budget:,}/month (₹{on_plan:,}/month on a {contract}-month plan, "
+                           "before GST).")
         else:
-            budget_note = (f"The smallest bundle that still keeps you connected is ₹{monthly:,}/month before GST, "
-                           f"above your ₹{budget:,}/month budget.")
+            budget_note = (f"The smallest bundle that still keeps you connected is ₹{_monthly(core, FLOOR_MONTHS):,}/month "
+                           f"on a {FLOOR_MONTHS}-month plan before GST, above your ₹{budget:,}/month budget.")
 
     if not ctx.gstin and (any(i.code == "REQUIRES_GSTIN" for i in blocked_out) or profile.has_gstin is False):
         nudges.append("No GSTIN yet? Our partner can help you with assisted GST and Udyam registration at no cost. "
@@ -436,13 +469,14 @@ def recommend(profile: BusinessProfile) -> Recommendation:
     extras = len(lines) - 1
     summary = (f"For your {biz.lower()}{where}, we suggest {products()[base.pid].product_name}"
                + (f" plus {extras} more service{'s' if extras != 1 else ''}" if extras else "")
-               + f", at ₹{monthly:,}/month before GST on a {contract}-month plan.")
+               + f", at ₹{on_plan:,}/month before GST on a {contract}-month plan.")
     if blocked_out:
         summary += f" {len({b.product_id for b in blocked_out})} requested item(s) aren't available for you yet; see why below."
 
     return Recommendation(
         segment=ctx.segment, segment_label=SEGMENT_LABELS[ctx.segment], lines=lines, addons=addon_lines,
         blocked=blocked_out, monthly_total_inr=monthly, one_time_total_inr=one_time, contract_months=contract,
+        monthly_contract_inr=on_plan,
         within_budget=within, budget_note=budget_note, peer_insight=insight, summary=summary,
         assumptions=ctx.assumptions, business_type_canonical=ctx.canonical, nudges=nudges,
     )

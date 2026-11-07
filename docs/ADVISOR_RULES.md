@@ -115,7 +115,8 @@ Calling channels = max(2, min(10, emp//5)).
    mobile lines). Missing GSTIN gives an "assisted GST/Udyam registration" nudge in the summary.
 4. **Dependency safety**: the final cart is re-checked; anything with an error is removed into `blocked`.
    A base other products depend on gets `locked_reason`.
-5. **Budget fitting** (`monthly_budget_inr` vs core monthly, before discount/GST), in drop order:
+5. **Budget fitting** (`monthly_budget_inr` vs core monthly on the plan the items need, i.e. after the
+   contract discount, before GST), in drop order:
    (a) swap P08 to P07, (b) cut mobile lines to 1, (c) downgrade base one step at a time
    P03, P02, P01, P04 while every dependent stays valid and explicit high_speed/dedicated needs hold,
    (0) first move un-asked segment defaults to optional, then (d) drop mobile lines (unless `mobile` was asked), (e) drop asked-for add-ons, least essential first:
@@ -123,16 +124,28 @@ Calling channels = max(2, min(10, emp//5)).
    iot, firewall, cctv, failover, multi_site_network, upi_pos. Then a refill pass puts back any dropped
    item that fits again (most important first). Dropped items become `optional`
    add-ons. If the total is still over budget, `within_budget=false` and the note gives the minimum.
-6. **Contract** = max `min_contract_months` of core lines. Discount on recurring only:
-   5% at >= 12 months, 10% at >= 24.
+6. **Contract** = max `min_contract_months` of core lines. `monthly_total_inr` is at list price;
+   `monthly_contract_inr` is the price on that plan (see section 7), which equals the quote's
+   `monthly_after_discount_inr` for the same cart.
 7. **Peer insight**: activated leads in `smb_leads.csv` with the same business type (n >= 20), else
    segment: "{pct}% of {group} like yours that joined Accel chose {product}" for the core
    non-mobile product with the highest share.
 
 ## 7. Pricing (quote)
 
-Unit price = `price_min_inr_per_month`; monthly = unit x qty; one-time = setup x qty.
-discount = round(subtotal x pct); GST 18% on (subtotal - discount) and separately on one-time;
+Every price stays inside the catalogue band [`price_min`, `price_max`] (historical deals in
+`smb_leads.csv` all sit inside it, on average 48% of the way up):
+
+| Contract | Position in band | Example P01 (999-1,199) |
+|---|---|---|
+| list price, < 12 months | 0.50 (middle) | 1,099 |
+| 12-23 months | 0.25 | 1,049 |
+| 24+ months | 0.00 (floor) | 999 |
+
+Unit price shown = list price; monthly = unit x qty; one-time = setup x qty.
+discount = list subtotal - sum(term unit price x qty), so the % depends on the cart;
+`term_options` lists the price of the same cart for every allowed contract length (1/3/6/12/24).
+GST 18% on (subtotal - discount) and separately on one-time;
 first bill = monthly total + one-time total; contract value = monthly total x months + one-time total.
 All amounts are integer rupees rounded half-up. If the requested contract is shorter than required, it
 is raised to the minimum and a `CONTRACT_TOO_SHORT` warning is added. Quotes are valid 15 days from

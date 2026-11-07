@@ -302,7 +302,8 @@ export default function QuoteBuilder() {
             <section aria-labelledby="ct-h">
               <h2 id="ct-h" className="text-xl font-bold text-ink">{t('quote.contract.title')}</h2>
               <p className="mb-4 mt-1 text-slate-600">{t('quote.contract.sub')}</p>
-              <ContractPicker value={months} minRequired={priced.min_contract_months_required} driverName={driver} onChange={changeMonths} />
+              <ContractPicker value={months} minRequired={priced.min_contract_months_required} driverName={driver} onChange={changeMonths}
+                savings={Object.fromEntries((priced.term_options ?? []).map((o) => [o.months, o.discount_pct]))} />
             </section>
           )}
         </div>

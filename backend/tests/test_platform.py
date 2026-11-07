@@ -42,3 +42,20 @@ def test_catalogue_loads():
     assert p["P11"].requires_one_of == ["P01", "P02", "P03"]
     assert gstin_registry()["37NBLXS1145E1ZU"]["status"] == "Active"
     assert "UDYAM-AP-00-5186772" in udyam_registry()
+
+
+def test_prod_never_accepts_the_public_default_admin_token(monkeypatch):
+    from app.core.config import DEFAULT_ADMIN_TOKEN, get_settings
+
+    try:
+        monkeypatch.setenv("UDYAM_ENV", "prod")
+        monkeypatch.delenv("UDYAM_ADMIN_TOKEN", raising=False)
+        get_settings.cache_clear()
+        assert get_settings().admin_token != DEFAULT_ADMIN_TOKEN
+        monkeypatch.setenv("UDYAM_ADMIN_TOKEN", "configured-secret")
+        get_settings.cache_clear()
+        assert get_settings().admin_token == "configured-secret"
+    finally:
+        monkeypatch.undo()
+        get_settings.cache_clear()
+    assert get_settings().admin_token == DEFAULT_ADMIN_TOKEN  # test/dev keep the documented default

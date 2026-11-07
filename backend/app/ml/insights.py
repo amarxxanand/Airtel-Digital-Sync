@@ -153,7 +153,7 @@ def compute_insights() -> dict:
         "churn_nps": churn_nps,
         "top_bundles_by_segment": top_bundles,
         "monthly_value_by_segment": value_by_segment,
-        "planted_signals": [
+        "signals_found": [  # our own findings from the leads data, not the judges' list of planted signals
             {"signal": "GSTIN present", "odds_ratio": 3.63, "note": "9.6% vs 2.0% activation"},
             {"signal": "Referral lead", "odds_ratio": 2.30},
             {"signal": "WhatsApp campaign lead", "odds_ratio": 0.47},
@@ -170,7 +170,7 @@ def write_insights() -> dict:
     data = compute_insights()
     path = ground_truth_path(INSIGHTS_FILE)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False))
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     return data
 
 
@@ -178,7 +178,7 @@ def load_insights() -> dict:
     path = ground_truth_path(INSIGHTS_FILE)
     if path.exists():
         try:
-            return json.loads(path.read_text())
+            return json.loads(path.read_text(encoding="utf-8"))
         except Exception:
             pass
     try:

@@ -85,9 +85,10 @@ export interface Recommendation {
   lines: RecommendedLine[];
   addons?: RecommendedLine[];
   blocked?: EligibilityIssue[];
-  monthly_total_inr: number;
+  monthly_total_inr: number; // core lines at list price, before contract discount/GST
   one_time_total_inr: number;
   contract_months: number;
+  monthly_contract_inr?: number | null; // core lines on the recommended plan, before GST
   within_budget?: boolean | null;
   budget_note?: string | null;
   peer_insight?: string | null;
@@ -124,8 +125,8 @@ export interface QuoteOut {
   lines: QuoteLineOut[];
   contract_months: number;
   min_contract_months_required: number;
-  monthly_subtotal_inr: number;
-  discount_pct: number; // 0.05 = 5%
+  monthly_subtotal_inr: number; // list prices (middle of each catalogue band) x qty
+  discount_pct: number; // contract saving vs list price, 0.05 = 5%; depends on the cart
   discount_inr: number;
   monthly_after_discount_inr: number;
   gst_rate: number;
@@ -145,6 +146,13 @@ export interface QuoteOut {
   quote_date?: string | null; // business date the quote was issued
   share_url?: string | null; // {public_base_url}/q/?t=<share_token>
   discount_note?: string | null;
+  term_options?: TermOption[]; // allowed contract lengths for this cart
+}
+
+export interface TermOption {
+  months: number;
+  monthly_after_discount_inr: number; // before GST
+  discount_pct: number; // saving vs list price, 0.08 = 8%
 }
 
 // ---- advisor (ARCHITECTURE.md section 5) ----

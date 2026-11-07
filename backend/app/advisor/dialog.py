@@ -22,6 +22,7 @@ from typing import Any
 from app.advisor import nlg, nlu
 from app.advisor.schemas import ChatMessage, QuickReply
 from app.catalogue import service as catalogue_service
+from app.catalogue.recommender import plan_for
 from app.core.data import products
 from app.quote import service as quote_service
 from app.schemas.commerce import QuoteOut, Recommendation
@@ -489,11 +490,13 @@ class Dialog:
             return rec
         addons = [*moved, *[a for a in rec.addons if a.product_id not in {m.product_id for m in moved}]]
         monthly = sum(ln.monthly_inr for ln in keep)
+        budget = self.profile.monthly_budget_inr
+        contract, on_plan = plan_for([(ln.product_id, ln.quantity) for ln in keep], budget)
         upd: dict[str, Any] = {"lines": keep, "addons": addons, "monthly_total_inr": monthly,
                                "one_time_total_inr": sum(ln.one_time_inr for ln in keep),
-                               "contract_months": max([ln.min_contract_months for ln in keep] or [rec.contract_months])}
-        if self.profile.monthly_budget_inr:
-            upd["within_budget"] = monthly <= self.profile.monthly_budget_inr
+                               "contract_months": contract, "monthly_contract_inr": on_plan}
+        if budget:
+            upd["within_budget"] = on_plan <= budget
         return rec.model_copy(update=upd)
 
     def _price(self, rec: Recommendation) -> QuoteOut | None:

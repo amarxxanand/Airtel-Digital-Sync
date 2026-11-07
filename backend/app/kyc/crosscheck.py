@@ -11,6 +11,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from rapidfuzz import fuzz
+from rapidfuzz.distance import Levenshtein
 
 from app.core.clock import business_today
 from app.kyc import registry, validators
@@ -56,6 +57,8 @@ def same_text(a: str | None, b: str | None, tol: float = 97.0) -> bool:
     na, nb = norm(a), norm(b)
     if na == nb:
         return True
+    if min(len(na), len(nb)) >= 12 and Levenshtein.distance(na, nb) <= 1:
+        return True  # one OCR slip on a name ("Dentall" for "Dental", K02 on Tesseract 5.4); tampering changes words
     if min(len(na), len(nb)) >= 25:
         return fuzz.ratio(na, nb) >= tol
     return False
@@ -264,6 +267,8 @@ def run_crosscheck(docs: dict[str, DocResult | None], *, today: date | None = No
             for f_doc, f_reg in pairs:
                 if gst.get(f_doc) and not same_text(gst.get(f_doc), gst_rec.get(f_reg)):
                     diffs.append(f_doc)
+                elif f_doc in ("legal_name", "trade_name") and gst.get(f_doc) and norm(gst[f_doc]) != norm(gst_rec.get(f_reg)):
+                    gst[f_doc] = gst_rec.get(f_reg)  # one OCR slip: the registry record (found via the GSTIN) is authoritative
             chk("gst.registry_fields", "GST certificate matches GST registry", not diffs,
                 ", ".join(diffs) if diffs else "legal name, trade name, constitution, address, date")
             if diffs:

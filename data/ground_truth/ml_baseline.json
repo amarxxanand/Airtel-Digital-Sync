@@ -175,7 +175,7 @@
    "auc_at_KYC complete": 0.5757164031620553
   }
  },
- "planted_signals_from_model": [
+ "signals_found_by_model": [
   "Lead source: Referral x2.30 odds, Inbound call x1.35, Channel partner x1.13 vs Field sales; Website form x0.60, WhatsApp campaign x0.47",
   "GSTIN present: x3.63 odds (case: 9.6% vs 2.0% activation)",
   "Segment: Micro retail x0.60 vs Professional x1.23 / Manufacturers x1.24 / Multi-site x1.11",

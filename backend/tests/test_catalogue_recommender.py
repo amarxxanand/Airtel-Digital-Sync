@@ -13,7 +13,7 @@ from app.catalogue.segments import lookup_city
 from app.core.data import leads_df
 from app.schemas.common import BusinessProfile, CartLine
 
-SCENARIOS = json.loads((Path(__file__).parent / "fixtures" / "advisor_scenarios.json").read_text())
+SCENARIOS = json.loads((Path(__file__).parent / "fixtures" / "advisor_scenarios.json").read_text(encoding="utf-8"))
 
 
 def test_fixture_coverage():
@@ -37,7 +37,7 @@ def test_scenario(sc):
     for pid in exp.get("must_block", []):
         assert pid in [b.product_id for b in rec.blocked]
     if "max_monthly_inr" in exp:
-        assert rec.monthly_total_inr <= exp["max_monthly_inr"]
+        assert rec.monthly_contract_inr <= exp["max_monthly_inr"]  # what the owner pays on the plan
     # safety: the core bundle and every add-on (with the core) are eligible for the stated profile
     core = [CartLine(product_id=ln.product_id, quantity=ln.quantity) for ln in rec.lines]
     effective = profile.model_copy(update={"has_gstin": profile.has_gstin if profile.has_gstin is not None else False})
@@ -49,7 +49,10 @@ def test_scenario(sc):
         assert not has_errors(check_eligibility(effective, core + [CartLine(product_id=a.product_id, quantity=a.quantity)]))
     # arithmetic + contract
     assert rec.monthly_total_inr == sum(ln.unit_price_inr * ln.quantity for ln in rec.lines)
-    assert rec.contract_months == max(ln.min_contract_months for ln in rec.lines)
+    needed = max(ln.min_contract_months for ln in rec.lines)
+    if rec.contract_months != needed:  # a longer plan is only chosen to reach the catalogue floor for a budget
+        assert rec.contract_months == 24 and rec.within_budget and "24-month plan" in rec.budget_note
+    assert rec.monthly_contract_inr <= rec.monthly_total_inr
     assert all(ln.reason and ln.reason_key for ln in rec.lines)
     assert rec.summary
 

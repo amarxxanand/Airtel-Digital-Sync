@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-ORACLE = json.loads((Path(__file__).parent / "fixtures" / "kyc_expected.json").read_text())
+ORACLE = json.loads((Path(__file__).parent / "fixtures" / "kyc_expected.json").read_text(encoding="utf-8"))
 IDS = sorted(k for k in ORACLE if k.startswith("K"))
 
 

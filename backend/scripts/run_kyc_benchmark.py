@@ -1,4 +1,4 @@
-"""K01-K12 Smart KYC benchmark against the adjudicated answer key.
+"""K01-K12 Smart KYC benchmark against the team's own adjudicated expected results (not the judges' key).
 
 Usage (from backend/):  .venv/bin/python -m scripts.run_kyc_benchmark [K01 K02 ...] [--json]
 Exits non-zero when any specimen's decision, required/forbidden anomaly codes or

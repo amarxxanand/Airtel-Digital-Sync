@@ -39,7 +39,8 @@ def test_quote_lifecycle(client, db):
     assert q["quote_id"].startswith("Q-") and q["status"] == "draft" and q["valid"]
     assert q["contract_months"] == 12 and any(i["code"] == "CONTRACT_TOO_SHORT" for i in q["issues"])
     assert q["valid_until"] == "2026-07-30" and q["share_url"].endswith(q["share_token"])
-    assert q["monthly_subtotal_inr"] == 999 + 598 + 599
+    assert q["monthly_subtotal_inr"] == 1099 + 2 * 349 + 749  # list prices
+    assert q["monthly_after_discount_inr"] == 1049 + 2 * 324 + 674  # 12-month prices
     assert q["profile"]["segment"] == "micro" and q["profile"]["state"] == "Uttar Pradesh"
     qid = q["quote_id"]
 
@@ -51,7 +52,9 @@ def test_quote_lifecycle(client, db):
     # toggle: add failover, 24-month plan
     p = client.patch(f"/api/v1/quotes/{qid}", json={"lines": LINES + [{"product_id": "P09"}],
                                                     "contract_months": 24}).json()
-    assert p["contract_months"] == 24 and p["discount_pct"] == 0.10 and len(p["lines"]) == 4
+    assert p["contract_months"] == 24 and len(p["lines"]) == 4
+    assert p["monthly_after_discount_inr"] == 999 + 2 * 299 + 599 + 499  # 24 months = catalogue floor
+    assert [o["months"] for o in p["term_options"]] == [12, 24]
 
     pdf = client.get(f"/api/v1/quotes/{qid}/pdf")
     assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf"

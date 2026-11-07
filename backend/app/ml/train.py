@@ -33,8 +33,11 @@ MODEL_FAMILY = "propensity-lr7"
 HIGH_PROPENSITY_MIN = 0.12
 HIGH_RISK_MAX = 0.04
 CV_SEED = 42
+HOLDOUT_START = "2026-06-01"  # time-based check: June leads scored by a model trained on April-May
 
-PLANTED_SIGNALS = [
+# Signals WE found in smb_leads.csv (odds ratios of this model). The judges hold the real list of planted
+# signals in YTL_TrackA_Judges_Only.zip, so these are claims to be checked, not ground truth.
+SIGNALS_FOUND = [
     "Lead source: Referral x2.30 odds, Inbound call x1.35, Channel partner x1.13 vs Field sales; Website form x0.60, WhatsApp campaign x0.47",
     "GSTIN present: x3.63 odds (9.6% vs 2.0% activation)",
     "Segment: Micro retail x0.60 vs Professional x1.23 / Manufacturers x1.24 / Multi-site x1.11",
@@ -112,6 +115,17 @@ def cross_validate(X: pd.DataFrame, y: np.ndarray) -> tuple[dict, np.ndarray]:
     return metrics, oof
 
 
+def time_holdout(df: pd.DataFrame, X: pd.DataFrame, y: np.ndarray) -> dict:
+    """Train on Apr-May leads, score June: how the model is used (rank next month's leads with past months)."""
+    test = (pd.to_datetime(df["created_date"]) >= HOLDOUT_START).to_numpy()
+    pipe = build_pipeline().fit(X[~test], y[~test])
+    p = pipe.predict_proba(X[test])[:, 1]
+    t20 = _lift(y[test], p, 0.20)
+    return {"train": "2026-04-01..2026-05-31", "test": "2026-06-01..2026-06-30", "n_train": int((~test).sum()),
+            "n_test": int(test.sum()), "roc_auc": round(float(roc_auc_score(y[test], p)), 4),
+            "lift_top20": t20["lift"], "capture_top20": t20["capture"]}
+
+
 def _odds_ratios(pipe: Pipeline) -> dict:
     pre, clf = pipe.named_steps["pre"], pipe.named_steps["clf"]
     names = pre.get_feature_names_out()
@@ -145,6 +159,7 @@ def train(save: bool = True) -> dict:
     X = frame_from_leads(df)
     y = (df["outcome"] == "Activated").to_numpy().astype(int)
     metrics, oof = cross_validate(X, y)
+    metrics["holdout_time_split"] = time_holdout(df, X, y)
 
     pipe = build_pipeline().fit(X, y)
     pre = pipe.named_steps["pre"]
@@ -192,7 +207,7 @@ def train(save: bool = True) -> dict:
         "thresholds": {"high_propensity_min": HIGH_PROPENSITY_MIN, "high_risk_max": HIGH_RISK_MAX},
         "tiers_oof": tier_stats,
         "stats": stats,
-        "planted_signals": PLANTED_SIGNALS,
+        "signals_found": SIGNALS_FOUND,
         "leakage_excluded": [
             "stage_reached", "drop_reason", "stage dates", "days_lead_to_activation", "customer_follow_up_calls",
             "bundle_products", "monthly_bundle_value_inr", "one_time_setup_inr", "contract_months",
@@ -216,7 +231,7 @@ def train(save: bool = True) -> dict:
     }
     if save:
         joblib.dump(artifact, artifact_path())
-        card_path().write_text(json.dumps(card, indent=2))
+        card_path().write_text(json.dumps(card, indent=2), encoding="utf-8")
         log.info("propensity model trained: %s auc=%.4f", version, metrics["roc_auc_mean"])
     return card
 

@@ -109,7 +109,7 @@ These are list-price estimates for planning, not a quote; check the AWS pricing 
 cd backend && .venv/bin/python -m pytest -q -p no:cacheprovider     # or: make test
 # last run: 375 tests, all passing
 cd backend && .venv/bin/python -m scripts.run_kyc_benchmark          # or: make kyc-benchmark
-# K01-K12: 12/12 decisions match the adjudicated answer key (about 1 s per application)
+# K01-K12: 12/12 decisions match our own adjudicated expected results (the judges hold the official key) (about 1 s per application)
 cd frontend && npm run typecheck
 ```
 

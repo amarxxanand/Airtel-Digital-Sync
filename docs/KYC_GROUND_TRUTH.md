@@ -1,9 +1,13 @@
 # Smart KYC: ground truth for the K01–K12 specimen suite
 
+**This is the team's own adjudication, not the judges' answer key** (the judges hold that in
+`YTL_TrackA_Judges_Only.zip`, which students never see). Decisions for borderline cases (e.g. K05:
+missing Udyam certificate -> MANUAL_REVIEW vs NEEDS_REUPLOAD) are our judgement calls.
+
 Adjudicated from field-level visual transcription of all 47 images (with zoomed
 glyph checks of every identifier), Tesseract experiments, GSTIN checksums and
 lookups in `mock_gstin_registry.csv` / `mock_udyam_registry.csv`.
-Machine-readable: `data/ground_truth/kyc_answer_key.json`; test oracle:
+Machine-readable: `data/ground_truth/kyc_team_adjudication.json`; test oracle:
 `backend/tests/fixtures/kyc_expected.json`. Reference date: **2026-07-15**.
 
 | ID | Business | Planted problem | Decision | Engine must |

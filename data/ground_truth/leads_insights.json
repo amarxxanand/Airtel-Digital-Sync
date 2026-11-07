@@ -673,7 +673,7 @@
       "n": 83
     }
   },
-  "planted_signals": [
+  "signals_found": [
     {
       "signal": "GSTIN present",
       "odds_ratio": 3.63,

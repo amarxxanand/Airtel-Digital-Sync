@@ -158,7 +158,7 @@ Stubs exist for every contract so modules import cleanly from day one.
 - `POST /leads/propensity-score` `LeadFeatures` → `LeadScore`
 - `POST /leads/propensity-score/batch`
 - `GET /leads/model-card`: metrics, features, importances, thresholds
-- `GET /leads/insights`: planted signals + KPIs (from data/ground_truth/leads_insights.json)
+- `GET /leads/insights`: signals we found + KPIs (from data/ground_truth/leads_insights.json)
 - `GET /leads/{lead_id}`: historical lead + score
 
 ### partner (ml-partner)

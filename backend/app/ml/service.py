@@ -62,7 +62,7 @@ def reset_cache() -> None:
 
 def model_card() -> dict:
     get_artifact()
-    return json.loads(card_path().read_text())
+    return json.loads(card_path().read_text(encoding="utf-8"))
 
 
 def model_status() -> dict:
@@ -71,7 +71,7 @@ def model_status() -> dict:
         if _artifact is not None:
             return {"loaded": True, "version": _artifact["version"], "trained_at": _artifact["trained_at"], "model": "LogisticRegression (7 features)"}
         if card_path().exists():
-            c = json.loads(card_path().read_text())
+            c = json.loads(card_path().read_text(encoding="utf-8"))
             return {"loaded": False, "available": True, "version": c.get("model_version"), "trained_at": c.get("trained_at"),
                     "roc_auc": c.get("metrics", {}).get("roc_auc_mean")}
         return {"loaded": False, "available": False, "note": "will train on first use"}
@@ -170,7 +170,7 @@ def recommend_action(
     dr = (drop_reason or "").strip().lower()
     detail = (stage_detail or "").lower()
     if dr in PRICE_DROPS or "price" in detail or "too expensive" in detail:
-        return "Offer the 24-month plan (10% off) or the AirFiber alternative with a transparent quote"
+        return "Offer the 24-month plan (lowest catalogue price) or the AirFiber alternative with a transparent quote"
     if dr in UNREACHABLE_DROPS or "unreachable" in detail or "idle" in detail:
         return "WhatsApp nudge with resume link; no visit or call needed"
     if dr in {"quote too complex to understand", "quote took too long to arrive"}:

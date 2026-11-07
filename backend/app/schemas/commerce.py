@@ -37,9 +37,10 @@ class Recommendation(BaseModel):
     lines: list[RecommendedLine]  # core bundle (pre-selected)
     addons: list[RecommendedLine] = Field(default_factory=list)  # optional extras
     blocked: list[EligibilityIssue] = Field(default_factory=list)  # wanted but ineligible
-    monthly_total_inr: int  # core lines, before discount/GST
+    monthly_total_inr: int  # core lines at list price, before contract discount/GST
     one_time_total_inr: int
     contract_months: int
+    monthly_contract_inr: int | None = None  # core lines on the recommended plan, before GST (= quote after discount)
     within_budget: bool | None = None
     budget_note: str | None = None
     peer_insight: str | None = None  # "68% of clinics like yours chose ..."
@@ -69,6 +70,13 @@ class QuoteLineOut(BaseModel):
 QuoteStatus = Literal["draft", "accepted", "ordered", "expired"]
 
 
+class TermOption(BaseModel):
+    """Price of the same cart on another contract length (for the contract picker)."""
+    months: int
+    monthly_after_discount_inr: int  # before GST
+    discount_pct: float  # saving vs list price, 0.08 = 8%
+
+
 class QuoteOut(BaseModel):
     quote_id: str
     journey_id: str | None = None
@@ -78,8 +86,8 @@ class QuoteOut(BaseModel):
     lines: list[QuoteLineOut]
     contract_months: int
     min_contract_months_required: int
-    monthly_subtotal_inr: int
-    discount_pct: float  # e.g. 0.05 for 5%
+    monthly_subtotal_inr: int  # list prices (middle of each catalogue band) x qty
+    discount_pct: float  # contract saving vs list price, e.g. 0.05 for 5%; depends on the cart
     discount_inr: int
     monthly_after_discount_inr: int
     gst_rate: float = 0.18
@@ -100,6 +108,7 @@ class QuoteOut(BaseModel):
     quote_date: date | None = None  # business date the quote was issued
     share_url: str | None = None  # {public_base_url}/q/?t=<share_token>
     discount_note: str | None = None
+    term_options: list[TermOption] = Field(default_factory=list)  # allowed contract lengths for this cart
 
 
 # --- catalogue API (additive) ----------------------------------------------

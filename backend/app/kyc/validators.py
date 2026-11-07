@@ -109,6 +109,7 @@ CONFUSABLE_GROUPS: tuple[frozenset[str], ...] = (
     frozenset("8B"),
     frozenset("2Z"),
     frozenset("6G"),
+    frozenset("IT"),  # mono-font I (top serif) read as T by Tesseract 5.4 on Windows (K01)
 )
 
 

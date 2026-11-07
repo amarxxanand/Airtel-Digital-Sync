@@ -24,13 +24,23 @@ from app.core.events import track_event, update_journey
 from app.core.ids import new_id, new_token
 from app.core.data import get_product
 from app.quote.models import Quote
-from app.quote.pricing import GST_RATE, compute_totals
-from app.schemas.commerce import QuoteLineOut, QuoteOut
+from app.quote.pricing import GST_RATE, compute_totals, list_unit_price, term_unit_price
+from app.schemas.commerce import QuoteLineOut, QuoteOut, TermOption
 from app.schemas.common import BusinessProfile, CartLine, EligibilityIssue
 
 log = logging.getLogger("app.quote")
 
 VALIDITY_DAYS = 15
+CONTRACT_OPTIONS = (1, 3, 6, 12, 24)  # same list as the frontend contract picker
+
+
+def term_monthly(lines: list[QuoteLineOut], contract_months: int) -> int:
+    """Monthly charge of the lines on a given contract length, before GST."""
+    total = 0
+    for ln in lines:
+        p = get_product(ln.product_id)
+        total += term_unit_price(p.price_min_inr, p.price_max_inr, contract_months) * ln.quantity
+    return total
 
 
 class QuoteNotFound(LookupError):
@@ -87,9 +97,10 @@ def _build(
         if p is None:
             continue
         rkey, rtext = REASONS.get(p.product_id, (None, None))
+        unit = list_unit_price(p.price_min_inr, p.price_max_inr)
         out_lines.append(QuoteLineOut(
             product_id=p.product_id, product_name=p.product_name, category=p.category, unit=p.unit,
-            quantity=ln.quantity, unit_price_inr=p.price_min_inr, monthly_inr=p.price_min_inr * ln.quantity,
+            quantity=ln.quantity, unit_price_inr=unit, monthly_inr=unit * ln.quantity,
             one_time_inr=p.setup_fee_inr * ln.quantity, min_contract_months=p.min_contract_months,
             install_days=p.install_days, reason=localized_reason(f"reason.{rkey}" if rkey else None, p.product_id, language, rtext),
             reason_key=f"reason.{rkey}" if rkey else None,
@@ -109,12 +120,22 @@ def _build(
         ))
         contract = required
 
-    t = compute_totals(sum(ln.monthly_inr for ln in out_lines), sum(ln.one_time_inr for ln in out_lines), contract)
+    list_monthly = sum(ln.monthly_inr for ln in out_lines)
+    t = compute_totals(list_monthly, sum(ln.one_time_inr for ln in out_lines), contract,
+                       term_monthly(out_lines, contract))
+    terms = []
+    for m in CONTRACT_OPTIONS:
+        if m < required:
+            continue
+        after = term_monthly(out_lines, m)
+        terms.append(TermOption(months=m, monthly_after_discount_inr=after,
+                                discount_pct=round((list_monthly - after) / list_monthly, 4) if list_monthly else 0.0))
     note = None
-    if t.discount_pct:
-        note = f"{round(t.discount_pct * 100)}% off monthly charges for a {contract}-month plan."
-    elif contract < 12:
-        note = "Choose a 12-month plan for 5% off, or 24 months for 10% off."
+    if t.discount:
+        note = f"{round(t.discount_pct * 100)}% off list price for a {contract}-month plan (never below the catalogue floor)."
+    elif terms and terms[-1].discount_pct:
+        note = (f"Choose a 24-month plan to pay the lowest catalogue price: Rs {terms[-1].monthly_after_discount_inr:,}/month "
+                f"before GST ({round(terms[-1].discount_pct * 100)}% off).")
     today = quote_date or business_today()
     return QuoteOut(
         quote_id=quote_id, journey_id=journey_id, share_token=share_token, status=status,  # type: ignore[arg-type]
@@ -128,6 +149,7 @@ def _build(
         issues=issues, valid=not has_errors(issues), partner_code=partner_code or None,
         created_at=created_at or utcnow(), valid_until=valid_until or (today + timedelta(days=VALIDITY_DAYS)),
         quote_date=today, share_url=share_url(share_token) if share_token else None, discount_note=note,
+        term_options=terms,
     )
 
 

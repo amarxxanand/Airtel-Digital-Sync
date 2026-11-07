@@ -216,7 +216,7 @@ def test_llm_polish_with_invented_price_falls_back_to_template(monkeypatch):
     d.start()
     r = d.handle("Kirana store in Indore, 3 staff, no GST, need UPI billing")
     text = r.messages[-1].text
-    assert "₹1!" not in text and "₹999" in text
+    assert "₹1!" not in text and "₹1,099" in text  # template shows the real P01 list price
 
 
 def test_llm_polish_valid_is_used(monkeypatch):

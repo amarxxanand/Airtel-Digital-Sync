@@ -42,10 +42,13 @@ export function metaFromLine(l: QuoteLineOut): LineMeta {
   };
 }
 
+/** List price = middle of the catalogue band, rounded half-up (same rule as backend quote/pricing.py). */
+export const listUnitPrice = (p: Pick<Product, 'price_min_inr' | 'price_max_inr'>) => Math.round((p.price_min_inr + p.price_max_inr) / 2);
+
 export function metaFromProduct(p: CatalogueProduct): LineMeta {
   return {
     product_id: p.product_id, product_name: p.product_name, category: p.category, unit: p.unit,
-    unit_price_inr: p.price_min_inr, one_time_inr: p.setup_fee_inr, min_contract_months: p.min_contract_months,
+    unit_price_inr: listUnitPrice(p), one_time_inr: p.setup_fee_inr, min_contract_months: p.min_contract_months,
     reason: p.description,
   };
 }

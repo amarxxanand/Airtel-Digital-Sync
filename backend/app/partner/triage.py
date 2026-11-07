@@ -176,7 +176,7 @@ def _live_action(j: Journey, score) -> str:
     if stage == "kyc_failed" or "kyc" in d or "document" in d or stage in ("kyc_started", "kyc_document_uploaded"):
         base = "Resume Smart KYC with the guided re-upload" + (f" ({detail})" if detail else "") + "; assist in person if the document is the blocker"
     elif stage in ("quote_created", "quote_accepted"):
-        base = "WhatsApp nudge with the quote link; if price is the blocker offer the 24-month plan (10% off) or the AirFiber alternative"
+        base = "WhatsApp nudge with the quote link; if price is the blocker offer the 24-month plan (lowest catalogue price) or the AirFiber alternative"
     elif stage in ("kyc_verified", "order_placed", "milestone"):
         base = "Share the order tracker link and confirm the install slot"
     else:

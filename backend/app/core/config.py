@@ -8,6 +8,8 @@ or in ``backend/``. Provider SDK credentials use their own standard variables
 
 from __future__ import annotations
 
+import logging
+import secrets
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -18,6 +20,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]  # .../backend
 REPO_DIR = BACKEND_DIR.parent
+DEFAULT_ADMIN_TOKEN = "demo-admin-token"  # published in this repo: dev/test only
+
+log = logging.getLogger("app.config")
 
 
 class Settings(BaseSettings):
@@ -70,7 +75,8 @@ class Settings(BaseSettings):
     consent_notice_version: str = "2026-07-01.v1"
 
     # Token guarding demo/admin endpoints (simulate milestones, reset demo data).
-    admin_token: str = "demo-admin-token"
+    # In prod the public default is never accepted (see get_settings).
+    admin_token: str = DEFAULT_ADMIN_TOKEN
 
     # --- OCR ---------------------------------------------------------------
     tesseract_cmd: str | None = None  # path override for pytesseract
@@ -89,5 +95,9 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     settings = Settings()
+    if settings.env == "prod" and settings.admin_token == DEFAULT_ADMIN_TOKEN:
+        # Fail closed: the default token is public, so admin endpoints stay locked until one is configured.
+        settings.admin_token = secrets.token_hex(16)
+        log.warning("UDYAM_ADMIN_TOKEN is not set; admin endpoints are locked. Set UDYAM_ADMIN_TOKEN to use them.")
     settings.ensure_dirs()
     return settings
