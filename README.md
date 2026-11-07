@@ -169,6 +169,6 @@ Dockerfile, docker-compose.yml, Makefile, .env.example
 |---|---|
 | Working prototype and repo | this repository; demo video script in [`deliverables/demo/DEMO_SCRIPT.md`](deliverables/demo/DEMO_SCRIPT.md) |
 | Solution architecture diagram | [`deliverables/architecture/architecture.svg`](deliverables/architecture/architecture.svg), [`.png`](deliverables/architecture/architecture.png), [`.md`](deliverables/architecture/architecture.md) |
-| Business case (10 slides or fewer) | [`deliverables/business_case/`](deliverables/business_case/) |
+| Business case (7 slides, PDF + PPTX, as the submission form asks) | [`deliverables/business_case/`](deliverables/business_case/) |
 | 1-page data privacy and security note | [`deliverables/privacy_note/DPDP_Privacy_Note.pdf`](deliverables/privacy_note/DPDP_Privacy_Note.pdf) (and `.docx`) |
 | Supporting analysis | [`deliverables/analysis/`](deliverables/analysis/) |
