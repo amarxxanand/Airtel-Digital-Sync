@@ -77,3 +77,16 @@ def test_every_anomaly_has_message_and_remediation(evaluations):
 def test_four_document_latency(evaluations):
     # Target: full 4-document verification < 5 s on a laptop.
     assert max(ev["elapsed_ms"] for ev in evaluations.values()) < 5000
+
+
+def test_bundled_adjudication_file_loads_like_the_fixture():
+    """The Docker image has no tests/ dir, so production reads data/ground_truth/kyc_team_adjudication.json."""
+    from app.core.data import ground_truth_path
+    from app.kyc.specimens import _expected_from
+
+    bundled = _expected_from(json.loads(ground_truth_path("kyc_team_adjudication.json").read_text(encoding="utf-8")))
+    assert sorted(bundled) == IDS
+    for aid in IDS:
+        assert bundled[aid]["expected_decision"] == ORACLE[aid]["expected_decision"]
+        assert set(bundled[aid]["required_anomaly_codes"]) <= set(ORACLE[aid]["required_anomaly_codes"])
+    assert _expected_from(ORACLE) == {k: v for k, v in ORACLE.items() if k in IDS}

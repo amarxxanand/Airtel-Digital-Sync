@@ -29,14 +29,26 @@ def specimen_files() -> dict[str, dict[str, Path]]:
     return out
 
 
+def _expected_from(data: Any) -> dict[str, Any]:
+    """Accept {"K01": {...}} (test fixture) or {"applicants": [{"applicant_id": "K01", ...}]} (bundled data file)."""
+    if isinstance(data, dict) and isinstance(data.get("applicants"), list):
+        data = {a.get("applicant_id"): a for a in data["applicants"] if isinstance(a, dict)}
+    if not isinstance(data, dict):
+        return {}
+    return {k: v for k, v in data.items() if isinstance(k, str) and re.fullmatch(r"K\d{2}", k) and isinstance(v, dict)}
+
+
 @lru_cache
 def expected() -> dict[str, Any]:
-    """Team-adjudicated expected results, not the judges' key (tests/fixtures/kyc_expected.json, else data/ground_truth/kyc_team_adjudication.json)."""
+    """Team-adjudicated expected results, not the judges' key (tests/fixtures/kyc_expected.json, else data/ground_truth/kyc_team_adjudication.json).
+
+    The Docker image ships without backend/tests, so production always reads the data file.
+    """
     for p in (BACKEND_DIR / "tests" / "fixtures" / "kyc_expected.json", ground_truth_path("kyc_team_adjudication.json")):
         if p.exists():
-            data = json.loads(p.read_text(encoding="utf-8"))
-            if isinstance(data, dict) and any(k.startswith("K") for k in data):
-                return {k: v for k, v in data.items() if re.fullmatch(r"K\d{2}", k)}
+            found = _expected_from(json.loads(p.read_text(encoding="utf-8")))
+            if found:
+                return found
     return {}
 
 

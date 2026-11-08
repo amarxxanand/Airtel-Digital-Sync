@@ -11,15 +11,27 @@ Parameters:
     Description: ECR image URI (with tag) used on first boot. deploy.sh updates /udyam/image_uri for later releases.
   InstanceType:
     Type: String
-    Default: t3.medium
-    AllowedValues: [t3.small, t3.medium, t3.large]
-    Description: t3.small (2 GB) is enough for light demos; t3.medium (4 GB) is recommended.
+    Default: t3.small
+    AllowedValues: [t3.small, t3.medium, t3.large, c7i-flex.large]
+    Description: >
+      t3.small (2 GB + 2 GB swap) fits demo traffic (app peaks ~0.75 GB under parallel OCR).
+      AWS Free plan accounts can launch t3.small or c7i-flex.large (4 GB) but not t3.medium/t3.large.
   LatestAmiId:
     Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
     Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
   CloudFrontPrefixListId:
     Type: String
     Description: Managed prefix list id of com.amazonaws.global.cloudfront.origin-facing in this region (deploy.sh looks it up).
+  EdgeMode:
+    Type: String
+    Default: cloudfront
+    AllowedValues: [cloudfront, direct]
+    Description: >
+      cloudfront = HTTPS on *.cloudfront.net, instance reachable only from CloudFront.
+      direct = no CloudFront (e.g. account not yet verified for CloudFront); Caddy on the
+      instance terminates HTTPS with a Let's Encrypt certificate for <ip>.sslip.io and
+      ports 80/443 are open to the internet. The instance reads the mode from SSM
+      (/udyam/edge_mode) at service start, so switching is a stack update, not a rebuild.
   LlmProvider:
     Type: String
     Default: none
@@ -43,6 +55,7 @@ Parameters:
 
 Conditions:
   IsUsEast1: !Equals [!Ref "AWS::Region", us-east-1]
+  UseCloudFront: !Equals [!Ref EdgeMode, cloudfront]
 
 Resources:
   # ---------------- Network ----------------
@@ -94,13 +107,16 @@ Resources:
   AppSecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
-      GroupDescription: HTTP from CloudFront origin-facing servers only (no SSH; use SSM Session Manager)
+      GroupDescription: Web ingress (CloudFront-only in cloudfront mode, 80/443 public in direct mode); no SSH, use SSM Session Manager
       VpcId: !Ref Vpc
-      SecurityGroupIngress:
-        - IpProtocol: tcp
-          FromPort: 80
-          ToPort: 80
-          SourcePrefixListId: !Ref CloudFrontPrefixListId
+      SecurityGroupIngress: !If
+        - UseCloudFront
+        - - IpProtocol: tcp
+            FromPort: 80
+            ToPort: 80
+            SourcePrefixListId: !Ref CloudFrontPrefixListId
+        - - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: ACME HTTP-01 + redirect to HTTPS }
+          - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS via Caddy }
       SecurityGroupEgress:
         - IpProtocol: "-1"
           CidrIp: 0.0.0.0/0
@@ -206,6 +222,8 @@ Resources:
             true
           } > /opt/udyam/app.env
           chmod 600 /opt/udyam/app.env
+          v=$(get /udyam/edge_mode); [ "$v" = "direct" ] || v=cloudfront
+          echo "$v" > /opt/udyam/edge_mode
           echo "$IMAGE" > /opt/udyam/current_image
           aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "${!IMAGE%%/*}"
           docker pull "$IMAGE"
@@ -213,9 +231,51 @@ Resources:
           chmod 700 /opt/udyam/prestart.sh
           cat > /opt/udyam/run.sh <<'SH'
           #!/bin/bash
-          exec /usr/bin/docker run --rm --name udyam -p 80:8000 --env-file /opt/udyam/app.env -v /var/lib/udyam:/var/lib/udyam --log-opt max-size=10m --log-opt max-file=3 "$(cat /opt/udyam/current_image)"
+          # cloudfront mode: app on :80 for CloudFront. direct mode: app on localhost, Caddy owns :80/:443.
+          PUB="80:8000"; [ "$(cat /opt/udyam/edge_mode 2>/dev/null)" = "direct" ] && PUB="127.0.0.1:8000:8000"
+          exec /usr/bin/docker run --rm --name udyam -p "$PUB" --env-file /opt/udyam/app.env -v /var/lib/udyam:/var/lib/udyam --log-opt max-size=10m --log-opt max-file=3 "$(cat /opt/udyam/current_image)"
           SH
           chmod 700 /opt/udyam/run.sh
+          # ---- direct edge mode: Caddy + Let's Encrypt for <ip>.sslip.io ----
+          cat > /opt/udyam/is-direct.sh <<'SH'
+          #!/bin/bash
+          [ "$(cat /opt/udyam/edge_mode 2>/dev/null)" = "direct" ]
+          SH
+          cat > /opt/udyam/caddy-prestart.sh <<'SH'
+          #!/bin/bash
+          set -euo pipefail
+          REGION=$(cat /opt/udyam/region)
+          URL=$(aws ssm get-parameter --region "$REGION" --name /udyam/public_base_url --query Parameter.Value --output text 2>/dev/null || true)
+          HOST=$(echo "$URL" | sed -E 's#^https?://##; s#/.*$##')
+          case "$HOST" in
+            *.sslip.io) ;;
+            *) # first boot (URL not published yet): derive from the public IP
+              TOKEN=$(curl -fsS -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 60')
+              IP=$(curl -fsS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/public-ipv4)
+              HOST="$(echo "$IP" | tr . -).sslip.io" ;;
+          esac
+          printf '%s {\n\tencode zstd gzip\n\treverse_proxy 127.0.0.1:8000\n}\n' "$HOST" > /opt/udyam/Caddyfile
+          docker pull -q public.ecr.aws/docker/library/caddy:2 >/dev/null
+          SH
+          chmod 700 /opt/udyam/is-direct.sh /opt/udyam/caddy-prestart.sh
+          mkdir -p /var/lib/caddy
+          cat > /etc/systemd/system/caddy.service <<'UNIT'
+          [Unit]
+          Description=Caddy HTTPS front for Udyam Digital (direct edge mode only)
+          After=docker.service udyam.service
+          Requires=docker.service
+          [Service]
+          Restart=always
+          RestartSec=5
+          TimeoutStartSec=300
+          ExecCondition=/opt/udyam/is-direct.sh
+          ExecStartPre=-/usr/bin/docker rm -f caddy
+          ExecStartPre=/opt/udyam/caddy-prestart.sh
+          ExecStart=/usr/bin/docker run --rm --name caddy --network host -v /opt/udyam/Caddyfile:/etc/caddy/Caddyfile:ro -v /var/lib/caddy:/data --log-opt max-size=10m --log-opt max-file=3 public.ecr.aws/docker/library/caddy:2
+          ExecStop=/usr/bin/docker stop -t 10 caddy
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
           cat > /etc/systemd/system/udyam.service <<'UNIT'
           [Unit]
           Description=Udyam Digital container
@@ -235,6 +295,7 @@ Resources:
           sed -i 's/^[[:space:]]*//' /etc/systemd/system/udyam.service
           systemctl daemon-reload
           systemctl enable --now udyam.service
+          systemctl enable --now caddy.service # skipped by ExecCondition unless edge mode is direct
 
   AppEip:
     Type: AWS::EC2::EIP
@@ -246,6 +307,7 @@ Resources:
   # ---------------- CDN / HTTPS ----------------
   Distribution:
     Type: AWS::CloudFront::Distribution
+    Condition: UseCloudFront
     Properties:
       DistributionConfig:
         Enabled: true
@@ -307,10 +369,16 @@ Resources:
 Outputs:
   AppUrl:
     Description: Public HTTPS URL of the app
-    Value: !Sub https://${Distribution.DomainName}
+    Value: !If
+      - UseCloudFront
+      - !Sub https://${Distribution.DomainName}
+      - !Sub
+        - https://${Dashed}.sslip.io
+        - { Dashed: !Join ["-", !Split [".", !Ref AppEip]] }
   InstanceId:
     Value: !Ref AppInstance
   ElasticIp:
     Value: !Ref AppEip
   DistributionId:
+    Condition: UseCloudFront
     Value: !Ref Distribution
