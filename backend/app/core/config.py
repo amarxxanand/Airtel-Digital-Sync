@@ -55,14 +55,21 @@ class Settings(BaseSettings):
     # ollama  = local open-source model (dev on RTX 3060)
     # anthropic = Claude via the Anthropic API (ANTHROPIC_API_KEY)
     # bedrock = Claude via Amazon Bedrock (AWS credentials / instance role)
+    # gemini  = Gemini Flash via Google AI Studio (UDYAM_GEMINI_API_KEY or GEMINI_API_KEY; free tier)
     # none    = deterministic templates only (zero cost, always available)
-    llm_provider: Literal["ollama", "anthropic", "bedrock", "none"] = "ollama"
+    llm_provider: Literal["ollama", "anthropic", "bedrock", "gemini", "none"] = "ollama"
     llm_timeout_s: float = 30.0
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:3b"
     anthropic_model: str = "claude-opus-5-5"
     bedrock_model: str = "anthropic.claude-opus-5-5"
     aws_region: str = "ap-south-1"
+    # Newest Flash usable on the free tier: gemini-3.8-flash allows 20 requests/day there and
+    # gemini-3.7-flash was overloaded (Nov 2026); 3.6 answers in 1-3 s.
+    gemini_model: str = "gemini-3.6-flash"
+    # "minimal" keeps replies fast; 3.7/3.8 reject it and need "low".
+    gemini_thinking_level: str = "minimal"
+    gemini_api_key: str | None = None
 
     # --- Privacy / DPDP ----------------------------------------------------
     # Uploaded raw documents are processed in memory; only applications that

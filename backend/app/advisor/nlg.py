@@ -317,8 +317,11 @@ def validate_llm_text(text: str, *, allowed_amounts: set[int], allowed_products:
     return True
 
 
-def rec_facts(rec: Recommendation, preview: QuoteOut | None = None) -> tuple[set[int], set[str]]:
+def rec_facts(rec: Recommendation, preview: QuoteOut | None = None,
+              budget: int | None = None) -> tuple[set[int], set[str]]:
     amounts = {rec.monthly_total_inr, rec.one_time_total_inr}
+    if budget:  # the draft repeats the owner's own budget ("fits within your budget of ...")
+        amounts.add(budget)
     for ln in [*rec.lines, *rec.addons]:
         amounts.update({ln.monthly_inr, ln.one_time_inr, ln.unit_price_inr})
     if preview is not None:

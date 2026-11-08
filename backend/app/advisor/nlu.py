@@ -842,7 +842,7 @@ def merge(
     Small local models (3B) tend to *invent* facts the user never stated, so an
     LLM boolean for GSTIN/Udyam is accepted only when the message actually
     mentions GST/Udyam (any script), and LLM-inferred needs are accepted only
-    from providers we trust to follow "never guess" (Claude), via
+    from providers we trust to follow "never guess" (Claude, Gemini), via
     ``trust_llm_needs``.
     """
     clean = sanitize_llm(llm)

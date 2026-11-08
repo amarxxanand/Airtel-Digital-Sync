@@ -31,6 +31,10 @@ def _build(name: str) -> BaseProvider:
         from app.advisor.llm.bedrock import BedrockProvider
 
         return BedrockProvider()
+    if name == "gemini":
+        from app.advisor.llm.gemini import GeminiProvider
+
+        return GeminiProvider()
     from app.advisor.llm.none import NoneProvider
 
     return NoneProvider()

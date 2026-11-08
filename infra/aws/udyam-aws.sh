@@ -8,14 +8,14 @@
 #   infra/aws/udyam-aws.sh pause       # stop the instance to save credits (EBS + IP kept)
 #   infra/aws/udyam-aws.sh resume      # start it again
 #   infra/aws/udyam-aws.sh logs        # tail container logs via SSM
-#   infra/aws/udyam-aws.sh set-llm bedrock|anthropic|none   # switch advisor provider live
+#   GEMINI_API_KEY=... infra/aws/udyam-aws.sh set-llm gemini   # or bedrock|anthropic|none: switch advisor provider live
 #   infra/aws/udyam-aws.sh destroy     # delete everything (stack, ECR repo, SSM params)
 #
 # Env vars: AWS_REGION (default ap-south-1), STACK (default udyam-digital),
-#   ALERT_EMAIL (deploy), LLM_PROVIDER (none|bedrock|anthropic, default none),
+#   ALERT_EMAIL (deploy), LLM_PROVIDER (none|bedrock|anthropic|gemini, default none: pass it on every deploy),
 #   INSTANCE_TYPE (t3.small|t3.medium|t3.large|c7i-flex.large, default t3.small;
 #   accounts on the AWS Free plan can only launch t3.small or c7i-flex.large of these),
-#   MONTHLY_BUDGET_USD (default 50), ANTHROPIC_API_KEY (optional, stored in SSM),
+#   MONTHLY_BUDGET_USD (default 50), ANTHROPIC_API_KEY / GEMINI_API_KEY (optional, stored in SSM),
 #   EDGE_MODE (cloudfront|direct; default: the existing stack's mode, cloudfront for a new stack; direct = Caddy + Let's Encrypt on
 #   https://<ip>.sslip.io for accounts that AWS has not yet verified for CloudFront).
 # Requires: aws CLI v2 (configured), docker (with buildx), openssl, curl.
@@ -72,6 +72,10 @@ ensure_secrets() {
   if [ -n "${ANTHROPIC_API_KEY:-}" ]; then
     put_secret /udyam/anthropic_api_key "$ANTHROPIC_API_KEY"
     log "Stored ANTHROPIC_API_KEY in SSM (/udyam/anthropic_api_key)"
+  fi
+  if [ -n "${GEMINI_API_KEY:-}" ]; then
+    put_secret /udyam/gemini_api_key "$GEMINI_API_KEY"
+    log "Stored GEMINI_API_KEY in SSM (/udyam/gemini_api_key)"
   fi
 }
 
@@ -205,9 +209,29 @@ cmd_logs() {
   aws_ ssm get-command-invocation --command-id "$cmd" --instance-id "$iid" --query StandardOutputContent --output text
 }
 
+# Instances created before Gemini support wrote prestart.sh at first boot without the
+# /udyam/gemini_api_key line; add it once so the key reaches the container.
+add_gemini_key_line() {
+  local iid cmd b64
+  iid="$(output InstanceId)"
+  b64="$(base64 <<'SH' | tr -d '\n'
+f=/opt/udyam/prestart.sh
+grep -q /udyam/gemini_api_key "$f" || sed -i '/\/udyam\/llm_provider/i v=$(get /udyam/gemini_api_key); [ -n "$v" ] && echo "GEMINI_API_KEY=$v"' "$f"
+SH
+)"
+  cmd="$(aws_ ssm send-command --instance-ids "$iid" --document-name AWS-RunShellScript \
+    --parameters "{\"commands\":[\"echo $b64 | base64 -d | bash\"]}" --query Command.CommandId --output text)"
+  aws_ ssm wait command-executed --command-id "$cmd" --instance-id "$iid" || true
+}
+
 cmd_set_llm() {
   local p="${1:-}"
-  case "$p" in none|bedrock|anthropic) ;; *) die "usage: $0 set-llm none|bedrock|anthropic";; esac
+  case "$p" in none|bedrock|anthropic|gemini) ;; *) die "usage: $0 set-llm none|bedrock|anthropic|gemini";; esac
+  if [ "$p" = gemini ]; then
+    ensure_secrets
+    param_exists /udyam/gemini_api_key || die "first time: GEMINI_API_KEY=<Google AI Studio key> $0 set-llm gemini"
+    add_gemini_key_line
+  fi
   put_param /udyam/llm_provider "$p"
   restart_instance_service
   log "Advisor LLM provider set to $p"
@@ -220,7 +244,7 @@ cmd_destroy() {
   aws_ cloudformation delete-stack --stack-name "$STACK"
   aws_ cloudformation wait stack-delete-complete --stack-name "$STACK" || true
   aws_ ecr delete-repository --repository-name "$REPO" --force >/dev/null 2>&1 || true
-  for p in image_uri llm_provider edge_mode public_base_url admin_token pii_hash_salt encryption_key anthropic_api_key; do
+  for p in image_uri llm_provider edge_mode public_base_url admin_token pii_hash_salt encryption_key anthropic_api_key gemini_api_key; do
     aws_ ssm delete-parameter --name "/udyam/$p" >/dev/null 2>&1 || true
   done
   log "Destroyed. No further charges from this stack."

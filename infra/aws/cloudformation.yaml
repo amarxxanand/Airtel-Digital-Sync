@@ -35,8 +35,8 @@ Parameters:
   LlmProvider:
     Type: String
     Default: none
-    AllowedValues: [none, bedrock, anthropic]
-    Description: GenAI advisor provider. "none" = deterministic templates (zero LLM cost).
+    AllowedValues: [none, bedrock, anthropic, gemini]
+    Description: GenAI advisor provider. "none" = deterministic templates (zero LLM cost); "gemini" reads its key from SSM /udyam/gemini_api_key.
   BedrockModel:
     Type: String
     Default: anthropic.claude-opus-5-5
@@ -218,6 +218,7 @@ Resources:
             v=$(get /udyam/pii_hash_salt); [ -n "$v" ] && echo "UDYAM_PII_HASH_SALT=$v"
             v=$(get /udyam/encryption_key); [ -n "$v" ] && echo "UDYAM_ENCRYPTION_KEY=$v"
             v=$(get /udyam/anthropic_api_key); [ -n "$v" ] && echo "ANTHROPIC_API_KEY=$v"
+            v=$(get /udyam/gemini_api_key); [ -n "$v" ] && echo "GEMINI_API_KEY=$v"
             v=$(get /udyam/llm_provider); [ -n "$v" ] && echo "UDYAM_LLM_PROVIDER=$v"
             true
           } > /opt/udyam/app.env

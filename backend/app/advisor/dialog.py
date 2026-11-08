@@ -41,6 +41,8 @@ EXPECTING = {
     "budget_reg": ["monthly_budget_inr", "has_gstin"],
 }
 CRITICAL = ("business_type", "employee_count", "city", "has_gstin")
+# Large hosted models: trusted to rephrase replies and to infer needs. Local 3B models are not.
+HOSTED_PROVIDERS = ("anthropic", "bedrock", "gemini")
 
 NEED_PRODUCTS: dict[str, tuple[str, ...]] = {
     "upi_pos": ("P19",), "cctv": ("P23",), "whatsapp": ("P15",), "email": ("P16",), "backup": ("P17",),
@@ -96,14 +98,14 @@ _EXTRA_REFS: dict[str, tuple[str, ...]] = {
 
 
 def _polish_enabled(provider: Any) -> bool:
-    """UDYAM_ADVISOR_POLISH = auto (default: Claude providers only; small local models tend to echo or
+    """UDYAM_ADVISOR_POLISH = auto (default: hosted Claude/Gemini only; small local models tend to echo or
     mangle long replies) | on | off."""
     mode = os.getenv("UDYAM_ADVISOR_POLISH", "auto").strip().lower()
     if mode in ("off", "0", "false", "no"):
         return False
     if mode in ("on", "1", "true", "yes"):
         return True
-    return getattr(provider, "name", "") in ("anthropic", "bedrock")
+    return getattr(provider, "name", "") in HOSTED_PROVIDERS
 
 
 @dataclass
@@ -331,10 +333,10 @@ class Dialog:
     def _extract(self, text: str, expecting: list[str]) -> dict[str, Any]:
         det = nlu.extract(text, expecting)
         llm = self._llm_extract(text, det, expecting)
-        # Only Claude reliably follows "never guess" for needs; 3B local models invent them.
+        # Only hosted models reliably follow "never guess" for needs; 3B local models invent them.
         from app.core.config import get_settings
 
-        trust_needs = get_settings().llm_provider in ("anthropic", "bedrock")
+        trust_needs = get_settings().llm_provider in HOSTED_PROVIDERS
         return nlu.merge(det, llm, text=text, trust_llm_needs=trust_needs)
 
     def _llm_extract(self, text: str, det: dict[str, Any], expecting: list[str]) -> dict[str, Any] | None:
@@ -461,7 +463,7 @@ class Dialog:
         if intro_key:
             text = nlg.t(self.lang, intro_key) + "\n\n" + text
         if self.provider is not None and _polish_enabled(self.provider):
-            amounts, prods = nlg.rec_facts(rec, preview)
+            amounts, prods = nlg.rec_facts(rec, preview, budget=self.profile.monthly_budget_inr)
             text, used = nlg.polish(text, self.lang, allowed_amounts=amounts, allowed_products=prods,
                                     required_amounts={rec.monthly_total_inr}, provider=self.provider)
             self.result.llm_used = self.result.llm_used or used

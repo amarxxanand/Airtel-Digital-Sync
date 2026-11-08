@@ -12,8 +12,10 @@ from app.advisor.llm import provider_status
 from app.advisor.llm.anthropic_api import FALLBACK_BETA, AnthropicProvider
 from app.advisor.llm.base import LLMError, parse_json_text
 from app.advisor.llm.bedrock import BedrockProvider
+from app.advisor.llm.gemini import API_URL, GeminiProvider
 from app.advisor.llm.none import NoneProvider
 from app.advisor.llm.ollama import OllamaProvider
+from app.core.config import get_settings
 
 
 def test_provider_status_none_never_raises():
@@ -78,6 +80,76 @@ def test_ollama_probe_cached(monkeypatch):
     p.status()
     p.status()
     assert len(calls) == 1  # availability cached (~60 s), no network per health check
+
+
+# --- Gemini ----------------------------------------------------------------------------
+def test_gemini_request_and_parse(monkeypatch):
+    seen = {}
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        seen.update(url=url, headers=headers, payload=json, timeout=timeout)
+        parts = [{"text": "thinking...", "thought": True}, {"text": '{"city": "Indore"}'}]
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": parts}, "finishReason": "STOP"}]},
+                              request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    p = GeminiProvider(api_key="test-key", model="gemini-3.6-flash")
+    msgs = [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hello"}]
+    out = p.complete_json("sys", msgs, nlu.LLM_EXTRACT_SCHEMA, timeout=5)
+    assert out == {"city": "Indore"}  # thought parts are skipped
+    assert seen["url"] == API_URL.format(model="gemini-3.6-flash") and "key" not in seen["url"]
+    assert seen["headers"] == {"x-goog-api-key": "test-key"} and seen["timeout"] == 5
+    pl = seen["payload"]
+    assert pl["systemInstruction"] == {"parts": [{"text": "sys"}]}
+    assert [c["role"] for c in pl["contents"]] == ["user", "model"]
+    cfg = pl["generationConfig"]
+    assert cfg["responseMimeType"] == "application/json" and cfg["responseJsonSchema"] == nlu.LLM_EXTRACT_SCHEMA
+    assert cfg["thinkingConfig"] == {"thinkingLevel": "minimal"} and cfg["temperature"] == 0.2
+    assert p.last_error is None and p.status()["available"] is True
+
+
+def test_gemini_text_has_no_json_mode(monkeypatch):
+    seen = {}
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        seen["payload"] = json
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": " Namaste! "}]}}]},
+                              request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    assert GeminiProvider(api_key="k").complete_text("s", [{"role": "user", "content": "x"}]) == "Namaste!"
+    assert "responseMimeType" not in seen["payload"]["generationConfig"]
+
+
+@pytest.mark.parametrize("code", [429, 503])
+def test_gemini_quota_or_overload_marks_unavailable(monkeypatch, code):
+    monkeypatch.setattr(httpx, "post", lambda url, **k: httpx.Response(
+        code, json={"error": {"code": code}}, request=httpx.Request("POST", url)))
+    p = GeminiProvider(api_key="k")
+    with pytest.raises(LLMError):
+        p.complete_text("s", [{"role": "user", "content": "x"}])
+    st = p.status()
+    assert st["available"] is False and str(code) in st["last_error"]  # template path until the cooldown ends
+
+
+def test_gemini_blocked_or_empty_answer_is_failure(monkeypatch):
+    monkeypatch.setattr(httpx, "post", lambda url, **k: httpx.Response(
+        200, json={"candidates": [{"finishReason": "SAFETY"}]}, request=httpx.Request("POST", url)))
+    p = GeminiProvider(api_key="k")
+    with pytest.raises(LLMError, match="SAFETY"):
+        p.complete_text("s", [{"role": "user", "content": "x"}])
+
+
+def test_gemini_without_key_is_unavailable(monkeypatch):
+    monkeypatch.setattr(get_settings(), "gemini_api_key", None)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: pytest.fail("no request without a key"))
+    p = GeminiProvider()
+    assert p.status()["available"] is False
+    with pytest.raises(LLMError):
+        p.complete_text("s", [{"role": "user", "content": "x"}])
+    monkeypatch.setenv("GEMINI_API_KEY", "from-env")
+    assert GeminiProvider().api_key == "from-env"
 
 
 # --- Anthropic API -------------------------------------------------------------------
@@ -228,6 +300,17 @@ def test_llm_polish_valid_is_used(monkeypatch):
     assert r.messages[-1].text.startswith("Here's a warm hello!") and r.llm_used
 
 
+def test_llm_polish_keeps_working_when_the_owner_gives_a_budget(monkeypatch):
+    # The draft says "fits within your budget of ₹3,000"; that amount is the owner's, not an invented price.
+    monkeypatch.setenv("UDYAM_ADVISOR_POLISH", "on")
+    prov = FakeProvider(json_out={}, text_out=lambda draft: "Here's a warm hello!\n" + draft)
+    d = _dialog(prov)
+    d.start()
+    r = d.handle("Kirana store in Indore, 3 staff, no GST, need UPI billing, budget 3000")
+    assert "3,000" in r.messages[-1].text
+    assert r.messages[-1].text.startswith("Here's a warm hello!") and r.llm_used
+
+
 def test_llm_errors_never_break_the_flow():
     prov = FakeProvider(json_out=LLMError("timeout"), text_out=None)
     d = _dialog(prov)
@@ -243,3 +326,11 @@ def test_polish_off_for_small_local_models_by_default(monkeypatch):
     d.start()
     d.handle("Kirana store in Indore, 3 staff, no GST, need UPI billing")
     assert "text" not in prov.calls
+
+
+def test_polish_on_by_default_for_hosted_models(monkeypatch):
+    from app.advisor.dialog import _polish_enabled
+
+    monkeypatch.delenv("UDYAM_ADVISOR_POLISH", raising=False)
+    assert all(_polish_enabled(SimpleNamespace(name=n)) for n in ("anthropic", "bedrock", "gemini"))
+    assert not _polish_enabled(SimpleNamespace(name="ollama"))

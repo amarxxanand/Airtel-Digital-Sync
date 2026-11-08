@@ -59,6 +59,7 @@ Without `make`: `cd backend && .venv/bin/uvicorn app.main:app --reload --port 80
 | `ollama` (default in `.env.example`) | Local open model; developed on an RTX 3060 6 GB. `ollama pull qwen2.5:3b` (primary, `UDYAM_OLLAMA_MODEL`) and `ollama pull llama3.2:3b` (alternative). Data never leaves the machine |
 | `bedrock` | Claude through Amazon Bedrock using the AWS credentials / instance role (`UDYAM_BEDROCK_MODEL`, `UDYAM_AWS_REGION`) |
 | `anthropic` | Claude through the Anthropic API (`ANTHROPIC_API_KEY`, `UDYAM_ANTHROPIC_MODEL`) |
+| `gemini` | Gemini Flash through the Google AI Studio free tier (`UDYAM_GEMINI_API_KEY` or `GEMINI_API_KEY`; `UDYAM_GEMINI_MODEL`, default `gemini-3.6-flash`, the newest Flash with usable free-tier limits in Nov 2026). The free tier caps requests per minute and per day; when Google refuses, the advisor rests the LLM for a minute and uses templates. Google may use free-tier prompts to improve its products, so use a paid key for real customer data |
 | `none` | Deterministic templates, zero cost. Same bundles and prices; wording is less natural |
 
 If the provider is down or returns invalid output, the advisor falls back to the template path automatically. Check `GET /api/v1/health` for the active provider and OCR engine.
