@@ -32,7 +32,7 @@ export function ReferralCard({ partner }: { partner: PartnerInfo }) {
       {!ref && !err && <Skeleton className="mt-4 h-48 w-full" />}
       {ref && (
         <div className="mt-4 flex flex-col items-center gap-4">
-          <div role="img" aria-label={t('partner.ref.qr')} className="h-40 w-40 shrink-0 rounded-2xl border border-slate-200 bg-white p-2 [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: ref.qr_svg }} />
+          <div role="img" aria-label={t('partner.ref.qr')} className="theme-light h-40 w-40 shrink-0 rounded-2xl border border-slate-200 bg-white p-2 [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: ref.qr_svg }} />
           <code className="w-full break-all rounded-xl bg-slate-100 px-3 py-2 text-center text-xs text-slate-700">{ref.url}</code>
           <div className="grid w-full grid-cols-2 gap-2">
             <Button variant="secondary" iconLeft={copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} onClick={copy}>{t('partner.ref.copy')}</Button>

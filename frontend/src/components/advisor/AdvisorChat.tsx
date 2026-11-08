@@ -30,8 +30,8 @@ function Typing({ label }: { label: string }) {
   return (
     <div className="flex items-end gap-2" role="status" aria-label={label}>
       <Avatar />
-      <div className="flex items-center gap-1 rounded-2xl rounded-bl-md bg-white px-4 py-3.5 ring-1 ring-slate-200">
-        {[0, 1, 2].map((i) => <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-slate-400" style={{ animationDelay: `${i * 140}ms` }} />)}
+      <div className="flex animate-msg-in items-center gap-1.5 rounded-2xl rounded-bl-md bg-white px-4 py-3.5 ring-1 ring-brand/30">
+        {[0, 1, 2].map((i) => <span key={i} className="h-2 w-2 animate-dot-bounce rounded-full bg-brand" style={{ animationDelay: `${i * 160}ms` }} />)}
       </div>
     </div>
   );
@@ -288,12 +288,13 @@ export default function AdvisorChat() {
             {phase === 'error' && <ErrorBanner message={t('advisor.err.start')} detail={startErr ? t(errorKey(startErr)) : undefined} onRetry={() => void start(true)} retryLabel={t('common.btn.retry')} />}
 
             {items.map((m) => (
-              <motion.div key={m.id} id={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}
+              <motion.div key={m.id} id={m.id} initial={{ opacity: 0, y: 14, x: m.role === 'user' ? 18 : -18, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, x: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                 className={cn('flex items-end gap-2', m.role === 'user' && 'justify-end')}>
                 {m.role === 'assistant' && <Avatar />}
                 <div className={cn('min-w-0', m.rec ? 'w-full max-w-[min(100%,34rem)]' : 'max-w-[85%]')}>
                   <div className={cn('whitespace-pre-line break-words rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed',
-                    m.role === 'user' ? 'rounded-br-md bg-brand text-white' : 'rounded-bl-md bg-white text-ink ring-1 ring-slate-200',
+                    m.role === 'user' ? 'rounded-br-md bg-gradient-to-br from-brand to-[#a30000] text-white shadow-glow' : 'rounded-bl-md bg-white text-ink ring-1 ring-slate-200',
                     m.kind === 'error' && 'bg-danger-soft text-danger ring-danger/20')}>
                     {m.rec ? m.text.split('\n')[0] : m.text}
                   </div>
@@ -317,8 +318,9 @@ export default function AdvisorChat() {
           {showChips && (
             <div className="border-t border-slate-200 bg-white/80 px-3 py-2.5 sm:px-4">
               <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 sm:flex-wrap sm:overflow-visible" role="group">
-                {chips.map((c) => (
-                  <Chip key={c.id} disabled={busy || creating} onClick={() => onPick(c.id, c.label)} className="shrink-0 whitespace-nowrap text-brand-hover ring-brand-ring hover:bg-brand-soft">{c.label}</Chip>
+                {chips.map((c, i) => (
+                  <Chip key={c.id} disabled={busy || creating} onClick={() => onPick(c.id, c.label)} style={{ animationDelay: `${i * 45}ms` }}
+                    className="shrink-0 animate-msg-in whitespace-nowrap text-brand-hover ring-brand-ring hover:bg-brand-soft hover:shadow-glow">{c.label}</Chip>
                 ))}
               </div>
             </div>

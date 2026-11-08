@@ -1,6 +1,7 @@
 'use client';
 import { Loader2, ShieldCheck, Truck } from 'lucide-react';
 import { Card, formatINR } from '@/components/ui';
+import { CountUp } from '@/components/ui/CountUp';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/utils';
 import type { Quote } from '@/lib/api-quote';
@@ -31,7 +32,7 @@ export function QuoteSummary({ quote, updating, empty, className, children }: { 
         <div className={cn('transition-opacity', updating && 'opacity-60')}>
           <div className="mt-2">
             <div className="flex flex-wrap items-baseline gap-x-2">
-              <span data-testid="quote-total" className="text-4xl font-extrabold tracking-tight tabular-nums text-ink sm:text-5xl">{formatINR(quote.monthly_total_inr)}</span>
+              <span data-testid="quote-total" className="bg-gradient-to-br from-white to-[#ff5a5a] bg-clip-text text-4xl font-extrabold tracking-tight tabular-nums text-transparent sm:text-5xl"><CountUp value={quote.monthly_total_inr} format={formatINR} duration={650} /></span>
             </div>
             <p className="mt-1 text-sm text-slate-600">{t('quote.sum.perMonth')}</p>
           </div>

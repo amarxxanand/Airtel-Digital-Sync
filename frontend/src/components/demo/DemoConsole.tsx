@@ -172,7 +172,7 @@ function Simulator() {
         </div>
         <Button type="submit" variant="secondary" block loading={loading} disabled={!token.trim()}>{t('demo.sim.load')}</Button>
       </form>
-      {notFound && <p className="rounded-xl bg-danger-soft p-3 text-sm font-medium text-[#B91C1C]" role="alert">{t('demo.sim.nf')}</p>}
+      {notFound && <p className="rounded-xl bg-danger-soft p-3 text-sm font-medium text-danger-strong" role="alert">{t('demo.sim.nf')}</p>}
       {!order && !notFound && <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-600">{t('demo.sim.none')}</p>}
       {order && (
         <div className="space-y-3 rounded-2xl bg-slate-50 p-4">

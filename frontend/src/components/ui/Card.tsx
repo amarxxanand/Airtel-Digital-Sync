@@ -15,7 +15,7 @@ export function Card({ padded = true, interactive, tone = 'white', className, ..
         tone === 'soft' && 'bg-slate-50 ring-1 ring-slate-200/70 shadow-none',
         tone === 'brand' && 'bg-brand-soft ring-1 ring-brand-ring/60 shadow-none',
         padded && 'p-5 sm:p-6',
-        interactive && 'transition hover:-translate-y-0.5 hover:shadow-pop',
+        interactive && 'transition hover:-translate-y-1 hover:shadow-glow',
         className,
       )}
       {...rest}

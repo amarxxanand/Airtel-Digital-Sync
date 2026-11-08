@@ -13,7 +13,7 @@ export function Chip({ selected, icon, className, children, type = 'button', ...
       aria-pressed={selected}
       className={cn(
         'inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-[15px] font-medium transition-colors',
-        selected ? 'bg-ink text-white' : 'bg-white text-ink ring-1 ring-inset ring-slate-300 hover:bg-slate-50',
+        selected ? 'bg-brand text-white shadow-glow' : 'bg-white text-ink ring-1 ring-inset ring-slate-300 hover:bg-slate-50',
         'disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}

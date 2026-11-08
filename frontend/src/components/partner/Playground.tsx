@@ -17,14 +17,14 @@ export function ScoreGauge({ value }: { value: number }) {
   const f = Math.min(1, value / MAX);
   const [nx, ny] = pt(f, 62);
   return (
-    <svg viewBox="0 0 200 136" className="mx-auto w-full max-w-[260px]" role="img" aria-label={pct(value)}>
+    <svg viewBox="0 0 200 136" className="mx-auto w-full max-w-[260px] text-ink" role="img" aria-label={pct(value)}>
       <path d={arc(0, 0.04 / MAX)} stroke="#DC2626" strokeWidth="14" fill="none" opacity=".35" />
       <path d={arc(0.04 / MAX, 0.12 / MAX)} stroke="#F59E0B" strokeWidth="14" fill="none" opacity=".35" />
       <path d={arc(0.12 / MAX, 1)} stroke="#0F9D58" strokeWidth="14" fill="none" opacity=".35" />
       <path d={arc(0, f)} stroke={value >= 0.12 ? '#0F9D58' : value >= 0.04 ? '#F59E0B' : '#DC2626'} strokeWidth="14" fill="none" strokeLinecap="round" />
-      <line x1={C} y1={C} x2={nx} y2={ny} stroke="#14141F" strokeWidth="3" strokeLinecap="round" />
-      <circle cx={C} cy={C} r="6" fill="#14141F" />
-      <text x={C} y="132" textAnchor="middle" fontSize="22" fontWeight="800" fill="#14141F">{pct(value)}</text>
+      <line x1={C} y1={C} x2={nx} y2={ny} stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+      <circle cx={C} cy={C} r="6" fill="currentColor" />
+      <text x={C} y="132" textAnchor="middle" fontSize="22" fontWeight="800" fill="currentColor">{pct(value)}</text>
     </svg>
   );
 }

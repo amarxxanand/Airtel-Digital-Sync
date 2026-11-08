@@ -21,7 +21,7 @@ export function AppShell({ children, width = 'narrow', hideStepper }: { children
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow-pop">{t('common.misc.skip')}</a>
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 pt-safe backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-brand/30 bg-black/80 pt-safe shadow-[0_8px_30px_-12px_rgba(228,0,0,.35)] backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
           <Logo />
           {!hideStepper && <JourneyStepper className="mx-6 hidden max-w-xl flex-1 md:flex" />}
@@ -43,7 +43,7 @@ export function AppShell({ children, width = 'narrow', hideStepper }: { children
         {children}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white pb-safe">
+      <footer className="border-t border-brand/25 bg-black pb-safe">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="space-y-1">
             <Logo href={null} showProduct={false} className="scale-90 origin-left" />

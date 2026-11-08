@@ -3,10 +3,10 @@ import { cn } from '@/lib/utils';
 export type BadgeVariant = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'brand';
 const styles: Record<BadgeVariant, string> = {
   neutral: 'bg-slate-100 text-slate-700',
-  success: 'bg-success-soft text-[#0B7A44]',
-  warning: 'bg-warning-soft text-[#92580A]',
-  danger: 'bg-danger-soft text-[#B91C1C]',
-  info: 'bg-info-soft text-[#1D4ED8]',
+  success: 'bg-success-soft text-success-strong',
+  warning: 'bg-warning-soft text-warning-strong',
+  danger: 'bg-danger-soft text-danger-strong',
+  info: 'bg-info-soft text-info-strong',
   brand: 'bg-brand-soft text-brand-hover',
 };
 

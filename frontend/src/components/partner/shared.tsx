@@ -88,7 +88,7 @@ export function WrapTick({ x = 0, y = 0, payload, width = 100 }: { x?: number; y
   }
   const shown = lines.slice(0, 3);
   return (
-    <text x={x - 6} y={y - ((shown.length - 1) * 7)} textAnchor="end" fill="#3B3B4A" fontSize={12}>
+    <text x={x - 6} y={y - ((shown.length - 1) * 7)} textAnchor="end" fill="currentColor" fontSize={12}>
       {shown.map((l, i) => <tspan key={i} x={x - 6} dy={i === 0 ? 4 : 14}>{l}</tspan>)}
     </text>
   );

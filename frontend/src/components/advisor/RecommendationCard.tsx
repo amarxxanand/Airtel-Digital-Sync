@@ -3,6 +3,7 @@ import { ArrowRight, HelpCircle, Info, Lock, MapPin, Plus, Sparkles, TrendingDow
 import { useI18n } from '@/i18n';
 import { Badge, Button, formatINR } from '@/components/ui';
 import type { RecommendedLine } from '@/lib/types';
+import { CountUp } from '@/components/ui/CountUp';
 import type { RecX } from './types';
 
 /** Fibre broadband and leased lines (backend app/catalogue/feasibility.py FIBRE_PRODUCTS). */
@@ -33,8 +34,8 @@ export function RecommendationCard({ rec, reasons, interactive, assisted, busy, 
   const hasFibre = rec.lines.some((l) => FIBRE_PRODUCTS.has(l.product_id));
 
   return (
-    <div className="mt-2 w-full overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-      <div className="flex items-center gap-2 bg-ink px-4 py-3 text-white">
+    <div className="mt-2 w-full animate-msg-in overflow-hidden rounded-2xl bg-white shadow-glow ring-1 ring-brand/40">
+      <div className="flex items-center gap-2 bg-gradient-to-r from-brand via-[#b80000] to-[#5c0000] px-4 py-3 text-white">
         <Sparkles className="h-4 w-4 text-amber-300" aria-hidden />
         <p className="flex-1 text-sm font-bold">{t('advisor.rec.title')}</p>
         <Badge variant="neutral" className="bg-white/15 text-white">{rec.segment_label}</Badge>
@@ -77,7 +78,7 @@ export function RecommendationCard({ rec, reasons, interactive, assisted, busy, 
           {/* What the owner pays on the recommended plan (= the quote), with the list price struck through when lower. */}
           <span className="flex items-baseline gap-2">
             {onPlan < rec.monthly_total_inr && <s className="text-sm font-medium tabular-nums text-slate-400">{formatINR(rec.monthly_total_inr)}</s>}
-            <span className="text-xl font-extrabold tabular-nums text-ink">{formatINR(onPlan)}</span>
+            <span className="text-xl font-extrabold tabular-nums text-ink"><CountUp value={onPlan} format={formatINR} /></span>
           </span>
         </div>
         {rec.one_time_total_inr > 0 && (

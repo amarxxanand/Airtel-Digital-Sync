@@ -15,7 +15,7 @@ export function useUnitLabel() {
 export function SoftNote({ children, tone = 'warning', className }: { children: React.ReactNode; tone?: 'warning' | 'info'; className?: string }) {
   const Icon = tone === 'warning' ? AlertTriangle : Info;
   return (
-    <div className={cn('flex items-start gap-2 rounded-xl p-3 text-sm', tone === 'warning' ? 'bg-warning-soft text-[#78350F]' : 'bg-info-soft text-[#1E3A8A]', className)}>
+    <div className={cn('flex items-start gap-2 rounded-xl p-3 text-sm', tone === 'warning' ? 'bg-warning-soft text-warning-strong' : 'bg-info-soft text-info-strong', className)}>
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
@@ -66,7 +66,7 @@ export function LineCard({ meta, quantity, on, priced, issues, onToggle, onQty }
       {on && issues.map((i, k) => (
         <SoftNote key={k} className="mt-3">
           <p>{i.code === 'REQUIRES_GSTIN' ? t('quote.gate.gst') : i.message}</p>
-          <Button variant="ghost" size="sm" className="-ml-3 mt-1 !min-h-[40px] text-[#78350F] underline" onClick={() => onToggle(false)}>{t('quote.line.remove')}</Button>
+          <Button variant="ghost" size="sm" className="-ml-3 mt-1 !min-h-[40px] text-warning-strong underline" onClick={() => onToggle(false)}>{t('quote.line.remove')}</Button>
         </SoftNote>
       ))}
     </li>

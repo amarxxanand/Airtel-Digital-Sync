@@ -35,12 +35,12 @@ export function FunnelCard({ data, loading }: { data: PartnerDashboardData | nul
             <ChartBox height={340} label={t('partner.funnel.title')}>
               {(w) => (
               <BarChart width={w} height={340} data={rows} layout="vertical" margin={{ left: 0, right: 28, top: 8, bottom: 0 }} barGap={2}>
-                <CartesianGrid horizontal={false} stroke="#E2E8F0" />
-                <XAxis type="number" domain={[0, 100]} tickFormatter={(v) => `${v}%`} fontSize={11} />
+                <CartesianGrid horizontal={false} stroke="#34343c" />
+                <XAxis type="number" domain={[0, 100]} tickFormatter={(v) => `${v}%`} fontSize={11} stroke="#9a9aa6" />
                 <YAxis type="category" dataKey="stage" width={100} tick={<WrapTick width={84} />} interval={0} axisLine={false} tickLine={false} />
                 <Tooltip formatter={(v, n, p) => [`${v}% (${formatNumber(n === 'digital' ? p.payload.dCount : p.payload.hCount)})`, n === 'digital' ? t('partner.funnel.dig') : t('partner.funnel.hist')] as [string, string]} />
                 <Legend formatter={(v) => (v === 'digital' ? t('partner.funnel.dig') : t('partner.funnel.hist'))} wrapperStyle={{ fontSize: 12 }} />
-                <Bar isAnimationActive={false} dataKey="historical" fill="#94A3B8" radius={[0, 4, 4, 0]} barSize={10} />
+                <Bar isAnimationActive={false} dataKey="historical" fill="#6b6b78" radius={[0, 4, 4, 0]} barSize={10} />
                 <Bar isAnimationActive={false} dataKey="digital" fill="#E40000" radius={[0, 4, 4, 0]} barSize={10} />
               </BarChart>
               )}

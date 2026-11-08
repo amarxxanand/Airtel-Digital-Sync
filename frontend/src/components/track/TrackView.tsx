@@ -106,7 +106,7 @@ function Hero({ d, updatedAt, refreshing, onRefresh }: { d: Tracker; updatedAt: 
   const live = d.status === 'activated';
   const days = live ? t('track.live') : d.status === 'cancelled' ? t('track.cancelled') : d.days_remaining <= 0 ? t('track.days.today') : d.days_remaining === 1 ? t('track.days.one') : t('track.days', { n: d.days_remaining });
   return (
-    <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-ink to-[#3a0d12] p-5 text-white shadow-pop sm:p-6" aria-label={t('track.order', { id: d.order_id })}>
+    <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-black via-[#2a0507] to-[#6b0a12] p-5 text-white shadow-glow ring-1 ring-brand/30 sm:p-6" aria-label={t('track.order', { id: d.order_id })}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-white/70">{t('track.order', { id: d.order_id })}</p>
@@ -293,14 +293,14 @@ function Messages({ d }: { d: Tracker }) {
   return (
     <Card padded={false} className="overflow-hidden">
       <h2 className="px-5 pb-3 pt-5 text-sm font-semibold uppercase tracking-wide text-slate-500">{t('track.msg.title')}</h2>
-      <div className="max-h-[480px] space-y-3 overflow-y-auto bg-[#ECE5DD] p-3 sm:p-4" tabIndex={0} aria-label={t('track.msg.title')}>
+      <div className="theme-light max-h-[480px] space-y-3 overflow-y-auto bg-[#ECE5DD] p-3 sm:p-4" tabIndex={0} aria-label={t('track.msg.title')}>
         {d.notifications.length === 0 && <p className="py-6 text-center text-sm text-slate-600">{t('track.msg.empty')}</p>}
         {d.notifications.map((n) => {
           const wa = n.channel === 'whatsapp';
           return (
             <div key={n.id} className={cn('relative max-w-[92%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 shadow-sm', wa ? 'bg-[#DCF8C6]' : 'bg-white')}>
               <div className="mb-1 flex items-center justify-between gap-3 text-xs font-semibold">
-                <span className={cn('inline-flex items-center gap-1', wa ? 'text-[#0B7A44]' : 'text-info')}>
+                <span className={cn('inline-flex items-center gap-1', wa ? 'text-success-strong' : 'text-info')}>
                   {wa ? <MessageCircle className="h-3.5 w-3.5" /> : <MessageSquare className="h-3.5 w-3.5" />}
                   {wa ? t('track.msg.wa') : t('track.msg.sms')}
                 </span>
@@ -357,7 +357,7 @@ function DemoControl({ order, onAdvanced }: { order: Tracker; onAdvanced: (d: Tr
   );
 }
 
-const CONFETTI = ['#E40000', '#0F9D58', '#F59E0B', '#2563EB', '#14141F'];
+const CONFETTI = ['#E40000', '#0F9D58', '#F59E0B', '#2563EB', '#FFFFFF'];
 function Celebration({ onDone }: { onDone: () => void }) {
   const { t } = useI18n();
   const reduce = useReducedMotion();

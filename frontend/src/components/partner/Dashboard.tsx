@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n';
 import { ApiError, errorKey } from '@/lib/api';
 import { partnerApi, timeAgo, type CommissionEvent, type PartnerDashboardData, type PartnerInfo } from '@/lib/api-partner';
 import { formatINR } from '@/lib/utils';
+import { CountUp } from '@/components/ui/CountUp';
 import { FunnelCard } from './FunnelCard';
 import { ModelCard } from './ModelCard';
 import { Playground } from './Playground';
@@ -107,16 +108,16 @@ export function Dashboard({ partner }: { partner: PartnerInfo }) {
           ? Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-28 w-full" />)
           : k && (
             <>
-              <StatCard label={t('partner.kpi.journeys')} value={k.digital_journeys} icon={<Users className="h-5 w-5" />} />
-              <StatCard label={t('partner.kpi.quotes')} value={k.quotes} icon={<FileText className="h-5 w-5" />} />
-              <StatCard label={t('partner.kpi.orders')} value={k.orders} icon={<ShoppingBag className="h-5 w-5" />} />
-              <StatCard label={t('partner.kpi.activations')} value={k.activations} icon={<CheckCircle2 className="h-5 w-5" />} hint={speed} />
-              <StatCard label={t('partner.kpi.conversion')} value={`${k.conversion_pct}%`} icon={<Percent className="h-5 w-5" />}
+              <StatCard label={t('partner.kpi.journeys')} value={<CountUp value={k.digital_journeys} />} icon={<Users className="h-5 w-5" />} />
+              <StatCard label={t('partner.kpi.quotes')} value={<CountUp value={k.quotes} />} icon={<FileText className="h-5 w-5" />} />
+              <StatCard label={t('partner.kpi.orders')} value={<CountUp value={k.orders} />} icon={<ShoppingBag className="h-5 w-5" />} />
+              <StatCard label={t('partner.kpi.activations')} value={<CountUp value={k.activations} />} icon={<CheckCircle2 className="h-5 w-5" />} hint={speed} />
+              <StatCard label={t('partner.kpi.conversion')} value={<CountUp value={k.conversion_pct} format={(n) => `${n.toFixed(1)}%`} />} icon={<Percent className="h-5 w-5" />}
                 delta={{ value: `${(k.conversion_pct / k.historical_conversion_pct).toFixed(1)}x`, positive: k.conversion_pct >= k.historical_conversion_pct }}
                 hint={t('partner.kpi.vsHist', { pct: k.historical_conversion_pct })} className="col-span-2 lg:col-span-1" />
-              <StatCard label={t('partner.kpi.earned')} value={formatINR(k.commission_earned_inr)} icon={<IndianRupee className="h-5 w-5" />}
+              <StatCard label={t('partner.kpi.earned')} value={<CountUp value={k.commission_earned_inr} format={formatINR} />} icon={<IndianRupee className="h-5 w-5" />}
                 hint={k.commission_retention_held_inr ? t('partner.kpi.held', { amt: formatINR(k.commission_retention_held_inr) }) : undefined} />
-              <StatCard label={t('partner.kpi.pending')} value={formatINR(k.commission_pending_inr)} icon={<Clock className="h-5 w-5" />} />
+              <StatCard label={t('partner.kpi.pending')} value={<CountUp value={k.commission_pending_inr} format={formatINR} />} icon={<Clock className="h-5 w-5" />} />
               <Link href="/partner/triage/" className="col-span-2 flex min-h-[44px] items-center justify-center rounded-2xl bg-brand p-4 text-center font-bold text-white shadow-card hover:bg-brand-hover lg:col-span-1">{t('partner.dash.toQueue')}</Link>
             </>
           )}

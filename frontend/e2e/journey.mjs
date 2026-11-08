@@ -41,6 +41,9 @@ async function shot(name) {
 const go = (path) => page.goto(`${BASE}${path}`, { waitUntil: 'networkidle2' });
 const click = async (sel) => { const el = await page.waitForSelector(sel, { visible: true }); await el.scrollIntoView(); await el.click(); };
 const text = (sel) => page.$eval(sel, (e) => e.textContent.trim());
+// The quote total counts up (CountUp); its aria-label holds the settled value.
+const total = () => page.$eval('[data-testid="quote-total"] [aria-label]', (e) => e.getAttribute('aria-label'));
+const totalIsNot = (v) => page.waitForFunction((x) => document.querySelector('[data-testid="quote-total"] [aria-label]')?.getAttribute('aria-label') !== x, { timeout: 15000 }, v);
 const waitEnabled = (sel, timeout = 30000) => page.waitForFunction((s) => { const e = document.querySelector(s); return e && !e.disabled; }, { timeout }, sel);
 
 try {
@@ -68,17 +71,17 @@ try {
   await click('[data-testid="rec-quote"]');
   await page.waitForFunction(() => location.pathname.startsWith('/quote'), { timeout: 30000 });
   await page.waitForSelector('[data-testid="quote-total"]', { visible: true });
-  const t0 = await text('[data-testid="quote-total"]');
+  const t0 = await total();
   await click('[data-testid="addon-add"]');
-  await page.waitForFunction((v) => document.querySelector('[data-testid="quote-total"]')?.textContent.trim() !== v, { timeout: 15000 }, t0);
-  const t1 = await text('[data-testid="quote-total"]');
+  await totalIsNot(t0);
+  const t1 = await total();
   log(`quote total ${t0} -> ${t1} (add-on)`);
   const is24 = await page.$eval('[data-testid="contract-24"]', (e) => e.getAttribute('aria-checked') === 'true');
   const months = is24 ? 36 : 24;
   await click(`[data-testid="contract-${months}"]`);
   await page.waitForFunction((m) => document.querySelector(`[data-testid="contract-${m}"]`)?.getAttribute('aria-checked') === 'true', { timeout: 15000 }, months);
-  await page.waitForFunction((v) => document.querySelector('[data-testid="quote-total"]')?.textContent.trim() !== v, { timeout: 15000 }, t1);
-  log(`contract set to ${months} months, total now ${await text('[data-testid="quote-total"]')}`);
+  await totalIsNot(t1);
+  log(`contract set to ${months} months, total now ${await total()}`);
   await shot('quote-edited');
   await waitEnabled('[data-testid="quote-accept"]');
   await click('[data-testid="quote-accept"]');

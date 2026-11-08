@@ -49,13 +49,13 @@ export function ModelCard() {
                 <ChartBox height={320} label={t('partner.or.title')}>
                   {(w) => (
                   <BarChart width={w} height={320} data={rows} layout="vertical" margin={{ left: 0, right: 36, top: 4, bottom: 0 }}>
-                    <XAxis type="number" domain={[0, 4]} ticks={[0, 1, 2, 3, 4]} tickFormatter={(v) => `x${v}`} fontSize={11} />
+                    <XAxis type="number" domain={[0, 4]} ticks={[0, 1, 2, 3, 4]} tickFormatter={(v) => `x${v}`} fontSize={11} stroke="#9a9aa6" />
                     <YAxis type="category" dataKey="label" width={132} tick={<WrapTick width={126} />} interval={0} axisLine={false} tickLine={false} />
-                    <ReferenceLine x={1} stroke="#14141F" strokeDasharray="4 3" />
+                    <ReferenceLine x={1} stroke="currentColor" strokeDasharray="4 3" />
                     <Tooltip formatter={(v) => [`x${v}`, t('partner.or.axis')] as [string, string]} />
                     <Bar isAnimationActive={false} dataKey="or" barSize={16} radius={[0, 4, 4, 0]}>
                       {rows.map((r) => <Cell key={r.id} fill={r.or >= 1 ? '#0F9D58' : '#DC2626'} />)}
-                      <LabelList dataKey="or" position="right" formatter={(v: unknown) => `x${v}`} fontSize={12} fontWeight={700} />
+                      <LabelList dataKey="or" position="right" formatter={(v: unknown) => `x${v}`} fontSize={12} fontWeight={700} fill="currentColor" />
                     </Bar>
                   </BarChart>
                   )}

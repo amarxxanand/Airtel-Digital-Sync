@@ -70,7 +70,7 @@ export function DocCard({ type, doc, state, preview, onFile, disabled, optional 
       )}
 
       {state?.status === 'error' && (
-        <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm font-medium text-[#7F1D1D]"><XCircle className="mt-0.5 h-4 w-4 shrink-0" />{state.error}</p>
+        <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm font-medium text-danger-strong"><XCircle className="mt-0.5 h-4 w-4 shrink-0" />{state.error}</p>
       )}
 
       {doc && !busy && (
@@ -83,12 +83,12 @@ export function DocCard({ type, doc, state, preview, onFile, disabled, optional 
             {doc.retained_for_review && <Badge variant="neutral">{t('kyc.d.retained')}</Badge>}
           </div>
           {wrong && (
-            <p role="alert" className="flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-sm font-medium text-[#78350F]">
+            <p role="alert" className="flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-sm font-medium text-warning-strong">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{t('kyc.d.wrong', { type: tx(`kyc.d.${doc.detected_type}`) })}
             </p>
           )}
           {(!doc.readable || doc.error) && (
-            <p role="alert" className="flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm font-medium text-[#7F1D1D]">
+            <p role="alert" className="flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm font-medium text-danger-strong">
               <XCircle className="mt-0.5 h-4 w-4 shrink-0" /><span>{t('kyc.d.unreadable')}{doc.error ? <span className="mt-0.5 block text-xs font-normal opacity-80">{doc.error}</span> : null}</span>
             </p>
           )}

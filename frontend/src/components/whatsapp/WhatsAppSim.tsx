@@ -198,7 +198,7 @@ export default function WhatsAppSim() {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-10">
       {/* Phone */}
-      <div className="mx-auto w-full sm:max-w-[390px] sm:rounded-[2.6rem] sm:bg-ink sm:p-2.5 sm:shadow-pop">
+      <div className="theme-light mx-auto w-full sm:max-w-[390px] sm:rounded-[2.6rem] sm:bg-ink sm:p-2.5 sm:shadow-pop">
         <div className="relative flex h-[calc(100dvh-11rem)] min-h-[480px] flex-col overflow-hidden rounded-2xl ring-1 ring-slate-300 sm:h-[min(720px,calc(100dvh-8rem))] sm:rounded-[2.1rem] sm:ring-0">
           <header className="flex shrink-0 items-center gap-2 bg-[#075E54] px-2.5 py-2.5 text-white sm:pt-4">
             <Link href="/" aria-label="Accel Business" className="grid h-9 w-7 place-items-center"><ArrowLeft className="h-5 w-5" aria-hidden /></Link>

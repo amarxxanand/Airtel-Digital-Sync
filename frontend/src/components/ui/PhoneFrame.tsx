@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 /** Phone bezel for the WhatsApp simulator. `children` is the scrolling chat area. */
 export function PhoneFrame({ title = 'Accel Business', subtitle = 'Business account', avatar, children, footer, className }: { title?: string; subtitle?: string; avatar?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn('mx-auto w-full max-w-[380px] rounded-[2.5rem] bg-ink p-2.5 shadow-pop', className)}>
+    <div className={cn('theme-light mx-auto w-full max-w-[380px] rounded-[2.5rem] bg-ink p-2.5 shadow-pop', className)}>
       <div className="relative flex h-[min(720px,80dvh)] flex-col overflow-hidden rounded-[2rem] bg-[#ECE5DD]">
         <div className="absolute left-1/2 top-2 z-20 h-5 w-24 -translate-x-1/2 rounded-full bg-ink" aria-hidden />
         <header className="flex shrink-0 items-center gap-2 bg-[#075E54] px-3 pb-3 pt-9 text-white">

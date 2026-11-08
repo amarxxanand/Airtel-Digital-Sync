@@ -6,6 +6,74 @@
   --indic-stack: 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Kannada', 'Noto Sans Bengali',
     'Noto Sans Gurmukhi', 'Noto Sans Malayalam', 'Noto Sans Gujarati', 'Nirmala UI', 'Mangal',
     'Shruti', 'Latha', 'Gautami', 'Tunga', 'Vrinda', 'Kartika', 'Raavi';
+  color-scheme: dark;
+  /* Black-and-red theme. Colours are "R G B" so Tailwind opacity modifiers keep working (tailwind.config.ts).
+     The slate scale is inverted: slate-50 is the darkest panel, slate-900 the lightest text. */
+  --surface: 9 9 11;
+  --card: 21 21 25;
+  --ink: 244 244 246;
+  --ink-soft: 200 200 210;
+  --ink-bg: 36 36 43;
+  --slate-50: 27 27 32;
+  --slate-100: 36 36 42;
+  --slate-200: 52 52 60;
+  --slate-300: 72 72 82;
+  --slate-400: 116 116 128;
+  --slate-500: 150 150 162;
+  --slate-600: 178 178 190;
+  --slate-700: 208 208 217;
+  --slate-800: 228 228 234;
+  --slate-900: 243 243 246;
+  --brand-soft: 54 12 14;
+  --brand-ring: 150 30 30;
+  --success: 52 211 120;
+  --success-soft: 12 44 28;
+  --success-strong: 110 231 160;
+  --warning-soft: 52 36 8;
+  --warning-strong: 251 191 36;
+  --danger-soft: 58 14 16;
+  --danger-strong: 252 165 165;
+  --info: 96 165 250;
+  --info-soft: 14 30 58;
+  --info-strong: 147 197 253;
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, .06), 0 10px 28px -10px rgba(0, 0, 0, .7);
+  --shadow-pop: 0 0 0 1px rgba(255, 255, 255, .08), 0 18px 44px rgba(0, 0, 0, .75);
+}
+
+/* The original light palette, kept for things that must look like the real world: the WhatsApp phone mock-up,
+   chat-style notification previews and QR codes. */
+.theme-light {
+  color-scheme: light;
+  --surface: 246 247 249;
+  --card: 255 255 255;
+  --ink: 20 20 31;
+  --ink-soft: 59 59 74;
+  --ink-bg: 20 20 31;
+  --slate-50: 248 250 252;
+  --slate-100: 241 245 249;
+  --slate-200: 226 232 240;
+  --slate-300: 203 213 225;
+  --slate-400: 148 163 184;
+  --slate-500: 100 116 139;
+  --slate-600: 71 85 105;
+  --slate-700: 51 65 85;
+  --slate-800: 30 41 59;
+  --slate-900: 15 23 42;
+  --brand-soft: 255 241 241;
+  --brand-ring: 248 180 180;
+  --success: 15 157 88;
+  --success-soft: 231 246 238;
+  --success-strong: 11 122 68;
+  --warning-soft: 254 243 220;
+  --warning-strong: 146 88 10;
+  --danger-soft: 253 236 236;
+  --danger-strong: 185 28 28;
+  --info: 37 99 235;
+  --info-soft: 232 239 253;
+  --info-strong: 29 78 216;
+  --shadow-card: 0 1px 2px rgba(20, 20, 31, .04), 0 4px 16px rgba(20, 20, 31, .06);
+  --shadow-pop: 0 8px 32px rgba(20, 20, 31, .16);
+  color: rgb(var(--ink));
 }
 
 /* Script-specific stacks so each language prefers its own Noto face. */
@@ -21,6 +89,10 @@ html[lang='hi'] body, html[lang='mr'] body { font-family: var(--font-inter), var
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   @apply bg-surface text-ink antialiased;
+  background-image:
+    radial-gradient(1200px 520px at 85% -120px, rgba(228, 0, 0, .16), transparent 60%),
+    radial-gradient(900px 480px at -10% 30%, rgba(228, 0, 0, .06), transparent 60%);
+  background-attachment: fixed;
   font-size: 16px;
   line-height: 1.55;
   padding-left: env(safe-area-inset-left);
@@ -29,7 +101,7 @@ body {
 /* Indic scripts need a little more line height for stacked marks. */
 html:not([lang='en']) body { line-height: 1.7; }
 
-:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 3px solid #ff4d4d; outline-offset: 2px; border-radius: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
@@ -41,3 +113,47 @@ html:not([lang='en']) body { line-height: 1.7; }
   .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
   .pt-safe { padding-top: env(safe-area-inset-top); }
 }
+
+/* ---- Dark theme: white surfaces become the card colour (.theme-light turns them back to white) ---- */
+.bg-white { background-color: rgb(var(--card) / var(--tw-bg-opacity, 1)); }
+.bg-white\/95 { background-color: rgb(var(--card) / .95); }
+.bg-white\/90 { background-color: rgb(var(--card) / .9); }
+.bg-white\/80 { background-color: rgb(var(--card) / .8); }
+.bg-white\/70 { background-color: rgb(var(--card) / .7); }
+.bg-white\/60 { background-color: rgb(var(--card) / .6); }
+.hover\:bg-white:hover, .focus\:bg-white:focus { background-color: rgb(var(--card)); }
+/* "Ink" panels (avatars, code blocks, toasts, phone bezels) stay dark while text-ink turns light. */
+.bg-ink { background-color: rgb(var(--ink-bg) / var(--tw-bg-opacity, 1)); }
+.bg-ink\/50 { background-color: rgba(0, 0, 0, .62); }
+@media (min-width: 640px) { .sm\:bg-ink { background-color: rgb(var(--ink-bg)); } }
+/* Amber notes on the recommendation card. */
+.bg-amber-50\/60 { background-color: rgb(var(--warning-soft) / .6); }
+.text-amber-700, .text-amber-800 { color: rgb(var(--warning-strong)); }
+.theme-light .text-amber-700 { color: #b45309; }
+.theme-light .text-amber-800 { color: #92400e; }
+input, textarea, select { color: rgb(var(--ink)); }
+::placeholder { color: rgb(var(--slate-400)); opacity: 1; }
+::selection { background: rgba(228, 0, 0, .45); color: #fff; }
+
+/* ---- Interaction: hover lift + red glow on clickable cards, press feedback on every control ---- */
+button, a, [role='button'], summary { -webkit-tap-highlight-color: transparent; }
+/* `scale` / `translate` (not `transform`) so centred elements that already use translate classes don't jump. */
+button:not(:disabled), a[class*='rounded'], [role='button'], .card-hover {
+  transition: scale .14s ease, translate .2s ease, box-shadow .2s ease, background-color .15s ease, color .15s ease, opacity .15s ease;
+}
+button:not(:disabled):active, a[class*='rounded']:active, [role='button']:active { scale: .97; }
+:is(a, button).shadow-card:hover, :is(a, button)[class*='rounded-2xl'][class*='ring-1']:hover, .card-hover:hover {
+  translate: 0 -3px;
+  box-shadow: 0 0 0 1px rgba(228, 0, 0, .55), 0 14px 34px -10px rgba(228, 0, 0, .38);
+}
+li.shadow-card { transition: box-shadow .2s ease; }
+li.shadow-card:hover { box-shadow: 0 0 0 1px rgba(228, 0, 0, .35), 0 12px 30px -12px rgba(228, 0, 0, .3); }
+.theme-light :is(a, button).shadow-card:hover { box-shadow: var(--shadow-pop); }
+
+/* Scroll-reveal (components/ui/Reveal.tsx): hidden until it enters the viewport, then rises in. */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s cubic-bezier(.2, .8, .2, 1), transform .7s cubic-bezier(.2, .8, .2, 1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
+
+/* Thin dark scrollbars. */
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--slate-300)) transparent; }

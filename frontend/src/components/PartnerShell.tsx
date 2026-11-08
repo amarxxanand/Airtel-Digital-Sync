@@ -36,7 +36,7 @@ export function PartnerShell({ children, partner }: { children: React.ReactNode;
   const path = usePathname() ?? '/partner/';
   return (
     <div className="min-h-screen bg-surface lg:flex">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white p-4 lg:sticky lg:top-0 lg:flex lg:h-screen">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-brand/20 bg-black p-4 lg:sticky lg:top-0 lg:flex lg:h-screen">
         <Logo href="/partner/" />
         <p className="mb-2 mt-8 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">{t('common.partner.portal')}</p>
         <nav className="flex flex-col gap-1">
@@ -57,7 +57,7 @@ export function PartnerShell({ children, partner }: { children: React.ReactNode;
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 pt-safe backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-40 border-b border-brand/30 bg-black/80 pt-safe backdrop-blur-md lg:hidden">
           <div className="flex h-14 items-center gap-3 px-4">
             <Logo href="/partner/" showProduct={false} />
             <div className="ml-auto flex items-center gap-2"><LanguageSwitcher /></div>
@@ -66,7 +66,7 @@ export function PartnerShell({ children, partner }: { children: React.ReactNode;
             {NAV.map((n) => {
               const on = n.match(path);
               return (
-                <Link key={n.key} href={n.href} aria-current={on ? 'page' : undefined} className={cn('inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold', on ? 'bg-ink text-white' : 'bg-slate-100 text-slate-700')}>
+                <Link key={n.key} href={n.href} aria-current={on ? 'page' : undefined} className={cn('inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold', on ? 'bg-brand text-white' : 'bg-slate-100 text-slate-700')}>
                   <n.icon className="h-4 w-4" />
                   {t(n.key)}
                 </Link>
@@ -74,7 +74,7 @@ export function PartnerShell({ children, partner }: { children: React.ReactNode;
             })}
           </nav>
         </header>
-        <div className="hidden items-center justify-end gap-3 border-b border-slate-200 bg-white px-8 py-3 lg:flex">
+        <div className="hidden items-center justify-end gap-3 border-b border-brand/20 bg-black/60 px-8 py-3 lg:flex">
           <LanguageSwitcher />
         </div>
         <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
