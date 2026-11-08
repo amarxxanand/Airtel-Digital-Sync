@@ -229,5 +229,10 @@
  "spend_save": "You pay about {current}/month today. This bundle is {bundle}/month with GST, so you save {delta} a month ({year} a year).",
  "spend_more": "You pay about {current}/month today. This bundle is {bundle}/month with GST: {delta} more, about {day} a day, for {n} business services on one bill.",
  "block.fibre": "Fibre isn't available at your pincode yet.",
- "issue.FIBRE_NOT_FEASIBLE": "{product} needs a fibre line, which isn't available at pincode {pincode} yet."
+ "issue.FIBRE_NOT_FEASIBLE": "{product} needs a fibre line, which isn't available at pincode {pincode} yet.",
+ "st_greeting": "Hello! Nice to meet you.",
+ "st_mic_check": "Yes, I can hear you clearly.",
+ "st_identity": "I'm Udyam Sathi, the digital advisor from Accel Business. I ask a few quick questions about your business and suggest the right internet and digital services, with one clear monthly price.",
+ "st_thanks": "You're welcome!",
+ "st_next": "Whenever you're ready, tap Get quote, or tell me what to change in the plan."
 }

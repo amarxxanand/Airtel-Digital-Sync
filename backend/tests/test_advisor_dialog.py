@@ -234,14 +234,76 @@ def _questions(turn):
     return [m["text"] for m in turn["messages"] if m["kind"] == "question"]
 
 
-def test_mic_check_is_not_a_business_and_is_asked_once_more(client):
+def _texts(turn):
+    return [m["text"] for m in turn["messages"]]
+
+
+def test_mic_check_is_answered_and_the_business_question_repeated(client):
     sid = _start(client)["session_id"]
-    t = _say(client, sid, "i am audible")
-    assert t["profile"]["business_type"] is None and t["state"] == "ASK_BUSINESS"
-    assert "didn't catch what kind of business" in _questions(t)[-1]
-    assert any(q["id"].startswith("bt:") for q in t["quick_replies"])
-    t = _say(client, sid, "can you hear me")  # asked again only once, then the flow moves on
+    for said in ("i am audible", "can you hear me", "Am I audible?"):  # never a business, never moves the flow on
+        t = _say(client, sid, said)
+        assert t["profile"]["business_type"] is None and t["state"] == "ASK_BUSINESS"
+        assert "I can hear you clearly" in _texts(t)[0]
+        assert "what kind of business" in _questions(t)[-1]
+        assert any(q["id"].startswith("bt:") for q in t["quick_replies"])
+        assert t["recommendation"] is None and t["llm_used"] is False
+
+
+# --- small talk: greetings, mic checks, "who are you", thanks --------------------------------------
+def test_greetings_and_questions_about_the_advisor_never_skip_a_question(client):
+    sid = _start(client)["session_id"]
+    for said, reply in [("HELLO", "Hello! Nice to meet you."), ("hello?", "Hello!"), ("who are you?", "I'm Udyam Sathi"),
+                        ("what can you do", "I'm Udyam Sathi"), ("thanks", "You're welcome!")]:
+        t = _say(client, sid, said)
+        assert reply in _texts(t)[0], (said, _texts(t))
+        assert t["state"] == "ASK_BUSINESS" and t["recommendation"] is None, said
+        assert "what kind of business" in _questions(t)[-1]
+    t = _say(client, sid, "I run a kirana store in Indore with 3 staff")  # the conversation carries on normally
+    assert t["profile"]["business_type"] == "Kirana store" and t["profile"]["city"] == "Indore"
+
+
+def test_small_talk_mid_flow_repeats_the_open_question_without_its_lead_in(client):
+    sid = _start(client)["session_id"]
+    t = _say(client, sid, "kirana store")
     assert t["state"] == "ASK_SCALE"
+    t = _say(client, sid, "hello, can you hear me?")
+    assert t["state"] == "ASK_SCALE" and "I can hear you clearly" in _texts(t)[0]
+    assert "How many people" in _questions(t)[-1] and not _questions(t)[-1].startswith("Thanks!")
+    assert any(q["id"].startswith("emp:") for q in t["quick_replies"])
+
+
+def test_small_talk_during_the_staff_count_check_keeps_the_check_open(client):
+    sid = _start(client)["session_id"]
+    _say(client, sid, "kirana store")
+    _say(client, sid, "426 people")
+    t = _say(client, sid, "hello")
+    assert "426 people" in _questions(t)[-1]
+    assert [q["id"] for q in t["quick_replies"]] == ["emp:426", "emp:5", "act:emp_no"]
+    assert _say(client, sid, qr="emp:5")["profile"]["employee_count"] == 5
+
+
+def test_thanks_after_a_plan_keeps_the_plan(client, rec_session):
+    sid = rec_session["session_id"]
+    t = _say(client, sid, "thank you so much!")
+    assert _texts(t)[:2] == ["You're welcome!", "Whenever you're ready, tap Get quote, or tell me what to change in the plan."]
+    assert _ids(t) == _ids(rec_session) and any(q["id"] == "act:quote" for q in t["quick_replies"])
+    t = _say(client, sid, "who are you?")  # used to be read as "explain the plan"
+    assert "I'm Udyam Sathi" in _texts(t)[0] and _ids(t) == _ids(rec_session)
+
+
+def test_small_talk_is_answered_in_the_chat_language(client):
+    sid = _start(client, "hi")["session_id"]
+    t = _say(client, sid, "क्या आप मुझे सुन सकते हैं?")
+    assert "सुन पा रहा हूँ" in _texts(t)[0] and t["state"] == "ASK_BUSINESS"
+    t = _say(client, sid, "namaste ji")
+    assert _texts(t)[0].startswith("नमस्ते!")
+
+
+def test_a_greeting_with_business_details_is_a_normal_answer(client):
+    sid = _start(client)["session_id"]
+    t = _say(client, sid, "Hello, I run a pharmacy in Lucknow with 4 staff")
+    assert t["profile"]["business_type"] == "Pharmacy" and t["profile"]["city"] == "Lucknow"
+    assert not any("Nice to meet you" in x for x in _texts(t))
 
 
 def test_large_staff_count_is_checked_and_a_misheard_range_is_offered(client):

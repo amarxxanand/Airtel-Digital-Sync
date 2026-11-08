@@ -5,7 +5,9 @@ ASK_BUDGET_REG (Q4) -> RECOMMENDED -> REFINE.
 
 Only missing question groups are asked, each at most once (so <= 4
 questions); a message that already carries the critical slots goes straight
-to a recommendation. Product choice always comes from
+to a recommendation. Small talk ("hello", "can you hear me", "who are you",
+"thanks") is answered in kind and the open question repeated; it is never
+taken as an answer or a skip. Product choice always comes from
 ``catalogue.service.recommend``; the LLM (optional) only fills slot gaps and
 polishes wording.
 """
@@ -254,7 +256,10 @@ class Dialog:
             self._handle_quick_reply(quick_reply_id.strip())
         elif text and text.strip():
             self._maybe_switch_language(text)
-            if self.state in ("RECOMMENDED", "REFINE"):
+            chat = nlu.small_talk(text)
+            if chat:
+                self._small_talk(chat)
+            elif self.state in ("RECOMMENDED", "REFINE"):
                 self._refine(text)
             else:
                 self._answer(text)
@@ -306,7 +311,8 @@ class Dialog:
             return
         self._recommend()
 
-    def _ask(self, group: str) -> None:
+    def _ask(self, group: str, again: bool = False) -> None:
+        """Ask a question group. ``again``: repeat it after small talk, without the "Thanks!" / "Almost done!" lead-in."""
         t, lang, p = nlg.t, self.lang, self.profile
         if group == "business":
             text = t(lang, "q_business")
@@ -318,7 +324,7 @@ class Dialog:
                 parts.append(t(lang, "q_sites"))
             if not p.city:
                 parts.append(t(lang, "q_city"))
-            text = t(lang, "q_scale", parts=" ".join(parts))
+            text = " ".join(parts) if again else t(lang, "q_scale", parts=" ".join(parts))
         elif group == "connectivity":
             text = t(lang, "q_connectivity")
         else:
@@ -327,11 +333,35 @@ class Dialog:
                 parts.append(t(lang, "q_budget"))
             if p.has_gstin is None:
                 parts.append(t(lang, "q_gst"))
-            text = t(lang, "q_budget_reg", parts=" ".join(parts))
-        self._asked().append(group)
+            text = " ".join(parts) if again else t(lang, "q_budget_reg", parts=" ".join(parts))
+        if again and not text:  # nothing left to ask in this group
+            self._advance()
+            return
+        if group not in self._asked():
+            self._asked().append(group)
         self.state = STATE_OF[group]
         self._say(text, "question")
         self.result.quick_replies = chips_for(group, p, lang)
+
+    def _small_talk(self, kind: str) -> None:
+        """Answer a greeting, mic check, "who are you" or thanks in kind, then repeat the open question.
+
+        Small talk is not an answer: nothing is skipped or counted as asked, and no LLM call is made, so "hello" or
+        "can you hear me" no longer move the owner on to the next question (or to a plan built on nothing)."""
+        t, lang = nlg.t, self.lang
+        self._say(t(lang, f"st_{kind}"), "text")
+        if self.state in ("RECOMMENDED", "REFINE") and self.rec is not None:
+            self._say(t(lang, "st_next"), "text")
+            self.result.quick_replies = chips_for("recommended", self.profile, lang, self.rec)
+            return
+        if self.meta.get("confirm_emp") is not None:  # "Just to check: N people?" is still open
+            self._ask_confirm_employees()
+            return
+        group = GROUP_OF_STATE.get(self.state)
+        if group:
+            self._ask(group, again=True)
+        else:
+            self._advance()
 
     def _extract(self, text: str, expecting: list[str]) -> dict[str, Any]:
         det = nlu.extract(text, expecting)

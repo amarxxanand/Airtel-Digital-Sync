@@ -745,6 +745,72 @@ def is_filler(text: str | None) -> bool:
     return bool(_FILLER.match(t)) or yes_no(t) is False
 
 
+# --- small talk ----------------------------------------------------------------------------
+# Greetings, mic checks, "who are you" and thanks get a short reply in kind, and then the open question is asked
+# again. Before this, they counted as "skip this question" and moved the flow on. Latin phrases match whole words
+# only; Indic phrases match anywhere. A message counts as small talk only if nothing else is left once these
+# phrases and a few filler words are removed, so "hello, I run a pharmacy in Lucknow" is still a normal answer.
+def _latin(*alts: str) -> str:
+    return r"(?<![a-z0-9])(?:" + "|".join(alts) + r")(?![a-z0-9])"
+
+
+_SMALL_TALK: tuple[tuple[str, re.Pattern], ...] = (
+    ("mic_check", re.compile(
+        _latin(r"(?:am i|is my (?:voice|mic|sound)|is (?:the |this |my )?(?:mic|microphone|sound)|is this|is it)"
+               r"\s+(?:audible|working|clear|coming(?: through)?|okay|ok|fine)",
+               r"i am audible|i'm audible|audible", r"(?:can|could|do) you (?:hear|listen to) me(?: (?:clearly|now|properly|well))?",
+               r"are you (?:able to )?(?:hear(?:ing)?|listening to) me", r"(?:you )?hear me", r"mic (?:check|test(?:ing)?)",
+               r"testing(?: testing)?(?: (?:1 2 3|123|one two three))?", r"(?:are|r) (?:you|u) there", r"(?:is )?any(?:one|body) there",
+               r"(?:kya )?(?:aap|tum|ap) (?:mujhe |muje )?sun (?:pa )?(?:rahe|sakte|rhe) (?:ho|hai|hain|hon)",
+               r"(?:meri )?aa?wa?a?z (?:aa|a) rahi (?:hai|he)?", r"sunai de (?:raha|rahi) (?:hai|he)?")
+        + r"|(?:क्या )?(?:आप |तुम )?(?:मुझे )?सुन (?:पा )?(?:रहे|सकते) (?:हो|हैं|है)|(?:मेरी )?आवाज आ रही(?: है)?"
+          r"|सुनाई दे (?:रहा|रही)(?: है)?|माझा आवाज येत आहे का|ऐकू येत (?:आहे|आहेत)")),
+    ("identity", re.compile(
+        _latin(r"who (?:are|r) (?:you|u)", r"who is this", r"what are you", r"what (?:can|do) you do",
+               r"how (?:can|will) you help(?: me)?", r"are you (?:a |an )?(?:bot|robot|human|real(?: person)?|ai|machine|person)",
+               r"(?:what is|what's|whats) your name", r"your name", r"who am i (?:talking|speaking) to",
+               r"(?:aap|tum|ap) kaun (?:ho|hai|hain)", r"kaun (?:ho|hai) (?:aap|tum)", r"(?:aapka|tumhara) naam(?: kya hai)?")
+        + r"|(?:आप|तुम) कौन (?:हो|हैं|है)|आपका नाम(?: क्या है)?|तुम्हारा नाम|तुम्ही कोण आहात")),
+    ("thanks", re.compile(
+        _latin(r"thanks?(?: (?:you|u))?(?: (?:so much|very much|a lot|again))?", r"thank (?:you|u)(?: (?:so much|very much|a lot))?",
+               r"thx", r"tysm", r"many thanks", r"dhanyavaa?d", r"dhanyawaa?d", r"shukriya")
+        + r"|धन्यवाद|शुक्रिया|थैंक (?:यू|यु)|थैंक्स|आभार|நன்றி|ধন্যবাদ|આભાર|ధన్యవాదాలు|ధన్యవాదం|ಧನ್ಯವಾದಗಳು|ಧನ್ಯವಾದ|"
+          r"ਧੰਨਵਾਦ|ਸੁਕਰੀਆ|നന്ദി")),
+    ("greeting", re.compile(
+        _latin(r"hel+o+", r"helo", r"hlo", r"hi+", r"hey+", r"hiya", r"namaste", r"namaskar(?:am)?", r"vanakkam",
+               r"sat sri akal", r"ram ram", r"good (?:morning|afternoon|evening|day)")
+        + r"|नमस्ते|नमस्कार|हेलो|हैलो|हाय|राम राम|வணக்கம்|নমস্কার|নমস্তে|হ্যালো|નમસ્તે|હેલો|నమస్తే|నమస్కారం|హలో|"
+          r"ನಮಸ್ಕಾರ|ಹಲೋ|ਸਤ ਸ੍ਰੀ ਅਕਾਲ|ਹੈਲੋ|നമസ്കാരം|ഹലോ")),
+)
+# Words that may surround small talk without making it an answer: "hello sir", "ok thanks", "hi there again".
+_SMALL_TALK_LEFTOVER = frozenset(
+    "ok okay so please pls plz sir madam maam ma'am ji jee bhai bro dear there again everyone all oh um umm hmm hm yes "
+    "yeah yep haan han ha and just now friend buddy sathi udyam accel the to you me now hello hi hey "
+    "जी भाई सर हाँ हां ओके अच्छा".split())
+_SMALL_TALK_ORDER = ("mic_check", "identity", "thanks", "greeting")
+# Nukta signs (Devanagari, Bengali, Gurmukhi, Gujarati): "आवाज़" can arrive with or without one; patterns omit them.
+_NUKTA = dict.fromkeys(map(ord, "़়਼઼"))
+_PUNCT_SPLIT = re.compile(r"[\s.,!?;:\"“”‘’()\[\]\-–—…।॥/]+")
+
+
+def small_talk(text: str | None) -> str | None:
+    """'mic_check' | 'identity' | 'thanks' | 'greeting' when the whole message is small talk, else None."""
+    t = normalize(text or "").translate(_NUKTA)
+    if not t or len(t) > 120:
+        return None
+    found: set[str] = set()
+    for kind, rx in _SMALL_TALK:
+        t, n = rx.subn(" ", t)
+        if n:
+            found.add(kind)
+    if not found:
+        return None
+    # Split on spaces and punctuation, not \W: Indic vowel signs are not \w and would cut words apart.
+    words = [w.strip("'") for w in _PUNCT_SPLIT.split(t)]
+    leftover = [w for w in words if any(ch.isalpha() for ch in w) and w not in _SMALL_TALK_LEFTOVER]
+    return None if leftover else next(k for k in _SMALL_TALK_ORDER if k in found)
+
+
 # Free text given as a business type. "i am a tailor" / "we run a chai stall" / "my boutique" -> the business part.
 _BT_LEAD_IN = re.compile(r"^(?:(?:i|we)\s*(?:am|are|'m|'re)\s+(?:a|an)\s+|i'?m\s+(?:a|an)\s+|we'?re\s+(?:a|an)\s+|"
                          r"(?:i|we)\s+(?:run|own|have|operate|manage)\s+(?:a|an|the|my|our)?\s*|(?:my|our)\s+)")

@@ -430,3 +430,14 @@ def test_llm_null_business_type_rejects_an_unknown_phrase(monkeypatch):
     d.start()
     d.handle("astrologer")
     assert d.profile.business_type == "Astrology consultancy" and d.state == "ASK_SCALE"
+
+
+def test_small_talk_makes_no_llm_call():
+    # "am i audible?" used to go to the model for slot extraction (12 s on the live free tier) and then skip a question.
+    prov = FakeProvider(json_out={"business_type": "Audio shop"}, text_out=lambda draft: draft)
+    d = _dialog(prov)
+    d.start()
+    for said in ("am i audible?", "Hello!", "who are you?", "thanks"):
+        r = d.handle(said)
+        assert prov.calls == [] and r.llm_used is False, said
+        assert d.state == "ASK_BUSINESS" and d.profile.business_type is None

@@ -129,6 +129,27 @@ def test_llm_reading_replaces_a_free_business_phrase():
     assert nlu.merge(known, {"business_type": None}, text="kirana store")["business_type"] == "Kirana store"
 
 
+@pytest.mark.parametrize(("text", "kind"), [
+    ("HELLO", "greeting"), ("Hi there!", "greeting"), ("good morning", "greeting"), ("नमस्ते", "greeting"), ("வணக்கம்", "greeting"),
+    ("am i audible?", "mic_check"), ("i am audible", "mic_check"), ("Hello, can you hear me?", "mic_check"),
+    ("hello hello testing", "mic_check"), ("is my voice clear?", "mic_check"), ("kya aap mujhe sun pa rahe ho", "mic_check"),
+    ("क्या आप मुझे सुन सकते हैं", "mic_check"), ("मेरी आवाज़ आ रही है?", "mic_check"),
+    ("who are you?", "identity"), ("what can you do?", "identity"), ("are you a bot?", "identity"), ("आप कौन हैं?", "identity"),
+    ("thanks", "thanks"), ("Thank you so much!", "thanks"), ("ok thanks", "thanks"), ("धन्यवाद", "thanks"), ("ধন্যবাদ", "thanks"),
+])
+def test_small_talk_is_recognised(text, kind):
+    assert nlu.small_talk(text) == kind
+
+
+@pytest.mark.parametrize("text", [
+    "ok", "yes", "no", "hmm", "no thanks", "kirana store", "411001", "this is a clinic", "hi-tech electronics shop",
+    "software testing company", "thanks, we need cctv", "Hello, I run a pharmacy in Lucknow", "Hi, I want internet for my business.",
+    "नमस्ते, मेरी किराने की दुकान है", "who will install it?",
+])
+def test_answers_that_mention_a_greeting_are_not_small_talk(text):
+    assert nlu.small_talk(text) is None
+
+
 @pytest.mark.parametrize("text", ["UPI billing", "no", "i am audible", "kirana store"])
 def test_other_answers_are_not_taken_as_a_city(text):
     assert "city" not in nlu.extract(text, ["employee_count", "num_sites", "city"])
