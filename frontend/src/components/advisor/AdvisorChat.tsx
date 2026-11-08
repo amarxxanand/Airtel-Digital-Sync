@@ -54,6 +54,8 @@ export default function AdvisorChat() {
   const [creating, setCreating] = useState(false);
   const [sendErr, setSendErr] = useState<{ err: unknown; retry: () => void } | null>(null);
   const [input, setInput] = useState('');
+  const [voiceHeard, setVoiceHeard] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [speakOn, setSpeakOn] = useState(false);
   const [sheet, setSheet] = useState(false);
 
@@ -194,14 +196,23 @@ export default function AdvisorChat() {
     const v = text.trim();
     if (!v || busy || phase !== 'ready') return;
     setInput('');
+    setVoiceHeard(false);
     send({ text: v });
+  };
+
+  // Speech-to-text mishears ("4 to 6 people" -> "426 people", "I am audible"), so the transcript goes into the
+  // box for the owner to check and send, instead of being sent straight away.
+  const takeTranscript = (text: string) => {
+    setInput((prev) => (prev.trim() ? `${prev.trim()} ${text}` : text));
+    setVoiceHeard(true);
+    requestAnimationFrame(() => inputRef.current?.focus());
   };
 
   const toggleMic = () => {
     if (!voice.sttSupported) { toast.push({ title: t('advisor.micOff'), variant: 'warning' }); return; }
     if (voice.listening) { voice.stopListening(); return; }
     voice.cancelSpeech();
-    voice.listen((txt) => submitText(txt), (code) => {
+    voice.listen(takeTranscript, (code) => {
       if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'language-not-supported') toast.push({ title: t('advisor.micOff'), variant: 'warning' });
     });
   };
@@ -320,6 +331,9 @@ export default function AdvisorChat() {
                 {voice.interim || t('advisor.listening')}
               </p>
             )}
+            {!voice.listening && voiceHeard && input.trim() && (
+              <p className="mb-2 px-1 text-sm text-slate-600" role="status">{t('advisor.voiceCheck')}</p>
+            )}
             <div className="flex items-center gap-2">
               <button type="button" onClick={toggleMic} title={micTitle} aria-label={micTitle} aria-pressed={voice.listening}
                 className={cn('relative grid h-12 w-12 shrink-0 place-items-center rounded-full transition-colors',
@@ -328,8 +342,9 @@ export default function AdvisorChat() {
                 <Mic className="relative h-5 w-5" />
               </button>
               <input
+                ref={inputRef}
                 value={voice.listening && voice.interim ? voice.interim : input}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={(e) => { setInput(e.target.value); if (!e.target.value.trim()) setVoiceHeard(false); }}
                 placeholder={t('advisor.placeholder')}
                 aria-label={t('advisor.placeholder')}
                 disabled={phase !== 'ready'}
