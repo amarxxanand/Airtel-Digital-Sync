@@ -739,6 +739,32 @@ _FILLER = re.compile(r"^(?:h+m+|um+|ok(?:ay)?|yes|no|hi|hello|hey|thanks?|thank 
                      r"dont know|don't know|not sure|nothing|none|na|n/a|\W*)$")
 
 
+def is_filler(text: str | None) -> bool:
+    """A non-answer: "hmm", "ok", "no", "nahi", "नहीं", "nothing", punctuation."""
+    t = normalize(text or "")
+    return bool(_FILLER.match(t)) or yes_no(t) is False
+
+
+# Free text given as a business type. "i am a tailor" / "we run a chai stall" / "my boutique" -> the business part.
+_BT_LEAD_IN = re.compile(r"^(?:(?:i|we)\s*(?:am|are|'m|'re)\s+(?:a|an)\s+|i'?m\s+(?:a|an)\s+|we'?re\s+(?:a|an)\s+|"
+                         r"(?:i|we)\s+(?:run|own|have|operate|manage)\s+(?:a|an|the|my|our)?\s*|(?:my|our)\s+)")
+# Talk that is not a business: mic checks ("i am audible", "can you hear me"), greetings, questions, sentences
+# about the speaker. Spoken input produces these often; they used to become the business type.
+_BT_CHATTER = re.compile(
+    r"\b(?:audible|hear(?:ing)? me|can you hear|testing|test|mic|microphone|hello|helo|hi+|hey)\b|"
+    r"^(?:i|i'm|im|me|we|we're|you|your|he|she|they|this|that|can|could|would|will|shall|are|is|am|was|"
+    r"do|does|did|what|who|how|where|when|why|which|please|pls|plz|ok|okay|yes|no|haan|han|nahi|nahin)\b")
+
+
+def free_business_type(t: str) -> str | None:
+    """The business named in free text the catalogue does not know, or None when it is not a business."""
+    raw = re.sub(r"[^\w\s&/'-]", " ", t).strip()
+    raw = re.sub(r"\s+", " ", _BT_LEAD_IN.sub("", raw, count=1)).strip(" '")
+    if not (2 <= len(raw) <= 60) or len(raw.split()) > 6 or (_is_latin(raw) and _BT_CHATTER.search(raw)):
+        return None
+    return raw
+
+
 def _bare_answers(t: str, out: dict[str, Any], expecting: list[str] | tuple[str, ...]) -> None:
     if not expecting:
         return
@@ -769,14 +795,21 @@ def _bare_answers(t: str, out: dict[str, Any], expecting: list[str] | tuple[str,
             out["monthly_budget_inr"] = free.pop(0)
         elif slot in ("has_gstin", "has_udyam") and yn is not None and "has_gstin" not in out and "has_udyam" not in out:
             out[slot] = yn
-        elif slot == "business_type" and "business_type" not in out and not filler:
-            raw = re.sub(r"[^\w\s&/-]", " ", t).strip()
-            if 2 <= len(raw) <= 60 and not nums:
-                out["business_type"] = raw
-        elif slot == "city" and "city" not in out and not filler:
+        elif slot == "business_type" and "business_type" not in out and not filler and not nums:
+            bt = free_business_type(t)
+            if bt:
+                out["business_type"] = bt
+                out["_bt_free"] = True  # unrecognised phrase: merge() lets the LLM's reading replace it
+        elif slot == "city" and "city" not in out and not filler and not _recognised_other(out):
             raw = re.sub(r"[^\w\s-]", " ", t).strip()
-            if _is_latin(raw) and 2 <= len(raw) <= 30 and not nums and len(raw.split()) <= 3:
+            if (_is_latin(raw) and 2 <= len(raw) <= 30 and not nums and len(raw.split()) <= 3
+                    and not _BT_CHATTER.search(raw)):
                 out["city"] = raw.title()
+
+
+def _recognised_other(out: dict[str, Any]) -> bool:
+    """The text already matched something else ("UPI billing", "kirana store"), so it is not a city name."""
+    return any(k in out for k in ("business_type", "needs", "current_internet", "pain_points", "quantities"))
 
 
 # ---------------------------------------------------------------------------
@@ -854,6 +887,10 @@ def merge(
     if not trust_llm_needs:
         clean.pop("needs", None)
     out = dict(det)
+    if out.pop("_bt_free", False) and isinstance(llm, dict):
+        # The business type is raw text the catalogue does not know. The model read the whole message: its
+        # business type replaces the raw phrase, and its null means "not a business" ("i am audible").
+        out.pop("business_type", None)
     for k, v in clean.items():
         if k == "needs":
             out["needs"] = list(dict.fromkeys([*det.get("needs", []), *v]))

@@ -67,7 +67,8 @@ class Settings(BaseSettings):
     # Newest Flash usable on the free tier: gemini-3.8-flash allows 20 requests/day there and
     # gemini-3.7-flash was overloaded (Nov 2026); 3.6 answers in 1-3 s.
     gemini_model: str = "gemini-3.6-flash"
-    # "minimal" keeps replies fast; 3.7/3.8 reject it and need "low".
+    # minimal | low | medium | high, or empty for the model default. "minimal" keeps replies fast on 3.6;
+    # models that reject it (3.7/3.8 Flash, Pro) get "low" automatically (see advisor/llm/gemini.py).
     gemini_thinking_level: str = "minimal"
     gemini_api_key: str | None = None
 

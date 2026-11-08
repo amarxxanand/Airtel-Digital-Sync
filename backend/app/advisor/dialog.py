@@ -41,6 +41,8 @@ EXPECTING = {
     "budget_reg": ["monthly_budget_inr", "has_gstin"],
 }
 CRITICAL = ("business_type", "employee_count", "city", "has_gstin")
+# Staff counts this large are checked with the owner before use: speech-to-text hears "4 to 6" as "426".
+EMP_CONFIRM_AT = 100
 # Large hosted models: trusted to rephrase replies and to infer needs. Local 3B models are not.
 HOSTED_PROVIDERS = ("anthropic", "bedrock", "gemini")
 
@@ -262,6 +264,7 @@ class Dialog:
         return self._finish()
 
     def apply_profile(self, fields: dict[str, Any], recommend_now: bool = False) -> TurnResult:
+        self.meta.pop("confirm_emp", None)
         self.profile = apply_slots(self.profile, fields, replace_needs="needs" in fields)
         if self.state in ("RECOMMENDED", "REFINE") or recommend_now:
             self._recommend("updated" if self.rec else None)
@@ -343,7 +346,10 @@ class Dialog:
         prov = self.provider
         if prov is None or len(text.strip()) < 6:
             return None
-        gaps = [s for s in (expecting or CRITICAL) if s not in det and getattr(self.profile, s, None) in (None, "", [])]
+        # A raw phrase the catalogue does not know (det["_bt_free"]) still counts as a gap: the model decides.
+        gaps = [s for s in (expecting or CRITICAL)
+                if (s not in det or (s == "business_type" and det.get("_bt_free")))
+                and getattr(self.profile, s, None) in (None, "", [])]
         if not gaps and det.get("needs"):
             return None
         try:
@@ -359,29 +365,97 @@ class Dialog:
 
     def _answer(self, text: str) -> None:
         group = GROUP_OF_STATE.get(self.state)
+        # Reply to "Just to check: N people?": "yes" keeps N, "no" asks again, a number replaces it.
+        pending = self.meta.pop("confirm_emp", None)
+        confirmed = False
+        if pending is not None:
+            yn = nlu.yes_no(text)
+            if yn is False and not nlu.extract(text, ["employee_count"]).get("employee_count"):
+                self._ask_again("employees")
+                return
+            if yn is True:
+                self.profile = apply_slots(self.profile, {"employee_count": int(pending)})
+                confirmed = True
         expecting = EXPECTING.get(group, []) if group else []
         slots = self._extract(text, expecting)
         old_bt = self.profile.business_type
         if slots.get("business_type") and old_bt and group != "business" and not (
                 nlu.is_specific_business(slots["business_type"]) and not nlu.is_specific_business(old_bt)):
             slots.pop("business_type")
+        emp = slots.get("employee_count")
+        if emp and emp >= EMP_CONFIRM_AT and emp not in (self.profile.employee_count, pending):
+            self.meta["confirm_emp"] = slots.pop("employee_count")
         if slots:
             self.profile = apply_slots(self.profile, slots)
-        if _SKIP.search(nlu.normalize(text)) and not slots:
+        skipped = bool(_SKIP.search(nlu.normalize(text))) and not slots
+        if skipped:
             if group and group not in self._asked():
                 self._asked().append(group)
             if not any(g not in self._asked() and group_missing(self.profile, g) for g in GROUPS):
                 self._recommend()
                 return
-        if group == "connectivity" and not slots:
-            # free-form answer we could not map: keep it as context and move on
+        if group == "connectivity" and not slots and not nlu.is_filler(text):
+            # free-form answer we could not map: keep it as context and move on ("no" / "nahi" is not context)
             self.profile = apply_slots(self.profile, {"pain_points": [text.strip()[:80]]})
+        if self.meta.get("confirm_emp") is not None:
+            self._ask_confirm_employees()
+            return
+        scale_info = confirmed or any(k in slots for k in ("employee_count", "num_sites", "city"))
+        if not skipped and self._reask(group, text, scale_info):
+            return
         self._advance()
+
+    # -- asking again -------------------------------------------------------------------------
+    def _reask(self, group: str | None, text: str | None, scale_info: bool) -> bool:
+        """Ask once more for a critical fact the owner tried to give but we could not use.
+
+        Only after a real attempt: "hmm" or "skip" moves on as before, and each fact is asked again at most once.
+        """
+        p, what = self.profile, None
+        if group == "business" and not (p.business_type or p.segment) and not nlu.is_filler(text):
+            what = "business"  # e.g. "i am audible": not a business
+        elif group == "scale" and scale_info:
+            if not p.city:
+                what = "city"
+            elif p.employee_count is None:
+                what = "employees"
+        if what is None or what in self.meta.setdefault("reasked", []):
+            return False
+        self._ask_again(what)
+        return True
+
+    def _ask_again(self, what: str) -> None:
+        t, lang = nlg.t, self.lang
+        reasked = self.meta.setdefault("reasked", [])
+        if what not in reasked:
+            reasked.append(what)
+        group = "business" if what == "business" else "scale"
+        if what == "city":
+            chips = [QuickReply(id="act:skip", label=t(lang, "chip.skip"))]
+        else:  # business-type chips, or staff-count chips (employee_count is unset here)
+            chips = chips_for(group, self.profile.model_copy(update={"employee_count": None}), lang)
+        self.state = STATE_OF[group]
+        self._say(t(lang, f"reask_{what}"), "question")
+        self.result.quick_replies = chips
+
+    def _ask_confirm_employees(self) -> None:
+        t, lang = nlg.t, self.lang
+        n = int(self.meta["confirm_emp"])
+        chips = [QuickReply(id=f"emp:{n}", label=f"{t(lang, 'chip.yes')}, {n}")]
+        s = str(n)
+        if len(s) == 3 and s[1] == "2" and 0 < int(s[0]) < int(s[2]):  # "4 to 6" heard as "426": offer 4-6
+            a, b = int(s[0]), int(s[2])
+            chips.append(QuickReply(id=f"emp:{(a + b) // 2}", label=f"{a}–{b}"))
+        chips.append(QuickReply(id="act:emp_no", label=t(lang, "chip.no")))
+        self.state = STATE_OF["scale"]
+        self._say(t(lang, "confirm_employees", n=n), "question")
+        self.result.quick_replies = chips
 
     # -- quick replies ----------------------------------------------------------------------
     def _handle_quick_reply(self, qid: str) -> None:
         kind, _, val = qid.partition(":")
         slots: dict[str, Any] = {}
+        self.meta.pop("confirm_emp", None)  # a chip answers or replaces the staff-count check
         if kind == "lang" and nlg.norm_lang(val) == val:
             self.lang = val
             self._say(nlg.t(val, "lang_changed"), "text")
@@ -425,11 +499,13 @@ class Dialog:
         self.profile = apply_slots(self.profile, slots)
         if self.state in ("RECOMMENDED", "REFINE"):
             self._recommend("updated")
-        else:
+        elif not self._reask(GROUP_OF_STATE.get(self.state), None, scale_info=kind in ("emp", "sites", "city")):
             self._advance()
 
     def _action(self, val: str) -> None:
-        if val == "skip":
+        if val == "emp_no":  # "No" to "Just to check: N people?"
+            self._ask_again("employees")
+        elif val == "skip":
             g = GROUP_OF_STATE.get(self.state)
             if g and g not in self._asked():
                 self._asked().append(g)

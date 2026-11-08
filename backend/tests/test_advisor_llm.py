@@ -12,7 +12,7 @@ from app.advisor.llm import provider_status
 from app.advisor.llm.anthropic_api import FALLBACK_BETA, AnthropicProvider
 from app.advisor.llm.base import LLMError, parse_json_text
 from app.advisor.llm.bedrock import BedrockProvider
-from app.advisor.llm.gemini import API_URL, GeminiProvider
+from app.advisor.llm.gemini import API_URL, GeminiProvider, effective_thinking_level
 from app.advisor.llm.none import NoneProvider
 from app.advisor.llm.ollama import OllamaProvider
 from app.core.config import get_settings
@@ -83,58 +83,136 @@ def test_ollama_probe_cached(monkeypatch):
 
 
 # --- Gemini ----------------------------------------------------------------------------
+def _gemini_reply(url, payload=None, code=200):
+    return httpx.Response(code, json=payload or {}, request=httpx.Request("POST", url))
+
+
+def _patch_gemini(monkeypatch, handler):
+    """Route the provider's pooled client to ``handler(url, headers, json, timeout)``."""
+    monkeypatch.setattr(httpx.Client, "post",
+                        lambda self, url, headers=None, json=None, timeout=None: handler(url, headers, json, timeout))
+
+
 def test_gemini_request_and_parse(monkeypatch):
     seen = {}
 
-    def fake_post(url, headers=None, json=None, timeout=None):
-        seen.update(url=url, headers=headers, payload=json, timeout=timeout)
+    def handler(url, headers, payload, timeout):
+        seen.update(url=url, headers=headers, payload=payload, timeout=timeout)
         parts = [{"text": "thinking...", "thought": True}, {"text": '{"city": "Indore"}'}]
-        return httpx.Response(200, json={"candidates": [{"content": {"parts": parts}, "finishReason": "STOP"}]},
-                              request=httpx.Request("POST", url))
+        return _gemini_reply(url, {"candidates": [{"content": {"parts": parts}, "finishReason": "STOP"}]})
 
-    monkeypatch.setattr(httpx, "post", fake_post)
+    _patch_gemini(monkeypatch, handler)
     p = GeminiProvider(api_key="test-key", model="gemini-3.6-flash")
-    msgs = [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hello"}]
+    msgs = [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hello"},
+            {"role": "user", "content": "Indore"}]
     out = p.complete_json("sys", msgs, nlu.LLM_EXTRACT_SCHEMA, timeout=5)
     assert out == {"city": "Indore"}  # thought parts are skipped
     assert seen["url"] == API_URL.format(model="gemini-3.6-flash") and "key" not in seen["url"]
     assert seen["headers"] == {"x-goog-api-key": "test-key"} and seen["timeout"] == 5
     pl = seen["payload"]
     assert pl["systemInstruction"] == {"parts": [{"text": "sys"}]}
-    assert [c["role"] for c in pl["contents"]] == ["user", "model"]
+    assert [c["role"] for c in pl["contents"]] == ["user", "model", "user"]
     cfg = pl["generationConfig"]
     assert cfg["responseMimeType"] == "application/json" and cfg["responseJsonSchema"] == nlu.LLM_EXTRACT_SCHEMA
-    assert cfg["thinkingConfig"] == {"thinkingLevel": "minimal"} and cfg["temperature"] == 0.2
+    assert cfg["thinkingConfig"] == {"thinkingLevel": "minimal"}
+    # Gemini 3.x deprecates sampling parameters: they are ignored now and rejected by future models.
+    assert not {"temperature", "topP", "topK"} & set(cfg)
     assert p.last_error is None and p.status()["available"] is True
 
 
 def test_gemini_text_has_no_json_mode(monkeypatch):
     seen = {}
 
-    def fake_post(url, headers=None, json=None, timeout=None):
-        seen["payload"] = json
-        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": " Namaste! "}]}}]},
-                              request=httpx.Request("POST", url))
+    def handler(url, headers, payload, timeout):
+        seen["payload"] = payload
+        return _gemini_reply(url, {"candidates": [{"content": {"parts": [{"text": " Namaste! "}]}}]})
 
-    monkeypatch.setattr(httpx, "post", fake_post)
+    _patch_gemini(monkeypatch, handler)
     assert GeminiProvider(api_key="k").complete_text("s", [{"role": "user", "content": "x"}]) == "Namaste!"
     assert "responseMimeType" not in seen["payload"]["generationConfig"]
 
 
+def test_gemini_reuses_one_connection_pool(monkeypatch):
+    _patch_gemini(monkeypatch, lambda url, *a: _gemini_reply(url, {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}))
+    p = GeminiProvider(api_key="k")
+    p.complete_text("s", [{"role": "user", "content": "x"}])
+    first = p._client
+    p.complete_text("s", [{"role": "user", "content": "y"}])
+    assert first is not None and p._client is first
+
+
+def test_gemini_refuses_a_conversation_ending_with_a_model_turn(monkeypatch):
+    _patch_gemini(monkeypatch, lambda *a: pytest.fail("the API rejects this, so it is never sent"))
+    with pytest.raises(LLMError, match="user turn"):
+        GeminiProvider(api_key="k").complete_text("s", [{"role": "user", "content": "x"},
+                                                        {"role": "assistant", "content": "y"}])
+
+
+@pytest.mark.parametrize(("model", "configured", "expected"), [
+    ("gemini-3.6-flash", "minimal", "minimal"),
+    ("gemini-3.5-flash-lite", "minimal", "minimal"),
+    ("gemini-3.8-flash", "minimal", "low"),   # 3.8 Flash returns an error for "minimal"
+    ("gemini-3.7-flash", "minimal", "low"),
+    ("gemini-3.1-pro", "minimal", "low"),
+    ("gemini-3.8-flash", "high", "high"),
+    ("gemini-3.6-flash", "", None),           # empty = model default, no thinkingConfig
+    ("gemini-3.6-flash", " Minimal ", "minimal"),
+])
+def test_gemini_thinking_level_fits_the_model(model, configured, expected):
+    assert effective_thinking_level(model, configured) == expected
+
+
+def test_gemini_steps_down_when_the_thinking_level_is_rejected(monkeypatch):
+    sent = []
+
+    def handler(url, headers, payload, timeout):
+        level = (payload["generationConfig"].get("thinkingConfig") or {}).get("thinkingLevel")
+        sent.append(level)
+        if level is not None:
+            return _gemini_reply(url, {"error": {"code": 400, "message": f"Thinking level {level} is not supported."}},
+                                 code=400)
+        return _gemini_reply(url, {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]})
+
+    _patch_gemini(monkeypatch, handler)
+    p = GeminiProvider(api_key="k", model="gemini-3.6-flash")
+    assert p.complete_text("s", [{"role": "user", "content": "x"}]) == "ok"
+    assert sent == ["minimal", "low", None]
+    assert p.complete_text("s", [{"role": "user", "content": "x"}]) == "ok"
+    assert sent[3:] == [None]  # remembered: the next call goes straight to the level that works
+    assert p.status()["thinking_level"] is None and p.status()["available"] is True
+
+
+def test_gemini_other_400s_are_not_retried(monkeypatch):
+    calls = []
+
+    def handler(url, *a):
+        calls.append(url)
+        return _gemini_reply(url, {"error": {"code": 400, "message": "API key not valid. Please pass a valid API key."}},
+                             code=400)
+
+    _patch_gemini(monkeypatch, handler)
+    p = GeminiProvider(api_key="bad")
+    with pytest.raises(LLMError, match="400"):
+        p.complete_text("s", [{"role": "user", "content": "x"}])
+    st = p.status()
+    assert len(calls) == 1 and st["available"] is False
+    assert "API key not valid" in st["last_error"] and "bad" not in st["last_error"].replace("API key", "")
+
+
 @pytest.mark.parametrize("code", [429, 503])
 def test_gemini_quota_or_overload_marks_unavailable(monkeypatch, code):
-    monkeypatch.setattr(httpx, "post", lambda url, **k: httpx.Response(
-        code, json={"error": {"code": code}}, request=httpx.Request("POST", url)))
+    msg = "Quota exceeded for metric generate_content_free_tier_requests" if code == 429 else "The model is overloaded."
+    _patch_gemini(monkeypatch, lambda url, *a: _gemini_reply(url, {"error": {"code": code, "message": msg}}, code=code))
     p = GeminiProvider(api_key="k")
     with pytest.raises(LLMError):
         p.complete_text("s", [{"role": "user", "content": "x"}])
     st = p.status()
     assert st["available"] is False and str(code) in st["last_error"]  # template path until the cooldown ends
+    assert msg[:40] in st["last_error"]  # Google's reason shows on /health
 
 
 def test_gemini_blocked_or_empty_answer_is_failure(monkeypatch):
-    monkeypatch.setattr(httpx, "post", lambda url, **k: httpx.Response(
-        200, json={"candidates": [{"finishReason": "SAFETY"}]}, request=httpx.Request("POST", url)))
+    _patch_gemini(monkeypatch, lambda url, *a: _gemini_reply(url, {"candidates": [{"finishReason": "SAFETY"}]}))
     p = GeminiProvider(api_key="k")
     with pytest.raises(LLMError, match="SAFETY"):
         p.complete_text("s", [{"role": "user", "content": "x"}])
@@ -143,7 +221,7 @@ def test_gemini_blocked_or_empty_answer_is_failure(monkeypatch):
 def test_gemini_without_key_is_unavailable(monkeypatch):
     monkeypatch.setattr(get_settings(), "gemini_api_key", None)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.setattr(httpx, "post", lambda *a, **k: pytest.fail("no request without a key"))
+    _patch_gemini(monkeypatch, lambda *a: pytest.fail("no request without a key"))
     p = GeminiProvider()
     assert p.status()["available"] is False
     with pytest.raises(LLMError):
@@ -334,3 +412,19 @@ def test_polish_on_by_default_for_hosted_models(monkeypatch):
     monkeypatch.delenv("UDYAM_ADVISOR_POLISH", raising=False)
     assert all(_polish_enabled(SimpleNamespace(name=n)) for n in ("anthropic", "bedrock", "gemini"))
     assert not _polish_enabled(SimpleNamespace(name="ollama"))
+
+
+def test_llm_null_business_type_rejects_an_unknown_phrase(monkeypatch):
+    # Gemini read "astrologer" as no business type? Then the raw phrase is dropped and the question asked again.
+    monkeypatch.setattr(get_settings(), "llm_provider", "gemini")
+    prov = FakeProvider(json_out={"business_type": None}, text_out=None)
+    d = _dialog(prov)
+    d.start()
+    d.handle("astrologer")
+    assert d.profile.business_type is None and d.state == "ASK_BUSINESS" and "json" in prov.calls
+
+    prov = FakeProvider(json_out={"business_type": "Astrology consultancy"}, text_out=None)
+    d = _dialog(prov)
+    d.start()
+    d.handle("astrologer")
+    assert d.profile.business_type == "Astrology consultancy" and d.state == "ASK_SCALE"

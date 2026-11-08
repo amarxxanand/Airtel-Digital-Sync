@@ -227,3 +227,77 @@ def test_scenarios_structured_profile(client, scenario):
     body["recommend_now"] = True
     t = client.patch(f"{API}/sessions/{t['session_id']}/profile", json=body).json()
     _check(t["recommendation"], scenario["expect"])
+
+
+# --- asking again / checking implausible answers -----------------------------------------------
+def _questions(turn):
+    return [m["text"] for m in turn["messages"] if m["kind"] == "question"]
+
+
+def test_mic_check_is_not_a_business_and_is_asked_once_more(client):
+    sid = _start(client)["session_id"]
+    t = _say(client, sid, "i am audible")
+    assert t["profile"]["business_type"] is None and t["state"] == "ASK_BUSINESS"
+    assert "didn't catch what kind of business" in _questions(t)[-1]
+    assert any(q["id"].startswith("bt:") for q in t["quick_replies"])
+    t = _say(client, sid, "can you hear me")  # asked again only once, then the flow moves on
+    assert t["state"] == "ASK_SCALE"
+
+
+def test_large_staff_count_is_checked_and_a_misheard_range_is_offered(client):
+    sid = _start(client)["session_id"]
+    _say(client, sid, "kirana store")
+    t = _say(client, sid, "426 people")
+    assert t["profile"]["employee_count"] is None
+    assert "426 people" in _questions(t)[-1]
+    assert [q["id"] for q in t["quick_replies"]] == ["emp:426", "emp:5", "act:emp_no"]
+    assert t["quick_replies"][1]["label"] == "4–6"
+    t = _say(client, sid, qr="emp:5")
+    assert t["profile"]["employee_count"] == 5
+    assert "Which city" in _questions(t)[-1]  # the city was never given: asked once more
+
+
+def test_staff_check_yes_no_and_correction(client):
+    sid = _start(client)["session_id"]
+    _say(client, sid, "textile factory in Surat")
+    t = _say(client, sid, "250 workers")
+    assert t["profile"]["employee_count"] is None
+    t = _say(client, sid, "yes")
+    assert t["profile"]["employee_count"] == 250
+
+    sid = _start(client)["session_id"]
+    _say(client, sid, "kirana store in Indore")
+    _say(client, sid, "426 people")
+    t = _say(client, sid, "no")
+    assert t["profile"]["employee_count"] is None and "how many people" in _questions(t)[-1].lower()
+    t = _say(client, sid, "5")
+    assert t["profile"]["employee_count"] == 5
+
+    sid = _start(client)["session_id"]
+    _say(client, sid, "kirana store in Indore")
+    _say(client, sid, "426 people")
+    t = _say(client, sid, "sorry, 6 people")
+    assert t["profile"]["employee_count"] == 6
+
+
+def test_small_staff_counts_are_not_checked(client):
+    sid = _start(client)["session_id"]
+    _say(client, sid, "dental clinic")
+    t = _say(client, sid, "6 people, one clinic, in Pune")
+    assert t["profile"]["employee_count"] == 6 and t["state"] == "ASK_CONNECTIVITY"
+
+
+def test_no_is_not_saved_as_a_need(client):
+    sid = _start(client)["session_id"]
+    _say(client, sid, "salon in Delhi, 4 people")
+    t = _say(client, sid, "no")
+    assert t["profile"]["pain_points"] == [] and t["state"] == "ASK_BUDGET_REG"
+
+
+def test_hindi_staff_check(client):
+    sid = _start(client, "hi")["session_id"]
+    _say(client, sid, "किराना दुकान")
+    t = _say(client, sid, "426 लोग")
+    assert "426" in _questions(t)[-1] and "पक्का" in _questions(t)[-1]
+    t = _say(client, sid, "हाँ")
+    assert t["profile"]["employee_count"] == 426

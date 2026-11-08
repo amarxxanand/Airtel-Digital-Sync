@@ -100,3 +100,45 @@ def test_filler_is_not_a_slot_value():
     assert nlu.extract("ok", ["employee_count", "num_sites", "city"]) == {}
     assert nlu.extract("no", ["monthly_budget_inr", "has_gstin"]) == {"has_gstin": False}
     assert nlu.extract("yes", ["has_gstin"]) == {"has_gstin": True}
+
+
+# --- free-text business types (spoken input) ---------------------------------------------
+@pytest.mark.parametrize("text", ["i am audible", "can you hear me", "hello hello testing", "Hi, I want internet for my business.",
+                                  "no", "hmm"])
+def test_chatter_is_not_a_business_type(text):
+    assert "business_type" not in nlu.extract(text, ["business_type"])
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("kite seller", "kite seller"), ("i am a priest", "priest"), ("we run a flower decoration", "flower decoration"),
+    ("tent house", "tent house"),
+])
+def test_unknown_business_is_kept_but_marked_free(text, expected):
+    out = nlu.extract(text, ["business_type"])
+    assert out["business_type"] == expected and out["_bt_free"] is True
+
+
+def test_llm_reading_replaces_a_free_business_phrase():
+    det = nlu.extract("kite seller", ["business_type"])
+    assert nlu.merge(det, {"business_type": "Kite shop"}, text="kite seller")["business_type"] == "Kite shop"
+    assert "business_type" not in nlu.merge(det, {"business_type": None}, text="kite seller")  # model: not a business
+    no_llm = nlu.merge(det, None, text="kite seller")
+    assert no_llm["business_type"] == "kite seller" and "_bt_free" not in no_llm
+    # A business the catalogue knows is never replaced by the model.
+    known = nlu.extract("kirana store", ["business_type"])
+    assert nlu.merge(known, {"business_type": None}, text="kirana store")["business_type"] == "Kirana store"
+
+
+@pytest.mark.parametrize("text", ["UPI billing", "no", "i am audible", "kirana store"])
+def test_other_answers_are_not_taken_as_a_city(text):
+    assert "city" not in nlu.extract(text, ["employee_count", "num_sites", "city"])
+
+
+def test_unknown_town_is_still_taken_as_a_city():
+    assert nlu.extract("Mheri", ["employee_count", "num_sites", "city"])["city"] == "Mheri"
+
+
+@pytest.mark.parametrize(("text", "filler"), [("no", True), ("nahi", True), ("नहीं", True), ("nothing", True),
+                                              ("hmm", True), ("jio fiber", False), ("need cctv", False)])
+def test_is_filler(text, filler):
+    assert nlu.is_filler(text) is filler
