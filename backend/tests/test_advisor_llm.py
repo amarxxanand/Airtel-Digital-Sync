@@ -102,12 +102,12 @@ def test_gemini_request_and_parse(monkeypatch):
         return _gemini_reply(url, {"candidates": [{"content": {"parts": parts}, "finishReason": "STOP"}]})
 
     _patch_gemini(monkeypatch, handler)
-    p = GeminiProvider(api_key="test-key", model="gemini-3.6-flash")
+    p = GeminiProvider(api_key="test-key", model="gemini-3.5-flash-lite")
     msgs = [{"role": "user", "content": "hi"}, {"role": "assistant", "content": "hello"},
             {"role": "user", "content": "Indore"}]
     out = p.complete_json("sys", msgs, nlu.LLM_EXTRACT_SCHEMA, timeout=5)
     assert out == {"city": "Indore"}  # thought parts are skipped
-    assert seen["url"] == API_URL.format(model="gemini-3.6-flash") and "key" not in seen["url"]
+    assert seen["url"] == API_URL.format(model="gemini-3.5-flash-lite") and "key" not in seen["url"]
     assert seen["headers"] == {"x-goog-api-key": "test-key"} and seen["timeout"] == 5
     pl = seen["payload"]
     assert pl["systemInstruction"] == {"parts": [{"text": "sys"}]}
@@ -128,7 +128,9 @@ def test_gemini_text_has_no_json_mode(monkeypatch):
         return _gemini_reply(url, {"candidates": [{"content": {"parts": [{"text": " Namaste! "}]}}]})
 
     _patch_gemini(monkeypatch, handler)
-    assert GeminiProvider(api_key="k").complete_text("s", [{"role": "user", "content": "x"}]) == "Namaste!"
+    p = GeminiProvider(api_key="k")
+    assert p.model == "gemini-3.5-flash-lite" and p.thinking_level == "minimal"  # the default model
+    assert p.complete_text("s", [{"role": "user", "content": "x"}]) == "Namaste!"
     assert "responseMimeType" not in seen["payload"]["generationConfig"]
 
 

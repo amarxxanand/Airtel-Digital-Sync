@@ -64,9 +64,9 @@ class Settings(BaseSettings):
     anthropic_model: str = "claude-opus-5-5"
     bedrock_model: str = "anthropic.claude-opus-5-5"
     aws_region: str = "ap-south-1"
-    # Newest Flash usable on the free tier: gemini-3.8-flash allows 20 requests/day there and
-    # gemini-3.7-flash was overloaded (Nov 2026); 3.6 answers in 1-3 s.
-    gemini_model: str = "gemini-3.6-flash"
+    # Gemini 3.5 Flash-Lite: the low-cost Gemini 3 model (GA, no shutdown date as of Nov 2026). Alternatives:
+    # gemini-3.6-flash (stronger, 1-3 s a turn); gemini-3.8-flash is newest but allows 20 requests/day on the free tier.
+    gemini_model: str = "gemini-3.5-flash-lite"
     # minimal | low | medium | high, or empty for the model default. "minimal" keeps replies fast on 3.6;
     # models that reject it (3.7/3.8 Flash, Pro) get "low" automatically (see advisor/llm/gemini.py).
     gemini_thinking_level: str = "minimal"

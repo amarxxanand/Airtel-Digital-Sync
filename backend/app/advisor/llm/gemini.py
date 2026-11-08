@@ -6,7 +6,7 @@ goes in a header, never the URL, so it cannot leak into logged URLs.
 Gemini 3.x request rules this follows (ai.google.dev, Nov 2026):
 - no ``temperature``/``top_p``/``top_k``: deprecated for Gemini 3.x, ignored today and
   an error on future models;
-- ``thinkingLevel`` must be one the model accepts: 3.6 Flash takes ``minimal``,
+- ``thinkingLevel`` must be one the model accepts: 3.5 Flash-Lite and 3.6 Flash take ``minimal``,
   3.7/3.8 Flash and the Pro models reject it and need ``low`` or higher;
 - the conversation must not end with a ``model`` turn.
 """
