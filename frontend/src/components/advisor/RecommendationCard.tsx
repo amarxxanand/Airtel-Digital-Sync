@@ -155,7 +155,7 @@ export function RecommendationCard({ rec, reasons, interactive, assisted, busy, 
       )}
 
       {((rec.blocked ?? []).length > 0 || (rec.nudges ?? []).length > 0 || showAssistReg) && (
-        <div className="space-y-2 border-t border-slate-100 bg-amber-50/60 px-4 py-3 text-sm">
+        <div className="space-y-2 border-t border-slate-100 px-4 py-3 text-sm">
           {(rec.blocked ?? []).length > 0 && (
             <div>
               <p className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-800"><Lock className="h-3.5 w-3.5" aria-hidden />{t('advisor.rec.blocked')}</p>

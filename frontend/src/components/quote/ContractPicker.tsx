@@ -22,7 +22,7 @@ export function ContractPicker({ value, minRequired, driverName, onChange, disab
                 off && 'cursor-not-allowed bg-slate-50 text-slate-400 ring-slate-200 hover:bg-slate-50')}>
               <span className="text-xl font-extrabold leading-none tabular-nums">{m}</span>
               <span className="mt-1 text-[11px] font-medium leading-tight text-slate-500">{m === 1 ? t('quote.contract.m1').replace(/^1\s*/, '') : t('quote.contract.m', { n: '' }).trim()}</span>
-              {offPct(m) > 0 && !off && <span className="mt-1 rounded-full bg-success-soft px-1.5 py-0.5 text-[10px] font-bold leading-none text-success-strong">{t('quote.contract.off', { pct: offPct(m) })}</span>}
+              {offPct(m) > 0 && !off && <span className="mt-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none text-success-strong ring-1 ring-success/45">{t('quote.contract.off', { pct: offPct(m) })}</span>}
               {off && <Lock className="mt-1 h-3 w-3" aria-hidden />}
             </button>
           );

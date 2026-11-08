@@ -31,7 +31,7 @@ export function QuickReplies({ items, onPick, disabled }: { items: { id: string;
   return (
     <div className="flex flex-wrap gap-2" role="group">
       {items.map((q) => (
-        <Chip key={q.id} disabled={disabled} onClick={() => onPick(q.id, q.label)} className="ring-brand-ring text-brand-hover hover:bg-brand-soft">
+        <Chip key={q.id} disabled={disabled} onClick={() => onPick(q.id, q.label)} className="ring-brand-ring text-brand-hover hover:ring-brand">
           {q.label}
         </Chip>
       ))}

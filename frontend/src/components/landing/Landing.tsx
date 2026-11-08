@@ -59,7 +59,7 @@ function HeroVisual() {
         </div>
         <div className="grid grid-cols-3 gap-2.5">
           {tiles.map((Icon, i) => (
-            <div key={i} className={`card-hover grid aspect-square animate-rise-in place-items-center rounded-2xl ${i % 2 === 0 ? 'bg-brand-soft text-brand' : 'bg-slate-100 text-slate-700'}`} style={{ animationDelay: `${350 + i * 70}ms` }}><Icon className="h-7 w-7" /></div>
+            <div key={i} className={`card-hover grid aspect-square animate-rise-in place-items-center rounded-2xl ${i % 2 === 0 ? 'text-brand ring-1 ring-brand/40' : 'text-slate-700 ring-1 ring-slate-300'}`} style={{ animationDelay: `${350 + i * 70}ms` }}><Icon className="h-7 w-7" /></div>
           ))}
         </div>
         <div className="mt-4 flex items-end justify-between rounded-2xl bg-gradient-to-br from-brand to-[#6b0000] p-4 text-white shadow-glow">
@@ -112,7 +112,7 @@ function HowItWorks() {
           <Reveal as="li" key={i} delay={i * 90}>
             <Card className="card-hover h-full">
               <div className="mb-4 flex items-center justify-between">
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-soft text-brand"><h.icon className="h-6 w-6" /></span>
+                <span className="grid h-12 w-12 place-items-center rounded-2xl text-brand ring-1 ring-brand/40"><h.icon className="h-6 w-6" /></span>
                 <span className="text-4xl font-black text-brand/30 tabular-nums">{i + 1}</span>
               </div>
               <h3 className="text-lg font-bold leading-snug text-ink">{t(h.t as TKey)}</h3>
@@ -173,7 +173,7 @@ function TrustStrip() {
       <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {TRUST.map((x) => (
           <div key={x.k} className="flex gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand/20 text-[#ff6b6b] ring-1 ring-brand/40"><x.icon className="h-5 w-5" /></span>
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[#ff6b6b] ring-1 ring-brand/50"><x.icon className="h-5 w-5" /></span>
             <div>
               <h3 className="font-bold leading-snug">{t(`landing.trust.${x.k}.t` as TKey)}</h3>
               <p className="mt-1 text-sm text-white/70">{t(`landing.trust.${x.k}.d` as TKey)}</p>

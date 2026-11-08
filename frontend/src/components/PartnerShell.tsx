@@ -43,7 +43,7 @@ export function PartnerShell({ children, partner }: { children: React.ReactNode;
           {NAV.map((n) => {
             const on = n.match(path);
             return (
-              <Link key={n.key} href={n.href} aria-current={on ? 'page' : undefined} className={cn('flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors', on ? 'bg-brand-soft text-brand-hover' : 'text-slate-700 hover:bg-slate-100')}>
+              <Link key={n.key} href={n.href} aria-current={on ? 'page' : undefined} className={cn('flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors', on ? 'text-brand-hover ring-1 ring-inset ring-brand/55' : 'text-slate-700 hover:bg-slate-100')}>
                 <n.icon className="h-5 w-5" />
                 {t(n.key)}
               </Link>

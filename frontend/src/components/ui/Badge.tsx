@@ -3,11 +3,11 @@ import { cn } from '@/lib/utils';
 export type BadgeVariant = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'brand';
 const styles: Record<BadgeVariant, string> = {
   neutral: 'bg-slate-100 text-slate-700',
-  success: 'bg-success-soft text-success-strong',
-  warning: 'bg-warning-soft text-warning-strong',
-  danger: 'bg-danger-soft text-danger-strong',
-  info: 'bg-info-soft text-info-strong',
-  brand: 'bg-brand-soft text-brand-hover',
+  success: 'ring-1 ring-inset ring-success/45 text-success-strong',
+  warning: 'ring-1 ring-inset ring-warning/50 text-warning-strong',
+  danger: 'ring-1 ring-inset ring-danger/50 text-danger-strong',
+  info: 'ring-1 ring-inset ring-info/45 text-info-strong',
+  brand: 'ring-1 ring-inset ring-brand/55 text-brand-hover',
 };
 
 export function Badge({ variant = 'neutral', icon, className, children, ...rest }: React.HTMLAttributes<HTMLSpanElement> & { variant?: BadgeVariant; icon?: React.ReactNode }) {

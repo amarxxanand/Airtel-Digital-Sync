@@ -22,7 +22,7 @@ function Section({ icon: Icon, title, children }: { icon: typeof Eye; title: str
   return (
     <Card>
       <div className="flex items-center gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand"><Icon className="h-5 w-5" /></span>
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-brand ring-1 ring-brand/40"><Icon className="h-5 w-5" /></span>
         <h2 className="text-xl font-bold leading-snug text-ink">{title}</h2>
       </div>
       <div className="mt-3">{children}</div>

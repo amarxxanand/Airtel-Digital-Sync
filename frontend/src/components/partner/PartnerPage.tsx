@@ -37,7 +37,7 @@ function Picker({ onPick }: { onPick: (p: PartnerInfo) => void }) {
       <div className="mb-6 flex flex-col gap-2">
         <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{t('partner.pick.title')}</h1>
         <p className="text-slate-600">{t('partner.pick.sub')}</p>
-        <p className="inline-flex w-fit items-center gap-2 rounded-full bg-info-soft px-3 py-1.5 text-sm font-medium text-info">
+        <p className="inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-info ring-1 ring-info/45">
           <ShieldCheck className="h-4 w-4 shrink-0" />{t('partner.pick.demo')}
         </p>
       </div>

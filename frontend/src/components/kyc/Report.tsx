@@ -160,7 +160,7 @@ export function Anomalies({ anomalies, onReupload, busy }: { anomalies: KycAnoma
         </section>
       )}
       {major.length === 0 && (
-        <p className="flex items-center gap-2 rounded-2xl bg-success-soft p-4 font-semibold text-success-strong"><ShieldCheck className="h-5 w-5" aria-hidden />{t('kyc.r.noIssues')}</p>
+        <p className="flex items-center gap-2 rounded-2xl p-4 font-semibold text-success-strong ring-1 ring-success/45"><ShieldCheck className="h-5 w-5" aria-hidden />{t('kyc.r.noIssues')}</p>
       )}
       {minor.length > 0 && (
         <details className="rounded-2xl bg-white p-4 shadow-card">

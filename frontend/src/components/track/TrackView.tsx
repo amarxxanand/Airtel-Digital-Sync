@@ -226,7 +226,7 @@ function SlotCard({ d, token, onChanged }: { d: Tracker; token: string; onChange
     <Card>
       <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">{t('track.slot.title')}</h2>
       <div className="flex items-center gap-3">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-info-soft text-info"><Wrench className="h-6 w-6" /></span>
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-info ring-1 ring-info/45"><Wrench className="h-6 w-6" /></span>
         <div className="min-w-0">
           {slot ? (<><p className="font-bold text-ink">{shortDate(slot.date, lang)}</p><p className="text-sm text-slate-600">{slot.window.replace('-', ' - ')}</p></>) : <p className="text-sm text-slate-600">{t('track.slot.unset')}</p>}
         </div>
@@ -251,7 +251,7 @@ function SlotCard({ d, token, onChanged }: { d: Tracker; token: string; onChange
                       const current = slots.current?.slot_id === s.slot_id;
                       return (
                         <button key={s.slot_id} type="button" role="radio" aria-checked={sel === s.slot_id} disabled={current} onClick={() => setSel(s.slot_id)}
-                          className={cn('min-h-[44px] rounded-xl border-2 px-2 py-2 text-sm font-semibold transition', sel === s.slot_id ? 'border-brand bg-brand-soft text-brand-hover' : 'border-slate-200 text-ink hover:border-slate-300', current && 'cursor-not-allowed opacity-50')}>
+                          className={cn('min-h-[44px] rounded-xl border-2 px-2 py-2 text-sm font-semibold transition', sel === s.slot_id ? 'border-brand text-brand-hover' : 'border-slate-200 text-ink hover:border-slate-300', current && 'cursor-not-allowed opacity-50')}>
                           {s.window.replace('-', ' - ')}
                           {current && <span className="block text-xs font-medium text-slate-500">{t('track.slot.current')}</span>}
                         </button>

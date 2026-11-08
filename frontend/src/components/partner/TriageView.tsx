@@ -63,8 +63,8 @@ function QueueCard({ item, partner, sent, onAct }: { item: QueueItem; partner: P
 
       {(item.top_positive_factors.length > 0 || item.top_risk_factors.length > 0) && (
         <ul className="flex flex-wrap gap-1.5" aria-label={t('partner.card.factors')}>
-          {item.top_positive_factors.slice(0, 2).map((f) => <li key={f} className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-medium text-success">+ {f}</li>)}
-          {item.top_risk_factors.slice(0, 2).map((f) => <li key={f} className="rounded-full bg-danger-soft px-2.5 py-1 text-xs font-medium text-danger">- {f}</li>)}
+          {item.top_positive_factors.slice(0, 2).map((f) => <li key={f} className="rounded-full px-2.5 py-1 text-xs font-medium text-success ring-1 ring-success/40">+ {f}</li>)}
+          {item.top_risk_factors.slice(0, 2).map((f) => <li key={f} className="rounded-full px-2.5 py-1 text-xs font-medium text-danger-strong ring-1 ring-danger/45">- {f}</li>)}
         </ul>
       )}
 
@@ -76,8 +76,8 @@ function QueueCard({ item, partner, sent, onAct }: { item: QueueItem; partner: P
         <button type="button" onClick={() => onAct(item, 'assist')} className={`${btn} border border-slate-300 bg-white text-ink hover:bg-slate-50`}><Handshake className="h-4 w-4" />{t('partner.act.assist')}</button>
         <span className="mx-1 hidden h-6 w-px bg-slate-200 sm:block" />
         <button type="button" onClick={() => onAct(item, 'snooze')} className={`${btn} text-slate-600 hover:bg-slate-100`}><AlarmClock className="h-4 w-4" />{t('partner.act.snooze')}</button>
-        <button type="button" onClick={() => onAct(item, 'won')} className={`${btn} text-success hover:bg-success-soft`}><CheckCircle2 className="h-4 w-4" />{t('partner.act.won')}</button>
-        <button type="button" onClick={() => onAct(item, 'lost')} className={`${btn} text-danger hover:bg-danger-soft`}><XCircle className="h-4 w-4" />{t('partner.act.lost')}</button>
+        <button type="button" onClick={() => onAct(item, 'won')} className={`${btn} text-success hover:ring-1 hover:ring-success/50`}><CheckCircle2 className="h-4 w-4" />{t('partner.act.won')}</button>
+        <button type="button" onClick={() => onAct(item, 'lost')} className={`${btn} text-danger-strong hover:ring-1 hover:ring-danger/50`}><XCircle className="h-4 w-4" />{t('partner.act.lost')}</button>
         {sent.map((a) => <Badge key={a} variant="success">{tx(`partner.sent.${a}`)}</Badge>)}
       </div>
     </Card>

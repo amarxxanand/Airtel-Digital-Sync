@@ -172,7 +172,7 @@ function Simulator() {
         </div>
         <Button type="submit" variant="secondary" block loading={loading} disabled={!token.trim()}>{t('demo.sim.load')}</Button>
       </form>
-      {notFound && <p className="rounded-xl bg-danger-soft p-3 text-sm font-medium text-danger-strong" role="alert">{t('demo.sim.nf')}</p>}
+      {notFound && <p className="rounded-xl p-3 text-sm font-medium text-danger-strong ring-1 ring-danger/45" role="alert">{t('demo.sim.nf')}</p>}
       {!order && !notFound && <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-600">{t('demo.sim.none')}</p>}
       {order && (
         <div className="space-y-3 rounded-2xl bg-slate-50 p-4">
@@ -256,7 +256,7 @@ function QuickLinks() {
         {items.map((it) => {
           const body = (
             <Card interactive className="flex h-full items-center gap-4 !p-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">{it.icon}</span>
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-brand ring-1 ring-brand/40">{it.icon}</span>
               <span className="min-w-0 flex-1"><span className="block font-bold text-ink">{t(`demo.l.${it.k}.t` as 'demo.l.api.t')}</span><span className="block text-sm text-slate-600">{t(`demo.l.${it.k}.d` as 'demo.l.api.d')}</span></span>
               {'ext' in it && <ExternalLink className="h-4 w-4 shrink-0 text-slate-400" />}
             </Card>

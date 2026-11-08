@@ -15,7 +15,7 @@ export function useUnitLabel() {
 export function SoftNote({ children, tone = 'warning', className }: { children: React.ReactNode; tone?: 'warning' | 'info'; className?: string }) {
   const Icon = tone === 'warning' ? AlertTriangle : Info;
   return (
-    <div className={cn('flex items-start gap-2 rounded-xl p-3 text-sm', tone === 'warning' ? 'bg-warning-soft text-warning-strong' : 'bg-info-soft text-info-strong', className)}>
+    <div className={cn('flex items-start gap-2 rounded-xl p-3 text-sm', tone === 'warning' ? 'text-warning-strong ring-1 ring-warning/50' : 'text-info-strong ring-1 ring-info/45', className)}>
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <div className="min-w-0 flex-1">{children}</div>
     </div>

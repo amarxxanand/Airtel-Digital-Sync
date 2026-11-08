@@ -69,7 +69,7 @@ export function ModelCard() {
                   const v = mc.odds_ratios[s.key] ?? 1;
                   return (
                     <li key={s.id} className="flex gap-3 text-sm">
-                      <span className={`mt-0.5 h-fit shrink-0 rounded-md px-1.5 py-0.5 text-xs font-bold tabular-nums ${v >= 1 ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'}`}>x{(Math.round(v * 100) / 100).toString()}</span>
+                      <span className={`mt-0.5 h-fit shrink-0 rounded-md px-1.5 py-0.5 text-xs font-bold tabular-nums ${v >= 1 ? 'text-success ring-1 ring-success/45' : 'text-danger-strong ring-1 ring-danger/45'}`}>x{(Math.round(v * 100) / 100).toString()}</span>
                       <span><b className="text-ink">{tx(`partner.sig.${s.id}`)}.</b> <span className="text-slate-600">{tx(`partner.sig.${s.id}.i`)}</span></span>
                     </li>
                   );

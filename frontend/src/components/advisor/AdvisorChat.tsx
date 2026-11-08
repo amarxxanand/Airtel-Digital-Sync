@@ -249,7 +249,7 @@ export default function AdvisorChat() {
   return (
     <div className="space-y-3">
       {assisted && (
-        <div className="flex items-center gap-2 rounded-2xl bg-info-soft px-4 py-2.5 text-sm font-semibold text-info ring-1 ring-info/20" role="status">
+        <div className="flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold text-info ring-1 ring-info/45" role="status">
           <UserCog className="h-4 w-4 shrink-0" aria-hidden />
           <span className="min-w-0 flex-1">{partner ? t('advisor.assisted.banner', { code: partner }) : t('advisor.assisted.generic')}</span>
         </div>
@@ -264,7 +264,7 @@ export default function AdvisorChat() {
               <p className="flex items-center gap-1.5 truncate text-xs text-slate-500"><span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden />{t('advisor.role')}</p>
             </div>
             <button type="button" onClick={toggleSpeaker} aria-pressed={speakOn} title={spkTitle} aria-label={spkTitle}
-              className={cn('grid h-11 w-11 place-items-center rounded-full hover:bg-slate-100', speakOn ? 'bg-brand-soft text-brand' : 'text-slate-600', !voice.ttsSupported && 'opacity-50')}>
+              className={cn('grid h-11 w-11 place-items-center rounded-full hover:bg-slate-100', speakOn ? 'text-brand ring-1 ring-brand/55' : 'text-slate-600', !voice.ttsSupported && 'opacity-50')}>
               {speakOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
             </button>
             <button type="button" onClick={() => setSheet(true)} aria-label={t('advisor.profile.title')} title={t('advisor.profile.title')}
@@ -295,7 +295,7 @@ export default function AdvisorChat() {
                 <div className={cn('min-w-0', m.rec ? 'w-full max-w-[min(100%,34rem)]' : 'max-w-[85%]')}>
                   <div className={cn('whitespace-pre-line break-words rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed',
                     m.role === 'user' ? 'rounded-br-md bg-gradient-to-br from-brand to-[#a30000] text-white shadow-glow' : 'rounded-bl-md bg-white text-ink ring-1 ring-slate-200',
-                    m.kind === 'error' && 'bg-danger-soft text-danger ring-danger/20')}>
+                    m.kind === 'error' && 'text-danger-strong ring-danger/45')}>
                     {m.rec ? m.text.split('\n')[0] : m.text}
                   </div>
                   {m.rec && (
@@ -320,7 +320,7 @@ export default function AdvisorChat() {
               <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 sm:flex-wrap sm:overflow-visible" role="group">
                 {chips.map((c, i) => (
                   <Chip key={c.id} disabled={busy || creating} onClick={() => onPick(c.id, c.label)} style={{ animationDelay: `${i * 45}ms` }}
-                    className="shrink-0 animate-msg-in whitespace-nowrap text-brand-hover ring-brand-ring hover:bg-brand-soft hover:shadow-glow">{c.label}</Chip>
+                    className="shrink-0 animate-msg-in whitespace-nowrap text-brand-hover ring-brand-ring hover:ring-brand hover:shadow-glow">{c.label}</Chip>
                 ))}
               </div>
             </div>
