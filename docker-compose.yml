@@ -5,6 +5,11 @@
 # natively on the host (localhost:11434, with the RTX 3060). On macOS/Windows
 # remove `network_mode: host`, add `ports: ["8000:8000"]` and set
 # UDYAM_OLLAMA_BASE_URL=http://host.docker.internal:11434.
+#
+# On-host NLU (no key, no network, CPU only): run `make nlu-train`, rebuild, then
+#   UDYAM_LLM_PROVIDER=local_nlu docker compose up --build
+# The image carries backend/var/ml/nlu_onnx at /app/models/nlu_onnx (UDYAM_LOCAL_NLU_DIR). Without the
+# model files the provider reports llm.available=false in /api/v1/health and the advisor acts like "none".
 services:
   app:
     build: .
@@ -15,6 +20,12 @@ services:
       UDYAM_LLM_PROVIDER: ${UDYAM_LLM_PROVIDER:-ollama}
       UDYAM_OLLAMA_BASE_URL: ${UDYAM_OLLAMA_BASE_URL:-http://localhost:11434}
       UDYAM_OLLAMA_MODEL: ${UDYAM_OLLAMA_MODEL:-qwen2.5:3b}
+      # local_nlu tuning (model dir is baked into the image as UDYAM_LOCAL_NLU_DIR=/app/models/nlu_onnx)
+      UDYAM_LOCAL_NLU_THREADS: ${UDYAM_LOCAL_NLU_THREADS:-1}
+      UDYAM_LOCAL_NLU_CITY: ${UDYAM_LOCAL_NLU_CITY:-false}
+      # accept model-inferred needs: auto | on | off ; rephrase templated replies with an LLM: auto | on | off
+      UDYAM_ADVISOR_TRUST_NEEDS: ${UDYAM_ADVISOR_TRUST_NEEDS:-auto}
+      UDYAM_ADVISOR_POLISH_MODE: ${UDYAM_ADVISOR_POLISH_MODE:-auto}
       UDYAM_PUBLIC_BASE_URL: http://localhost:8000
       UDYAM_CORS_ORIGINS: '["http://localhost:8000"]'
       # demo console / tracker simulator token; unset -> a random one is generated and printed in the logs

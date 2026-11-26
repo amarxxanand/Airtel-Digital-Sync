@@ -1,0 +1,4236 @@
+{
+ "version": 1,
+ "description": "Held-out benchmark for advisor slot extraction (deterministic nlu.extract and the on-host local_nlu encoder). Hand-written, synthetic WhatsApp/voice-style owner messages in en, hi, hi-Latn, mr, gu, pa, bn, ta, te, kn, ml. Cases with source Sxx are the 29 advisor_scenarios.json conversations joined into one message, with gold re-labelled to what the text states. Written independently of the training data (scripts/nlu_data); no real names, numbers, GSTINs or addresses.",
+ "labeling_rules": "Label what the owner states, never what nlu.py extracts. business_type: canonical name from nlu_labels.BT_CANONICAL when one fits (canonical = same, segment = SEGMENT_OF); a CHAIN_OF type with 2+ outlets or a chain word becomes the chain type; a real business outside the list gets a short English description with canonical null and the segment a human would file it under; not a business / not stated -> all null. city: canonical English name for known cities, else the usual English spelling. employee_count / num_sites / monthly_budget_inr: int, or [min, max] for a stated range; an ASR mishearing is labelled as transcribed (\"426 log\" -> 426). has_gstin / has_udyam: true/false only when a status is stated; applied / pending / not yet / will apply -> false; a mention without status -> null. needs: tags the owner asks for, including indirect requests, not things merely mentioned or already in place. expecting = the slots the advisor just asked.",
+ "cases": [
+  {
+   "id": "E001",
+   "lang": "hi",
+   "category": "scenario",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "मेरी लखनऊ में किराने की दुकान है, दो लोग काम करते हैं। UPI और बिलिंग के लिए अच्छा इंटरनेट चाहिए, WhatsApp पर ऑर्डर भी लेना है। GST नंबर नहीं है, महीने का बजट 2000 रुपये है।",
+   "gold": {
+    "business_type": "Kirana store",
+    "segment": "micro",
+    "canonical": "Kirana store",
+    "city": "Lucknow",
+    "employee_count": 2,
+    "num_sites": null,
+    "monthly_budget_inr": 2000,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": [
+     "upi_pos",
+     "whatsapp"
+    ]
+   },
+   "bundle": {
+    "segment": "micro",
+    "must_include": [
+     "P01",
+     "P19"
+    ],
+    "must_exclude": [
+     "P15",
+     "P03",
+     "P05"
+    ],
+    "must_block": [
+     "P15"
+    ]
+   },
+   "source": "S01"
+  },
+  {
+   "id": "E002",
+   "lang": "hi-Latn",
+   "category": "scenario",
+   "tags": [
+    "hinglish"
+   ],
+   "expecting": [],
+   "text": "Bhaiya Delhi mein mera salon hai, 4 log kaam karte hain customers ke liye alag wifi chahiye aur WhatsApp pe catalogue GST hai haan",
+   "gold": {
+    "business_type": "Salon",
+    "segment": "micro",
+    "canonical": "Salon",
+    "city": "Delhi",
+    "employee_count": 4,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "wifi_guest",
+     "whatsapp"
+    ]
+   },
+   "bundle": {
+    "segment": "micro",
+    "must_include": [
+     "P01",
+     "P22",
+     "P15",
+     "P07"
+    ],
+    "must_exclude": [
+     "P03",
+     "P10"
+    ],
+    "must_block": []
+   },
+   "source": "S02"
+  },
+  {
+   "id": "E003",
+   "lang": "ta",
+   "category": "scenario",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "சென்னையில் என் மருந்தகம் உள்ளது, மூன்று பேர் வேலை செய்கிறார்கள். பில்லிங் மற்றும் UPI-க்கு POS வேண்டும், இரண்டு CCTV கேமரா வேண்டும். GST பதிவு உள்ளது.",
+   "gold": {
+    "business_type": "Pharmacy",
+    "segment": "micro",
+    "canonical": "Pharmacy",
+    "city": "Chennai",
+    "employee_count": 3,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "upi_pos",
+     "cctv"
+    ]
+   },
+   "bundle": {
+    "segment": "micro",
+    "must_include": [
+     "P01",
+     "P19",
+     "P23"
+    ],
+    "must_exclude": [
+     "P04"
+    ],
+    "must_block": []
+   },
+   "source": "S03"
+  },
+  {
+   "id": "E004",
+   "lang": "mr",
+   "category": "scenario",
+   "tags": [
+    "code_mixed",
+    "native_digits"
+   ],
+   "expecting": [],
+   "text": "पुण्यात आमची CA फर्म आहे, १२ लोक काम करतात. सगळ्यांना ऑफिस ईमेल, डेटा बॅकअप आणि अँटीव्हायरस हवा आहे. GSTIN आहे.",
+   "gold": {
+    "business_type": "CA firm",
+    "segment": "prof",
+    "canonical": "CA firm",
+    "city": "Pune",
+    "employee_count": 12,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "email",
+     "backup",
+     "security"
+    ]
+   },
+   "bundle": {
+    "segment": "prof",
+    "must_include": [
+     "P02",
+     "P16",
+     "P17",
+     "P20",
+     "P08"
+    ],
+    "must_exclude": [
+     "P04",
+     "P07"
+    ],
+    "must_block": []
+   },
+   "source": "S04"
+  },
+  {
+   "id": "E005",
+   "lang": "bn",
+   "category": "scenario",
+   "tags": [],
+   "expecting": [],
+   "text": "কলকাতায় আমার দাঁতের ক্লিনিক, ছয়জন কাজ করে। নিজের ডোমেইনে ইমেল আর একটা ওয়েবসাইট চাই। জিএসটি আছে।",
+   "gold": {
+    "business_type": "Dental clinic",
+    "segment": "prof",
+    "canonical": "Dental clinic",
+    "city": "Kolkata",
+    "employee_count": 6,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "email",
+     "website"
+    ]
+   },
+   "bundle": {
+    "segment": "prof",
+    "must_include": [
+     "P01",
+     "P16",
+     "P18"
+    ],
+    "must_exclude": [
+     "P05",
+     "P10"
+    ],
+    "must_block": []
+   },
+   "source": "S05"
+  },
+  {
+   "id": "E006",
+   "lang": "gu",
+   "category": "scenario",
+   "tags": [
+    "code_mixed",
+    "native_digits"
+   ],
+   "expecting": [],
+   "text": "સુરતમાં અમારું ટેક્સટાઇલ યુનિટ છે, ૮૦ કામદારો છે. લીઝ્ડ લાઇન જોઈએ અને ૨૦ મશીનનું મોનિટરિંગ કરવું છે. GST છે.",
+   "gold": {
+    "business_type": "Textile unit",
+    "segment": "mfg",
+    "canonical": "Textile unit",
+    "city": "Surat",
+    "employee_count": 80,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "dedicated_line",
+     "iot"
+    ]
+   },
+   "bundle": {
+    "segment": "mfg",
+    "must_include": [
+     "P05",
+     "P24",
+     "P08"
+    ],
+    "must_exclude": [
+     "P03",
+     "P04"
+    ],
+    "must_block": []
+   },
+   "source": "S06"
+  },
+  {
+   "id": "E007",
+   "lang": "te",
+   "category": "scenario",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "హైదరాబాద్‌లో మాకు 6 రెస్టారెంట్ శాఖలు ఉన్నాయి, 60 మంది సిబ్బంది. అన్ని చోట్ల CCTV, నెట్ పోతే బ్యాకప్, అన్నిటినీ ఒకే చోట నుండి చూసుకోవాలి. GST ఉంది.",
+   "gold": {
+    "business_type": "Restaurant chain",
+    "segment": "multi",
+    "canonical": "Restaurant chain",
+    "city": "Hyderabad",
+    "employee_count": 60,
+    "num_sites": 6,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "cctv",
+     "failover",
+     "multi_site_network"
+    ]
+   },
+   "bundle": {
+    "segment": "multi",
+    "must_include": [
+     "P02",
+     "P09",
+     "P10",
+     "P23",
+     "P08"
+    ],
+    "must_exclude": [
+     "P04"
+    ],
+    "must_block": []
+   },
+   "source": "S07"
+  },
+  {
+   "id": "E008",
+   "lang": "kn",
+   "category": "scenario",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "ಮೈಸೂರಿನಲ್ಲಿ ನಮ್ಮ ಕೋಚಿಂಗ್ ಸೆಂಟರ್ ಇದೆ, 8 ಜನ ಸಿಬ್ಬಂದಿ. ಆನ್‌ಲೈನ್ ಕ್ಲಾಸ್‌ಗೆ 1 Gbps ಇಂಟರ್ನೆಟ್ ಬೇಕು. GST ಇದೆ.",
+   "gold": {
+    "business_type": "Coaching centre",
+    "segment": "prof",
+    "canonical": "Coaching centre",
+    "city": "Mysuru",
+    "employee_count": 8,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "high_speed"
+    ]
+   },
+   "bundle": {
+    "segment": "prof",
+    "must_include": [
+     "P02"
+    ],
+    "must_exclude": [
+     "P03"
+    ],
+    "must_block": [
+     "P03"
+    ]
+   },
+   "source": "S08"
+  },
+  {
+   "id": "E009",
+   "lang": "pa",
+   "category": "scenario",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "ਲੁਧਿਆਣਾ ਵਿੱਚ ਸਾਡੀ ਆਟੋ ਪਾਰਟਸ ਫੈਕਟਰੀ ਹੈ, 45 ਕਾਮੇ ਹਨ। 6 ਗੱਡੀਆਂ ਦੀ GPS ਟਰੈਕਿੰਗ ਅਤੇ ਮਸ਼ੀਨਾਂ ਦੀ ਨਿਗਰਾਨੀ ਚਾਹੀਦੀ ਹੈ। GST ਹੈ।",
+   "gold": {
+    "business_type": "Auto-parts unit",
+    "segment": "mfg",
+    "canonical": "Auto-parts unit",
+    "city": "Ludhiana",
+    "employee_count": 45,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "fleet",
+     "iot"
+    ]
+   },
+   "bundle": {
+    "segment": "mfg",
+    "must_include": [
+     "P05",
+     "P25",
+     "P24"
+    ],
+    "must_exclude": [
+     "P03",
+     "P06"
+    ],
+    "must_block": []
+   },
+   "source": "S09"
+  },
+  {
+   "id": "E010",
+   "lang": "ml",
+   "category": "scenario",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "കൊച്ചിയിൽ എന്റെ ട്രാവൽ ഏജൻസി, അഞ്ച് ജീവനക്കാർ. ടോൾ ഫ്രീ നമ്പറും ഓഫീസ് ഫോൺ ലൈനുകളും വേണം. GST ഇല്ല.",
+   "gold": {
+    "business_type": "Travel agency",
+    "segment": "prof",
+    "canonical": "Travel agency",
+    "city": "Kochi",
+    "employee_count": 5,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": [
+     "tollfree",
+     "calling"
+    ]
+   },
+   "bundle": {
+    "segment": "prof",
+    "must_include": [
+     "P01",
+     "P08"
+    ],
+    "must_exclude": [
+     "P13",
+     "P12"
+    ],
+    "must_block": [
+     "P13",
+     "P12"
+    ]
+   },
+   "source": "S10"
+  },
+  {
+   "id": "E011",
+   "lang": "en",
+   "category": "scenario",
+   "tags": [],
+   "expecting": [],
+   "text": "I run a small mobile repair shop in Indore, just me. I only need internet and one phone line, max 1200 a month. No GST registration.",
+   "gold": {
+    "business_type": "Mobile repair shop",
+    "segment": "micro",
+    "canonical": "Mobile repair shop",
+    "city": "Indore",
+    "employee_count": 1,
+    "num_sites": null,
+    "monthly_budget_inr": 1200,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": [
+     "calling"
+    ]
+   },
+   "bundle": {
+    "segment": "micro",
+    "must_include": [
+     "P04",
+     "P07"
+    ],
+    "must_exclude": [
+     "P03",
+     "P05",
+     "P12"
+    ],
+    "must_block": []
+   },
+   "source": "S11",
+   "note": "'one phone line' = calling (S10 convention: mobile lines are the no-GSTIN fallback)."
+  },
+  {
+   "id": "E012",
+   "lang": "hi-Latn",
+   "category": "scenario",
+   "tags": [
+    "hinglish"
+   ],
+   "expecting": [],
+   "text": "Mere 3 salon hain Jaipur mein, total 5 staff teeno ko ek jagah se manage karna hai, SD-WAN chahiye GST registered hai",
+   "gold": {
+    "business_type": "Salon",
+    "segment": "micro",
+    "canonical": "Salon",
+    "city": "Jaipur",
+    "employee_count": 5,
+    "num_sites": 3,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "multi_site_network"
+    ]
+   },
+   "bundle": {
+    "segment": "multi",
+    "must_include": [
+     "P02"
+    ],
+    "must_exclude": [
+     "P10"
+    ],
+    "must_block": [
+     "P10"
+    ]
+   },
+   "source": "S12",
+   "note": "Salon has no chain type in CHAIN_OF, so it stays Salon/micro; the engine makes it multi from num_sites."
+  },
+  {
+   "id": "E013",
+   "lang": "hi",
+   "category": "scenario",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "पटना में मेरी जनरल स्टोर है, बस 4 CCTV कैमरा लगवाने हैं। अभी कोई इंटरनेट नहीं है, फोन का हॉटस्पॉट चलाते हैं।",
+   "gold": {
+    "business_type": "Kirana store",
+    "segment": "micro",
+    "canonical": "Kirana store",
+    "city": "Patna",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "cctv"
+    ]
+   },
+   "bundle": {
+    "segment": "micro",
+    "must_include": [
+     "P01",
+     "P23"
+    ],
+    "must_exclude": [
+     "P05"
+    ],
+    "must_block": []
+   },
+   "source": "S13",
+   "note": "Staff count, GSTIN not stated; the hotspot is current internet, not a need."
+  },
+  {
+   "id": "E014",
+   "lang": "en",
+   "category": "scenario",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "We're an 8-person law firm in Mumbai. We want a leased line, our files are all on the cloud. Yes we have a GSTIN.",
+   "gold": {
+    "business_type": "Law office",
+    "segment": "prof",
+    "canonical": "Law office",
+    "city": "Mumbai",
+    "employee_count": 8,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "dedicated_line"
+    ]
+   },
+   "bundle": {
+    "segment": "prof",
+    "must_include": [
+     "P03"
+    ],
+    "must_exclude": [
+     "P05",
+     "P06"
+    ],
+    "must_block": [
+     "P05"
+    ]
+   },
+   "source": "S14"
+  },
+  {
+   "id": "E015",
+   "lang": "hi-Latn",
+   "category": "scenario",
+   "tags": [
+    "hinglish"
+   ],
+   "expecting": [],
+   "text": "Meri kirana dukaan Nagpur mein hai, abhi AirFiber chalta hai net jaata hai toh UPI ruk jaata hai, backup internet chahiye",
+   "gold": {
+    "business_type": "Kirana store",
+    "segment": "micro",
+    "canonical": "Kirana store",
+    "city": "Nagpur",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "failover"
+    ]
+   },
+   "bundle": {
+    "segment": "micro",
+    "must_include": [
+     "P01",
+     "P09"
+    ],
+    "must_exclude": [
+     "P04"
+    ],
+    "must_block": []
+   },
+   "source": "S15",
+   "note": "UPI is mentioned as already in use (it stops when the net drops), not asked for. Bundle differs from S15: the text only asks for backup internet (UPI is already in use), so P19 is not required (the scenario profile also listed upi_pos)."
+  },
+  {
+   "id": "E016",
+   "lang": "en",
+   "category": "scenario",
+   "tags": [],
+   "expecting": [],
+   "text": "We have 5 pharmacy stores in Bangalore with 40 staff. Need billing counters and cameras at every store, GST registered.",
+   "gold": {
+    "business_type": "Pharmacy chain",
+    "segment": "multi",
+    "canonical": "Pharmacy chain",
+    "city": "Bengaluru",
+    "employee_count": 40,
+    "num_sites": 5,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "upi_pos",
+     "cctv"
+    ]
+   },
+   "bundle": {
+    "segment": "multi",
+    "must_include": [
+     "P02",
+     "P19",
+     "P23",
+     "P09",
+     "P10"
+    ],
+    "must_exclude": [
+     "P04"
+    ],
+    "must_block": []
+   },
+   "source": "S16"
+  },
+  {
+   "id": "E017",
+   "lang": "mr",
+   "category": "scenario",
+   "tags": [
+    "code_mixed",
+    "native_digits"
+   ],
+   "expecting": [],
+   "text": "नागपूरमध्ये आमच्या ३ बेकरी शाखा आहेत, १८ कर्मचारी. CCTV आणि नेट गेले तर बॅकअप हवा, पण बजेट महिना ६००० रुपये. GST आहे.",
+   "gold": {
+    "business_type": "Bakery chain",
+    "segment": "multi",
+    "canonical": "Bakery chain",
+    "city": "Nagpur",
+    "employee_count": 18,
+    "num_sites": 3,
+    "monthly_budget_inr": 6000,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "cctv",
+     "failover"
+    ]
+   },
+   "bundle": {
+    "segment": "multi",
+    "must_include": [
+     "P01",
+     "P09"
+    ],
+    "must_exclude": [
+     "P10",
+     "P04"
+    ],
+    "must_block": []
+   },
+   "source": "S17"
+  },
+  {
+   "id": "E018",
+   "lang": "hi",
+   "category": "scenario",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "जयपुर में हमारी फर्नीचर वर्कशॉप है, 15 कारीगर। GST अभी नहीं है, बस अच्छा इंटरनेट और सुरक्षा चाहिए।",
+   "gold": {
+    "business_type": "Furniture workshop",
+    "segment": "mfg",
+    "canonical": "Furniture workshop",
+    "city": "Jaipur",
+    "employee_count": 15,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": [
+     "firewall"
+    ]
+   },
+   "bundle": {
+    "segment": "mfg",
+    "must_include": [
+     "P02",
+     "P20"
+    ],
+    "must_exclude": [
+     "P05",
+     "P21",
+     "P24",
+     "P03"
+    ],
+    "must_block": [
+     "P21"
+    ]
+   },
+   "source": "S18",
+   "note": "'सुरक्षा' for a networked workshop read as firewall, as in the scenario profile."
+  },
+  {
+   "id": "E019",
+   "lang": "gu",
+   "category": "scenario",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "અમદાવાદમાં અમારી 4 જિમ શાખા છે, 30 સ્ટાફ. ગ્રાહકો માટે Wi-Fi, CCTV અને ફાયરવોલ જોઈએ. GST છે.",
+   "gold": {
+    "business_type": "Gym chain",
+    "segment": "multi",
+    "canonical": "Gym chain",
+    "city": "Ahmedabad",
+    "employee_count": 30,
+    "num_sites": 4,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "wifi_guest",
+     "cctv",
+     "firewall"
+    ]
+   },
+   "bundle": {
+    "segment": "multi",
+    "must_include": [
+     "P02",
+     "P22",
+     "P23",
+     "P21",
+     "P10"
+    ],
+    "must_exclude": [
+     "P04"
+    ],
+    "must_block": []
+   },
+   "source": "S19"
+  },
+  {
+   "id": "E020",
+   "lang": "en",
+   "category": "scenario",
+   "tags": [],
+   "expecting": [],
+   "text": "Architecture studio in Bengaluru, 15 people, huge drawing files. Need the fastest internet, a static IP for our server and cloud backup.",
+   "gold": {
+    "business_type": "Architecture studio",
+    "segment": "prof",
+    "canonical": "Architecture studio",
+    "city": "Bengaluru",
+    "employee_count": 15,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "high_speed",
+     "static_ip",
+     "backup"
+    ]
+   },
+   "bundle": {
+    "segment": "prof",
+    "must_include": [
+     "P03",
+     "P11",
+     "P17"
+    ],
+    "must_exclude": [
+     "P04",
+     "P01"
+    ],
+    "must_block": []
+   },
+   "source": "S20",
+   "note": "GSTIN not stated in the text (the scenario profile assumes true)."
+  },
+  {
+   "id": "E021",
+   "lang": "hi-Latn",
+   "category": "scenario",
+   "tags": [
+    "oov",
+    "hinglish"
+   ],
+   "expecting": [],
+   "text": "Jaipur mein boutique hai, main aur meri behen website banana hai aur whatsapp business bhi GST nahi hai abhi",
+   "gold": {
+    "business_type": "Boutique",
+    "segment": "micro",
+    "canonical": "Boutique",
+    "city": "Jaipur",
+    "employee_count": 2,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": [
+     "website",
+     "whatsapp"
+    ]
+   },
+   "bundle": {
+    "segment": "micro",
+    "must_include": [
+     "P01",
+     "P18"
+    ],
+    "must_exclude": [
+     "P15"
+    ],
+    "must_block": [
+     "P15"
+    ]
+   },
+   "source": "S21"
+  },
+  {
+   "id": "E022",
+   "lang": "mr",
+   "category": "scenario",
+   "tags": [
+    "code_mixed",
+    "native_digits"
+   ],
+   "expecting": [],
+   "text": "नाशिकमध्ये आमचा प्रिंटिंग प्रेस आहे, २५ कामगार. मोठ्या फाइल्ससाठी जास्त स्पीडची लीज्ड लाइन आणि ईमेल हवे. GST आहे.",
+   "gold": {
+    "business_type": "Printing press",
+    "segment": "mfg",
+    "canonical": "Printing press",
+    "city": "Nashik",
+    "employee_count": 25,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "dedicated_line",
+     "high_speed",
+     "email"
+    ]
+   },
+   "bundle": {
+    "segment": "mfg",
+    "must_include": [
+     "P06",
+     "P16"
+    ],
+    "must_exclude": [
+     "P03",
+     "P05"
+    ],
+    "must_block": []
+   },
+   "source": "S22"
+  },
+  {
+   "id": "E023",
+   "lang": "te",
+   "category": "scenario",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "విశాఖపట్నంలో మా డయాగ్నొస్టిక్ ల్యాబ్ ఉంది, 10 మంది ఉద్యోగులు. రోగుల కాల్స్ కోసం IVR ఫోన్ లైన్లు, ఆఫీస్ ఇమెయిల్ కావాలి. GST ఉంది.",
+   "gold": {
+    "business_type": "Diagnostic lab",
+    "segment": "prof",
+    "canonical": "Diagnostic lab",
+    "city": "Visakhapatnam",
+    "employee_count": 10,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "calling",
+     "email"
+    ]
+   },
+   "bundle": {
+    "segment": "prof",
+    "must_include": [
+     "P02",
+     "P12",
+     "P16"
+    ],
+    "must_exclude": [
+     "P03"
+    ],
+    "must_block": []
+   },
+   "source": "S23"
+  },
+  {
+   "id": "E024",
+   "lang": "bn",
+   "category": "scenario",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "কলকাতায় আমার মিষ্টির দোকান, তিনজন কর্মচারী। বিলিং মেশিন আর অফারের জন্য SMS পাঠাতে চাই।",
+   "gold": {
+    "business_type": "Sweet shop",
+    "segment": "micro",
+    "canonical": "Sweet shop",
+    "city": "Kolkata",
+    "employee_count": 3,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "upi_pos",
+     "sms"
+    ]
+   },
+   "bundle": {
+    "segment": "micro",
+    "must_include": [
+     "P01",
+     "P19"
+    ],
+    "must_exclude": [
+     "P14"
+    ],
+    "must_block": []
+   },
+   "source": "S24"
+  },
+  {
+   "id": "E025",
+   "lang": "ta",
+   "category": "scenario",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "கோயம்புத்தூரில் எங்கள் உணவு பதப்படுத்தும் தொழிற்சாலை, 60 பேர். வண்டிகளுக்கு GPS, தொழிற்சாலையில் CCTV வேண்டும். GST உள்ளது.",
+   "gold": {
+    "business_type": "Food processing unit",
+    "segment": "mfg",
+    "canonical": "Food processing unit",
+    "city": "Coimbatore",
+    "employee_count": 60,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "fleet",
+     "cctv"
+    ]
+   },
+   "bundle": {
+    "segment": "mfg",
+    "must_include": [
+     "P05",
+     "P25",
+     "P23"
+    ],
+    "must_exclude": [
+     "P03"
+    ],
+    "must_block": []
+   },
+   "source": "S25"
+  },
+  {
+   "id": "E026",
+   "lang": "en",
+   "category": "scenario",
+   "tags": [],
+   "expecting": [],
+   "text": "Small software company in Hosur, 7 engineers, GST registered. We need gigabit internet.",
+   "gold": {
+    "business_type": "IT services office",
+    "segment": "prof",
+    "canonical": "IT services office",
+    "city": "Hosur",
+    "employee_count": 7,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "high_speed"
+    ]
+   },
+   "bundle": {
+    "segment": "prof",
+    "must_include": [
+     "P02"
+    ],
+    "must_exclude": [
+     "P03"
+    ],
+    "must_block": []
+   },
+   "source": "S26"
+  },
+  {
+   "id": "E027",
+   "lang": "kn",
+   "category": "scenario",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "ಬೆಂಗಳೂರಿನಲ್ಲಿ ನಮ್ಮ 4 ಬಜೆಟ್ ಹೋಟೆಲ್‌ಗಳಿವೆ, 50 ಸಿಬ್ಬಂದಿ. ಅತಿಥಿಗಳಿಗೆ Wi-Fi, ಇಂಟರ್ನೆಟ್ ಬ್ಯಾಕಪ್ ಮತ್ತು ಟೋಲ್ ಫ್ರೀ ನಂಬರ್ ಬೇಕು. GST ಇದೆ.",
+   "gold": {
+    "business_type": "Budget hotel group",
+    "segment": "multi",
+    "canonical": "Budget hotel group",
+    "city": "Bengaluru",
+    "employee_count": 50,
+    "num_sites": 4,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "wifi_guest",
+     "failover",
+     "tollfree"
+    ]
+   },
+   "bundle": {
+    "segment": "multi",
+    "must_include": [
+     "P02",
+     "P22",
+     "P09",
+     "P13"
+    ],
+    "must_exclude": [
+     "P04"
+    ],
+    "must_block": []
+   },
+   "source": "S27"
+  },
+  {
+   "id": "E028",
+   "lang": "ml",
+   "category": "scenario",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "കൊച്ചിയിൽ എന്റെ മെഡിക്കൽ സ്റ്റോർ, രണ്ട് ജീവനക്കാർ. നെറ്റ് പോയാൽ ബാക്കപ്പ് വേണം. GST ഇല്ല.",
+   "gold": {
+    "business_type": "Pharmacy",
+    "segment": "micro",
+    "canonical": "Pharmacy",
+    "city": "Kochi",
+    "employee_count": 2,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": [
+     "failover"
+    ]
+   },
+   "bundle": {
+    "segment": "micro",
+    "must_include": [
+     "P01",
+     "P09"
+    ],
+    "must_exclude": [
+     "P04",
+     "P15"
+    ],
+    "must_block": []
+   },
+   "source": "S28"
+  },
+  {
+   "id": "E029",
+   "lang": "en",
+   "category": "scenario",
+   "tags": [],
+   "expecting": [],
+   "text": "Hi, I want internet for my business.",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": {
+    "segment": "micro",
+    "must_include": [
+     "P01"
+    ],
+    "must_exclude": [
+     "P03",
+     "P05",
+     "P06",
+     "P10",
+     "P15"
+    ],
+    "must_block": []
+   },
+   "source": "S29",
+   "note": "Generic 'internet for my business': no business type, no specific need tag."
+  },
+  {
+   "id": "E030",
+   "lang": "en",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "business_type"
+   ],
+   "text": "am i audible?",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Mic check nlu.small_talk catches."
+  },
+  {
+   "id": "E031",
+   "lang": "en",
+   "category": "abstain_chatter",
+   "tags": [
+    "asr",
+    "abstain"
+   ],
+   "expecting": [
+    "business_type"
+   ],
+   "text": "my voice is coming?",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Mic check nlu.small_talk misses; must not become a business type."
+  },
+  {
+   "id": "E032",
+   "lang": "en",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "can you suggest a good astrologer near me?",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Off-topic request."
+  },
+  {
+   "id": "E033",
+   "lang": "en",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "asr",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "hello yes so we have a car garage in Kanpur 3 mechanics",
+   "gold": {
+    "business_type": "Car garage",
+    "segment": "micro",
+    "canonical": null,
+    "city": "Kanpur",
+    "employee_count": 3,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E034",
+   "lang": "en",
+   "category": "oov_need",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "people should be able to find my salon on Google, and the net goes off at peak time and I lose sales",
+   "gold": {
+    "business_type": "Salon",
+    "segment": "micro",
+    "canonical": "Salon",
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "website",
+     "failover"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E035",
+   "lang": "en",
+   "category": "oov_business",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "I run a cloud kitchen in Gurgaon, 6 guys",
+   "gold": {
+    "business_type": "Restaurant",
+    "segment": "micro",
+    "canonical": "Restaurant",
+    "city": "Gurugram",
+    "employee_count": 6,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E036",
+   "lang": "en",
+   "category": "asr_noise",
+   "tags": [
+    "oov",
+    "asr"
+   ],
+   "expecting": [],
+   "text": "umm so we are 4 to 6 people working in pharmacy in lukhnow no gst",
+   "gold": {
+    "business_type": "Pharmacy",
+    "segment": "micro",
+    "canonical": "Pharmacy",
+    "city": "Lucknow",
+    "employee_count": [
+     4,
+     6
+    ],
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E037",
+   "lang": "en",
+   "category": "reg_nuance",
+   "tags": [],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "our CA handles all the GST stuff, Udyam we have",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": true,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "GST mentioned without a status -> null."
+  },
+  {
+   "id": "E038",
+   "lang": "hi-Latn",
+   "category": "abstain_chatter",
+   "tags": [
+    "hinglish",
+    "abstain"
+   ],
+   "expecting": [
+    "business_type"
+   ],
+   "text": "hello hello, recording ho raha hai kya?",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E039",
+   "lang": "hi-Latn",
+   "category": "abstain_chatter",
+   "tags": [
+    "hinglish",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "aaj ka cricket score kya hai bhai",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Off-topic question."
+  },
+  {
+   "id": "E040",
+   "lang": "hi-Latn",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "hinglish",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "Bhai meri chasme ki dukaan hai Indore mein, do ladke kaam karte hain",
+   "gold": {
+    "business_type": "Optician",
+    "segment": "micro",
+    "canonical": "Optician",
+    "city": "Indore",
+    "employee_count": 2,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E041",
+   "lang": "hi-Latn",
+   "category": "abstain_unstated",
+   "tags": [
+    "hinglish",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "CCTV toh pehle se laga hai dukaan pe, kirana hai hamara Kanpur mein",
+   "gold": {
+    "business_type": "Kirana store",
+    "segment": "micro",
+    "canonical": "Kirana store",
+    "city": "Kanpur",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "CCTV is already installed: mentioned, not asked for."
+  },
+  {
+   "id": "E042",
+   "lang": "hi-Latn",
+   "category": "multi_slot",
+   "tags": [
+    "oov",
+    "hinglish"
+   ],
+   "expecting": [],
+   "text": "kapde ka showroom hai Noida mein 2 jagah, 8 staff, dono jagah camera lagwane hain",
+   "gold": {
+    "business_type": "Apparel retail chain",
+    "segment": "multi",
+    "canonical": "Apparel retail chain",
+    "city": "Noida",
+    "employee_count": 8,
+    "num_sites": 2,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "cctv"
+    ]
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Clothes showroom (Boutique) at 2 places -> chain rule."
+  },
+  {
+   "id": "E043",
+   "lang": "hi-Latn",
+   "category": "bare_reply",
+   "tags": [
+    "hinglish"
+   ],
+   "expecting": [
+    "business_type"
+   ],
+   "text": "dawa khana hai ji",
+   "gold": {
+    "business_type": "Pharmacy",
+    "segment": "micro",
+    "canonical": "Pharmacy",
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E044",
+   "lang": "hi-Latn",
+   "category": "oov_business",
+   "tags": [
+    "oov",
+    "hinglish"
+   ],
+   "expecting": [],
+   "text": "humara tent house hai Lucknow mein, shaadi ka saaman kiraye pe dete hain",
+   "gold": {
+    "business_type": "Tent house",
+    "segment": "micro",
+    "canonical": null,
+    "city": "Lucknow",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E045",
+   "lang": "hi-Latn",
+   "category": "oov_need",
+   "tags": [
+    "oov",
+    "hinglish"
+   ],
+   "expecting": [],
+   "text": "customer log aake net ka password maangte rehte hain, aur card se payment bhi lena hai",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "wifi_guest",
+     "upi_pos"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E046",
+   "lang": "hi-Latn",
+   "category": "asr_noise",
+   "tags": [
+    "hinglish",
+    "asr"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "haan ji wo hamare yahan 426 log kaam karte hain do branch hai",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": 426,
+    "num_sites": 2,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "ASR heard '4 to 6' as '426'; labelled as transcribed."
+  },
+  {
+   "id": "E047",
+   "lang": "hi-Latn",
+   "category": "reg_nuance",
+   "tags": [
+    "hinglish"
+   ],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "GST ka kaam CA dekhta hai, Udyam bana hua hai",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": true,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E048",
+   "lang": "hi",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "business_type"
+   ],
+   "text": "क्या आप मुझे सुन पा रहे हैं?",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E049",
+   "lang": "hi",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "सॉरी नेटवर्क प्रॉब्लम थी, फिर से बोलिए",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E050",
+   "lang": "hi",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "हमारा मिठाई और नमकीन का काम है कानपुर में, 7 कारीगर हैं",
+   "gold": {
+    "business_type": "Sweet shop",
+    "segment": "micro",
+    "canonical": "Sweet shop",
+    "city": "Kanpur",
+    "employee_count": 7,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E051",
+   "lang": "hi",
+   "category": "abstain_unstated",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "बिलिंग तो हम कॉपी में ही करते हैं, छोटी सी स्टेशनरी की दुकान है भोपाल में",
+   "gold": {
+    "business_type": "Stationery shop",
+    "segment": "micro",
+    "canonical": "Stationery shop",
+    "city": "Bhopal",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Billing is mentioned (done in a notebook), not asked for."
+  },
+  {
+   "id": "E052",
+   "lang": "hi",
+   "category": "multi_slot",
+   "tags": [
+    "code_mixed",
+    "native_digits"
+   ],
+   "expecting": [],
+   "text": "पटना में हमारी पैथोलॉजी लैब है, ५ लोग, GST है, रिपोर्ट मरीजों को WhatsApp पर भेजनी है",
+   "gold": {
+    "business_type": "Diagnostic lab",
+    "segment": "prof",
+    "canonical": "Diagnostic lab",
+    "city": "Patna",
+    "employee_count": 5,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "whatsapp"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E053",
+   "lang": "hi",
+   "category": "bare_reply",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "डेढ़ हज़ार तक, जीएसटी अभी नहीं है",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": 1500,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E054",
+   "lang": "hi",
+   "category": "oov_business",
+   "tags": [],
+   "expecting": [],
+   "text": "टायर पंक्चर की दुकान है हाईवे पर, नासिक में",
+   "gold": {
+    "business_type": "Tyre repair shop",
+    "segment": "micro",
+    "canonical": null,
+    "city": "Nashik",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E055",
+   "lang": "hi",
+   "category": "oov_need",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "रात को चोरी हो गई थी, अब कुछ ऐसा चाहिए कि फोन पर लाइव दिखे कौन आया",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "cctv"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E056",
+   "lang": "hi",
+   "category": "asr_noise",
+   "tags": [
+    "asr"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "हां जी हम चार से छह लोग हैं लखनऊ में किराना स्टोर है जी",
+   "gold": {
+    "business_type": "Kirana store",
+    "segment": "micro",
+    "canonical": "Kirana store",
+    "city": "Lucknow",
+    "employee_count": [
+     4,
+     6
+    ],
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E057",
+   "lang": "hi",
+   "category": "reg_nuance",
+   "tags": [
+    "oov",
+    "code_mixed"
+   ],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "GST के लिए अभी अप्लाई किया है, उद्यम नहीं बनवाया",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": false,
+    "has_udyam": false,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E058",
+   "lang": "mr",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "business_type"
+   ],
+   "text": "माझा आवाज येत आहे का?",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E059",
+   "lang": "mr",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "एक मिनिट हां, गिऱ्हाईक आलंय, नंतर बोलतो",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "'एक मिनिट' is not a staff count."
+  },
+  {
+   "id": "E060",
+   "lang": "mr",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "आमचं सलून आहे कोल्हापूरमध्ये, तीन कारागीर आहेत",
+   "gold": {
+    "business_type": "Salon",
+    "segment": "micro",
+    "canonical": "Salon",
+    "city": "Kolhapur",
+    "employee_count": 3,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E061",
+   "lang": "mr",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "ठाण्याला हार्डवेअरचं दुकान आहे, मी आणि माझा भाऊ बघतो",
+   "gold": {
+    "business_type": "Hardware store",
+    "segment": "micro",
+    "canonical": "Hardware store",
+    "city": "Thane",
+    "employee_count": 2,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E062",
+   "lang": "mr",
+   "category": "multi_slot",
+   "tags": [
+    "oov",
+    "code_mixed",
+    "native_digits"
+   ],
+   "expecting": [],
+   "text": "नाशिकमध्ये आमची २ मेडिकल दुकानं आहेत, ८ जण कामाला, GST आहे, दोन्ही दुकानात बिलिंग आणि कॅमेरा हवा",
+   "gold": {
+    "business_type": "Pharmacy chain",
+    "segment": "multi",
+    "canonical": "Pharmacy chain",
+    "city": "Nashik",
+    "employee_count": 8,
+    "num_sites": 2,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "upi_pos",
+     "cctv"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E063",
+   "lang": "mr",
+   "category": "bare_reply",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "बारा जण, पुण्यात एकच ऑफिस",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": "Pune",
+    "employee_count": 12,
+    "num_sites": 1,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E064",
+   "lang": "mr",
+   "category": "oov_business",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "आमचं गॅरेज आहे, टू-व्हीलर रिपेअर करतो, औरंगाबादला",
+   "gold": {
+    "business_type": "Two-wheeler garage",
+    "segment": "micro",
+    "canonical": null,
+    "city": "Aurangabad",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E065",
+   "lang": "mr",
+   "category": "oov_need",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "दुकानात येणारे लोक नेहमी वायफायचा पासवर्ड विचारतात",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "wifi_guest"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E066",
+   "lang": "mr",
+   "category": "asr_noise",
+   "tags": [
+    "oov",
+    "asr"
+   ],
+   "expecting": [],
+   "text": "हॅलो हां तर आमचे दहा बारा लोक आहेत नागपूर ला ऑफिस आहे इन्शुरन्सचं",
+   "gold": {
+    "business_type": "Insurance agency",
+    "segment": "prof",
+    "canonical": "Insurance agency",
+    "city": "Nagpur",
+    "employee_count": [
+     10,
+     12
+    ],
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E067",
+   "lang": "mr",
+   "category": "reg_nuance",
+   "tags": [
+    "oov",
+    "code_mixed"
+   ],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "GST चं रजिस्ट्रेशन चालू आहे, अजून नंबर मिळाला नाही",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Registration in progress -> false."
+  },
+  {
+   "id": "E068",
+   "lang": "gu",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "business_type"
+   ],
+   "text": "હેલો, મારો અવાજ આવે છે?",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E069",
+   "lang": "gu",
+   "category": "abstain_chatter",
+   "tags": [
+    "code_mixed",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "તમે કોઈ સારો CA સજેસ્ટ કરી શકો?",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Off-topic request."
+  },
+  {
+   "id": "E070",
+   "lang": "gu",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "રાજકોટમાં અમારી ચશ્માની દુકાન છે, ત્રણ માણસ",
+   "gold": {
+    "business_type": "Optician",
+    "segment": "micro",
+    "canonical": "Optician",
+    "city": "Rajkot",
+    "employee_count": 3,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E071",
+   "lang": "gu",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "વડોદરામાં હાર્ડવેરની દુકાન છે, 6 લોકો કામ કરે છે",
+   "gold": {
+    "business_type": "Hardware store",
+    "segment": "micro",
+    "canonical": "Hardware store",
+    "city": "Vadodara",
+    "employee_count": 6,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E072",
+   "lang": "gu",
+   "category": "abstain_unstated",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "અમદાવાદમાં કોચિંગ ક્લાસ ચલાવું છું, સવાર-સાંજ બેચ ચાલે છે",
+   "gold": {
+    "business_type": "Coaching centre",
+    "segment": "prof",
+    "canonical": "Coaching centre",
+    "city": "Ahmedabad",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E073",
+   "lang": "gu",
+   "category": "multi_slot",
+   "tags": [
+    "code_mixed",
+    "native_digits"
+   ],
+   "expecting": [],
+   "text": "સુરતમાં અમારી ૩ મીઠાઈની દુકાનો છે, ૨૦ સ્ટાફ, GST છે, બધી દુકાનમાં કેમેરા અને બિલિંગ જોઈએ",
+   "gold": {
+    "business_type": "Sweet shop",
+    "segment": "micro",
+    "canonical": "Sweet shop",
+    "city": "Surat",
+    "employee_count": 20,
+    "num_sites": 3,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "cctv",
+     "upi_pos"
+    ]
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Sweet shop has no chain type; stays Sweet shop with num_sites 3."
+  },
+  {
+   "id": "E074",
+   "lang": "gu",
+   "category": "bare_reply",
+   "tags": [
+    "code_mixed",
+    "native_digits"
+   ],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "મહિને ૧૫૦૦ સુધી, GST નથી",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": 1500,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E075",
+   "lang": "gu",
+   "category": "oov_business",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "અમારે ખાખરાનો ગૃહઉદ્યોગ છે, બહેનો ઘરે બનાવે છે",
+   "gold": {
+    "business_type": "Food processing unit",
+    "segment": "mfg",
+    "canonical": "Food processing unit",
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Home-based khakhra making; 'ગૃહઉદ્યોગ' (cottage industry) is not Udyam registration."
+  },
+  {
+   "id": "E076",
+   "lang": "gu",
+   "category": "oov_need",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "ગ્રાહકો ગૂગલ પર અમારી દુકાન શોધી શકે એવું કંઈક કરવું છે",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "website"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E077",
+   "lang": "gu",
+   "category": "asr_noise",
+   "tags": [
+    "oov",
+    "asr"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "હા તો અમે ચાર પાંચ જણ છીએ ભાવનગરમાં કાપડની દુકાન",
+   "gold": {
+    "business_type": "Boutique",
+    "segment": "micro",
+    "canonical": "Boutique",
+    "city": "Bhavnagar",
+    "employee_count": [
+     4,
+     5
+    ],
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "A cloth shop (retail), not a textile unit."
+  },
+  {
+   "id": "E078",
+   "lang": "gu",
+   "category": "reg_nuance",
+   "tags": [
+    "oov",
+    "code_mixed"
+   ],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "ઉદ્યમ રજીસ્ટ્રેશન કરાવવાનું બાકી છે, GST છે",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": false,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E079",
+   "lang": "pa",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "ਧੰਨਵਾਦ",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E080",
+   "lang": "pa",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "business_type"
+   ],
+   "text": "ਹੈਲੋ ਹੈਲੋ, ਰਿਕਾਰਡ ਹੋ ਰਿਹਾ ਹੈ?",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E081",
+   "lang": "pa",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "ਅੰਮ੍ਰਿਤਸਰ ਵਿੱਚ ਸਾਡੀ ਮਠਿਆਈ ਦੀ ਦੁਕਾਨ ਹੈ, ਪੰਜ ਬੰਦੇ ਕੰਮ ਕਰਦੇ ਨੇ",
+   "gold": {
+    "business_type": "Sweet shop",
+    "segment": "micro",
+    "canonical": "Sweet shop",
+    "city": "Amritsar",
+    "employee_count": 5,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E082",
+   "lang": "pa",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "ਜਲੰਧਰ ਵਿੱਚ ਬਿਊਟੀ ਪਾਰਲਰ ਹੈ ਮੇਰਾ",
+   "gold": {
+    "business_type": "Salon",
+    "segment": "micro",
+    "canonical": "Salon",
+    "city": "Jalandhar",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E083",
+   "lang": "pa",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "ਲੁਧਿਆਣੇ ਵਿੱਚ ਸਾਡਾ ਢਾਬਾ ਹੈ, 12 ਬੰਦੇ",
+   "gold": {
+    "business_type": "Restaurant",
+    "segment": "micro",
+    "canonical": "Restaurant",
+    "city": "Ludhiana",
+    "employee_count": 12,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E084",
+   "lang": "pa",
+   "category": "multi_slot",
+   "tags": [
+    "oov",
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "ਪਟਿਆਲੇ ਵਿੱਚ ਸਾਡੀ ਦਵਾਈਆਂ ਦੀ ਦੁਕਾਨ ਹੈ, ਤਿੰਨ ਬੰਦੇ, ਜੀਐਸਟੀ ਨਹੀਂ, UPI ਮਸ਼ੀਨ ਚਾਹੀਦੀ ਹੈ",
+   "gold": {
+    "business_type": "Pharmacy",
+    "segment": "micro",
+    "canonical": "Pharmacy",
+    "city": "Patiala",
+    "employee_count": 3,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": [
+     "upi_pos"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E085",
+   "lang": "pa",
+   "category": "multi_slot",
+   "tags": [
+    "oov",
+    "code_mixed",
+    "native_digits"
+   ],
+   "expecting": [],
+   "text": "ਲੁਧਿਆਣਾ ਚ ਹੌਜ਼ਰੀ ਦਾ ਕਾਰਖਾਨਾ ਹੈ, ੪੦ ਕਾਰੀਗਰ, ਮਸ਼ੀਨਾਂ ਦੀ ਨਿਗਰਾਨੀ ਤੇ ਲੀਜ਼ਡ ਲਾਈਨ ਚਾਹੀਦੀ ਹੈ, GST ਹੈ",
+   "gold": {
+    "business_type": "Textile unit",
+    "segment": "mfg",
+    "canonical": "Textile unit",
+    "city": "Ludhiana",
+    "employee_count": 40,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "iot",
+     "dedicated_line"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E086",
+   "lang": "pa",
+   "category": "bare_reply",
+   "tags": [
+    "oov",
+    "native_digits"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "ਦੋ ਬ੍ਰਾਂਚਾਂ, ਕੁੱਲ ੧੫ ਸਟਾਫ਼, ਅੰਮ੍ਰਿਤਸਰ",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": "Amritsar",
+    "employee_count": 15,
+    "num_sites": 2,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E087",
+   "lang": "pa",
+   "category": "oov_business",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "ਸਾਡਾ ਟਰੈਕਟਰ ਸਪੇਅਰ ਪਾਰਟਸ ਦਾ ਸ਼ੋਰੂਮ ਹੈ ਬਠਿੰਡੇ",
+   "gold": {
+    "business_type": "Tractor spare parts shop",
+    "segment": "micro",
+    "canonical": null,
+    "city": "Bathinda",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E088",
+   "lang": "pa",
+   "category": "oov_need",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "ਡਿਲੀਵਰੀ ਵਾਲੇ ਮੁੰਡੇ ਕਿੱਥੇ ਨੇ, ਇਹ ਫ਼ੋਨ ਤੇ ਪਤਾ ਲੱਗਦਾ ਰਹੇ",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "fleet"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E089",
+   "lang": "pa",
+   "category": "asr_noise",
+   "tags": [
+    "oov",
+    "asr"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "ਹਾਂ ਜੀ ਸਾਡੇ ਕੋਲ ਵੀਹ ਪੱਚੀ ਬੰਦੇ ਨੇ ਤੇ ਦੋ ਗੋਦਾਮ ਨੇ",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": [
+     20,
+     25
+    ],
+    "num_sites": 2,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E090",
+   "lang": "pa",
+   "category": "reg_nuance",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "ਜੀਐਸਟੀ ਲਈ ਅਪਲਾਈ ਕੀਤਾ ਹੋਇਆ ਹੈ, ਹਾਲੇ ਨੰਬਰ ਨਹੀਂ ਆਇਆ",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E091",
+   "lang": "bn",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "business_type"
+   ],
+   "text": "নমস্কার",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E092",
+   "lang": "bn",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "আমার আওয়াজ আসছে? নেটটা খুব ঝামেলা করছে",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Mic check plus a complaint about the call, not a request for failover."
+  },
+  {
+   "id": "E093",
+   "lang": "bn",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "শিলিগুড়িতে আমার ফার্মেসি আছে, দুজন ছেলে কাজ করে",
+   "gold": {
+    "business_type": "Pharmacy",
+    "segment": "micro",
+    "canonical": "Pharmacy",
+    "city": "Siliguri",
+    "employee_count": 2,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E094",
+   "lang": "bn",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "হাওড়ায় আমাদের ছাপাখানা, বারোজন কর্মচারী",
+   "gold": {
+    "business_type": "Printing press",
+    "segment": "mfg",
+    "canonical": "Printing press",
+    "city": "Howrah",
+    "employee_count": 12,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E095",
+   "lang": "bn",
+   "category": "abstain_unstated",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "দোকানে ক্যামেরা আগেই লাগানো আছে, কলকাতায় আমার মুদির দোকান",
+   "gold": {
+    "business_type": "Kirana store",
+    "segment": "micro",
+    "canonical": "Kirana store",
+    "city": "Kolkata",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Cameras already installed: mentioned, not asked for."
+  },
+  {
+   "id": "E096",
+   "lang": "bn",
+   "category": "multi_slot",
+   "tags": [
+    "oov",
+    "native_digits"
+   ],
+   "expecting": [],
+   "text": "কলকাতায় আমাদের ২টো বেকারি আউটলেট, ১৪ জন স্টাফ, জিএসটি আছে, দুটোতেই বিলিং মেশিন আর সিসিটিভি চাই",
+   "gold": {
+    "business_type": "Bakery chain",
+    "segment": "multi",
+    "canonical": "Bakery chain",
+    "city": "Kolkata",
+    "employee_count": 14,
+    "num_sites": 2,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "upi_pos",
+     "cctv"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E097",
+   "lang": "bn",
+   "category": "bare_reply",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "মাসে দেড় হাজারের মধ্যে, জিএসটি নেই",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": 1500,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E098",
+   "lang": "bn",
+   "category": "oov_business",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "আমাদের মাছের আড়ত, পাইকারি বিক্রি করি",
+   "gold": {
+    "business_type": "Wholesale fish depot",
+    "segment": "micro",
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E099",
+   "lang": "bn",
+   "category": "oov_need",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "খদ্দেররা ফোনে টাকা দিতে চায়, স্ক্যান করে পেমেন্টের ব্যবস্থা চাই",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "upi_pos"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E100",
+   "lang": "bn",
+   "category": "asr_noise",
+   "tags": [
+    "oov",
+    "asr"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "হ্যাঁ তো আমরা চার থেকে ছয় জন আছি দুর্গাপুরে কাপড়ের দোকান",
+   "gold": {
+    "business_type": "Boutique",
+    "segment": "micro",
+    "canonical": "Boutique",
+    "city": "Durgapur",
+    "employee_count": [
+     4,
+     6
+    ],
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E101",
+   "lang": "bn",
+   "category": "reg_nuance",
+   "tags": [],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "উদ্যম রেজিস্ট্রেশন করা আছে, জিএসটি-র ব্যাপারটা আমাদের অ্যাকাউন্টেন্ট দেখে",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": true,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "GST handled by the accountant: no status -> null."
+  },
+  {
+   "id": "E102",
+   "lang": "ta",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "business_type"
+   ],
+   "text": "வணக்கம்",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E103",
+   "lang": "ta",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "business_type"
+   ],
+   "text": "சார் என் குரல் கேக்குதா?",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E104",
+   "lang": "ta",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "மதுரையில எங்க ஜவுளிக்கடை இருக்கு, 9 பேர் வேலை பாக்குறாங்க",
+   "gold": {
+    "business_type": "Boutique",
+    "segment": "micro",
+    "canonical": "Boutique",
+    "city": "Madurai",
+    "employee_count": 9,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "ஜவுளிக்கடை is a cloth shop (retail), not a textile unit."
+  },
+  {
+   "id": "E105",
+   "lang": "ta",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "திருச்சியில் என்னோட பியூட்டி பார்லர், நான் மட்டும் தான்",
+   "gold": {
+    "business_type": "Salon",
+    "segment": "micro",
+    "canonical": "Salon",
+    "city": "Tiruchirappalli",
+    "employee_count": 1,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E106",
+   "lang": "ta",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "சேலத்தில் ஒரு சின்ன மளிகை கடை, பில்லிங் எல்லாம் நோட்டுல தான் எழுதுறோம்",
+   "gold": {
+    "business_type": "Kirana store",
+    "segment": "micro",
+    "canonical": "Kirana store",
+    "city": "Salem",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Billing is done in a notebook: mentioned, not asked for."
+  },
+  {
+   "id": "E107",
+   "lang": "ta",
+   "category": "multi_slot",
+   "tags": [
+    "oov",
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "சென்னையில 3 மருந்து கடைகள் இருக்கு, மொத்தம் 15 பேர், GST இருக்கு, எல்லா கடையிலும் CCTV வேணும்",
+   "gold": {
+    "business_type": "Pharmacy chain",
+    "segment": "multi",
+    "canonical": "Pharmacy chain",
+    "city": "Chennai",
+    "employee_count": 15,
+    "num_sites": 3,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "cctv"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E108",
+   "lang": "ta",
+   "category": "bare_reply",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "ரெண்டு பேர் தான், கோவை",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": "Coimbatore",
+    "employee_count": 2,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E109",
+   "lang": "ta",
+   "category": "oov_business",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "எங்களுக்கு கார் மெக்கானிக் ஷெட் இருக்கு ஓசூர்ல",
+   "gold": {
+    "business_type": "Car garage",
+    "segment": "micro",
+    "canonical": null,
+    "city": "Hosur",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E110",
+   "lang": "ta",
+   "category": "oov_need",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "கஸ்டமர்ஸ் வந்தா வைஃபை பாஸ்வேர்ட் கேக்குறாங்க",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "wifi_guest"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E111",
+   "lang": "ta",
+   "category": "asr_noise",
+   "tags": [
+    "oov",
+    "asr"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "ஆமா நாங்க பத்து பன்னெண்டு பேர் இருக்கோம் திருப்பூர்ல பனியன் கம்பெனி",
+   "gold": {
+    "business_type": "Textile unit",
+    "segment": "mfg",
+    "canonical": "Textile unit",
+    "city": "Tiruppur",
+    "employee_count": [
+     10,
+     12
+    ],
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Banian (knitwear) company = textile unit."
+  },
+  {
+   "id": "E112",
+   "lang": "ta",
+   "category": "reg_nuance",
+   "tags": [
+    "oov",
+    "code_mixed"
+   ],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "GST எடுக்கணும்னு இருக்கோம், இன்னும் எடுக்கல",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Planning to register, not yet -> false."
+  },
+  {
+   "id": "E113",
+   "lang": "te",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "హలో",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E114",
+   "lang": "te",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "మీరు మంచి జ్యోతిష్కుడిని సూచించగలరా?",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Off-topic request (astrologer)."
+  },
+  {
+   "id": "E115",
+   "lang": "te",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "వరంగల్‌లో మా ఫార్మసీ ఉంది, ముగ్గురు పని చేస్తారు",
+   "gold": {
+    "business_type": "Pharmacy",
+    "segment": "micro",
+    "canonical": "Pharmacy",
+    "city": "Warangal",
+    "employee_count": 3,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E116",
+   "lang": "te",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "విజయవాడలో స్వీట్ షాప్ నడుపుతున్నాం, 8 మంది స్టాఫ్",
+   "gold": {
+    "business_type": "Sweet shop",
+    "segment": "micro",
+    "canonical": "Sweet shop",
+    "city": "Vijayawada",
+    "employee_count": 8,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E117",
+   "lang": "te",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "హైదరాబాద్‌లో మా ఇంటీరియర్ డిజైన్ ఆఫీస్, ఆరుగురు డిజైనర్లు",
+   "gold": {
+    "business_type": "Architecture studio",
+    "segment": "prof",
+    "canonical": "Architecture studio",
+    "city": "Hyderabad",
+    "employee_count": 6,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Interior design office files under Architecture studio (catalogue keyword)."
+  },
+  {
+   "id": "E118",
+   "lang": "te",
+   "category": "multi_slot",
+   "tags": [
+    "oov",
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "విశాఖలో మాకు 2 బేకరీ బ్రాంచ్‌లు, 12 మంది, GST ఉంది, రెండింటిలో కెమెరాలు, నెట్ పోతే బ్యాకప్ కావాలి",
+   "gold": {
+    "business_type": "Bakery chain",
+    "segment": "multi",
+    "canonical": "Bakery chain",
+    "city": "Visakhapatnam",
+    "employee_count": 12,
+    "num_sites": 2,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "cctv",
+     "failover"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E119",
+   "lang": "te",
+   "category": "bare_reply",
+   "tags": [
+    "oov",
+    "code_mixed"
+   ],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "నెలకు మూడు వేలు లోపు, GST లేదు",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": 3000,
+    "has_gstin": false,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E120",
+   "lang": "te",
+   "category": "oov_business",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "మాది రైస్ మిల్లు, నెల్లూరులో",
+   "gold": {
+    "business_type": "Food processing unit",
+    "segment": "mfg",
+    "canonical": "Food processing unit",
+    "city": "Nellore",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E121",
+   "lang": "te",
+   "category": "oov_need",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "మా షాప్ గూగుల్ మ్యాప్స్‌లో, ఆన్‌లైన్‌లో కనిపించాలి",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "website"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E122",
+   "lang": "te",
+   "category": "asr_noise",
+   "tags": [
+    "oov",
+    "asr"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "అవును అండి మేము ఇరవై ఇరవై ఐదు మంది ఉన్నాం గుంటూరులో ఫర్నిచర్ తయారీ యూనిట్",
+   "gold": {
+    "business_type": "Furniture workshop",
+    "segment": "mfg",
+    "canonical": "Furniture workshop",
+    "city": "Guntur",
+    "employee_count": [
+     20,
+     25
+    ],
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E123",
+   "lang": "te",
+   "category": "reg_nuance",
+   "tags": [
+    "code_mixed"
+   ],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "ఉద్యమ్ రిజిస్ట్రేషన్ చేసాం, GST కి అప్లై చేసాం ఇంకా రాలేదు",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": false,
+    "has_udyam": true,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E124",
+   "lang": "kn",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "ಧನ್ಯವಾದಗಳು",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E125",
+   "lang": "kn",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "ಸಾರಿ ನೆಟ್‌ವರ್ಕ್ ಸಮಸ್ಯೆ ಇತ್ತು, ಮತ್ತೆ ಹೇಳಿ",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E126",
+   "lang": "kn",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "ಹುಬ್ಬಳ್ಳಿಯಲ್ಲಿ ನಮ್ಮ ಬ್ಯೂಟಿ ಪಾರ್ಲರ್ ಇದೆ, ನಾಲ್ಕು ಜನ ಕೆಲಸ ಮಾಡ್ತಾರೆ",
+   "gold": {
+    "business_type": "Salon",
+    "segment": "micro",
+    "canonical": "Salon",
+    "city": "Hubballi",
+    "employee_count": 4,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E127",
+   "lang": "kn",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "ಮಂಗಳೂರಲ್ಲಿ ಹಾರ್ಡ್‌ವೇರ್ ಅಂಗಡಿ ಇದೆ, ನಾನು ಮತ್ತು ನನ್ನ ಮಗ",
+   "gold": {
+    "business_type": "Hardware store",
+    "segment": "micro",
+    "canonical": "Hardware store",
+    "city": "Mangaluru",
+    "employee_count": 2,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E128",
+   "lang": "kn",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "ಬೆಂಗಳೂರಲ್ಲಿ ನಮ್ದು ಸಾಫ್ಟ್‌ವೇರ್ ಕಂಪನಿ, 25 ಡೆವಲಪರ್ಸ್",
+   "gold": {
+    "business_type": "IT services office",
+    "segment": "prof",
+    "canonical": "IT services office",
+    "city": "Bengaluru",
+    "employee_count": 25,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E129",
+   "lang": "kn",
+   "category": "multi_slot",
+   "tags": [
+    "oov",
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "ಮೈಸೂರಲ್ಲಿ ನಮ್ಮ ಡೆಂಟಲ್ ಕ್ಲಿನಿಕ್, 5 ಜನ ಸ್ಟಾಫ್, GST ಇದೆ, ಪೇಷಂಟ್‌ಗಳಿಗೆ ವೈಫೈ ಮತ್ತು ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್‌ಗೆ ವಾಟ್ಸಾಪ್ ಬೇಕು",
+   "gold": {
+    "business_type": "Dental clinic",
+    "segment": "prof",
+    "canonical": "Dental clinic",
+    "city": "Mysuru",
+    "employee_count": 5,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "wifi_guest",
+     "whatsapp"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E130",
+   "lang": "kn",
+   "category": "bare_reply",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [
+    "business_type"
+   ],
+   "text": "ಆಪ್ಟಿಕಲ್ ಶಾಪ್",
+   "gold": {
+    "business_type": "Optician",
+    "segment": "micro",
+    "canonical": "Optician",
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E131",
+   "lang": "kn",
+   "category": "oov_business",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "ನಮ್ದು ಅಡಿಕೆ ಮಂಡಿ, ಶಿವಮೊಗ್ಗದಲ್ಲಿ",
+   "gold": {
+    "business_type": "Areca nut wholesale trader",
+    "segment": "micro",
+    "canonical": null,
+    "city": "Shivamogga",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E132",
+   "lang": "kn",
+   "category": "oov_need",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "ಮನೆಯಿಂದಲೇ ಆಫೀಸ್ ಕಂಪ್ಯೂಟರ್ ಓಪನ್ ಮಾಡೋ ಹಾಗೆ ಬೇಕು",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "static_ip"
+    ]
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Remote access to the office computer."
+  },
+  {
+   "id": "E133",
+   "lang": "kn",
+   "category": "asr_noise",
+   "tags": [
+    "oov",
+    "asr"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "ಹಾ ಸರ್ ನಮ್ಮಲ್ಲಿ ಐದು ಆರು ಜನ ಇದಾರೆ ಬೆಳಗಾವಿಲಿ ಕಿರಾಣಿ ಅಂಗಡಿ",
+   "gold": {
+    "business_type": "Kirana store",
+    "segment": "micro",
+    "canonical": "Kirana store",
+    "city": "Belagavi",
+    "employee_count": [
+     5,
+     6
+    ],
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E134",
+   "lang": "kn",
+   "category": "reg_nuance",
+   "tags": [
+    "oov",
+    "code_mixed"
+   ],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "MSME ಸರ್ಟಿಫಿಕೇಟ್ ಇದೆ, GST ಇನ್ನೂ ಮಾಡಿಸಿಲ್ಲ",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": false,
+    "has_udyam": true,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E135",
+   "lang": "ml",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "നന്ദി",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E136",
+   "lang": "ml",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [
+    "business_type"
+   ],
+   "text": "എന്റെ ശബ്ദം കേൾക്കുന്നുണ്ടോ?",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E137",
+   "lang": "ml",
+   "category": "abstain_chatter",
+   "tags": [
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "നിങ്ങൾ എത്ര രൂപ കമ്മീഷൻ എടുക്കും?",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Question to the bot."
+  },
+  {
+   "id": "E138",
+   "lang": "ml",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "തൃശ്ശൂരിൽ എന്റെ സ്റ്റേഷനറി കട, മൂന്ന് പേർ ജോലിക്കുണ്ട്",
+   "gold": {
+    "business_type": "Stationery shop",
+    "segment": "micro",
+    "canonical": "Stationery shop",
+    "city": "Thrissur",
+    "employee_count": 3,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E139",
+   "lang": "ml",
+   "category": "abstain_unstated",
+   "tags": [
+    "oov",
+    "abstain"
+   ],
+   "expecting": [],
+   "text": "തിരുവനന്തപുരത്ത് ഞങ്ങളുടെ ഫിസിയോതെറാപ്പി സെന്റർ, ആകെ നാല് സ്റ്റാഫ്",
+   "gold": {
+    "business_type": "Physiotherapy clinic",
+    "segment": "prof",
+    "canonical": "Physiotherapy clinic",
+    "city": "Thiruvananthapuram",
+    "employee_count": 4,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E140",
+   "lang": "ml",
+   "category": "multi_slot",
+   "tags": [
+    "oov",
+    "code_mixed"
+   ],
+   "expecting": [],
+   "text": "കോഴിക്കോട് ഞങ്ങൾക്ക് 3 ബേക്കറി ഷോപ്പുകൾ, 16 പേർ, GST ഉണ്ട്, എല്ലായിടത്തും CCTV, നെറ്റ് പോയാൽ ബാക്കപ്പ് വേണം",
+   "gold": {
+    "business_type": "Bakery chain",
+    "segment": "multi",
+    "canonical": "Bakery chain",
+    "city": "Kozhikode",
+    "employee_count": 16,
+    "num_sites": 3,
+    "monthly_budget_inr": null,
+    "has_gstin": true,
+    "has_udyam": null,
+    "needs": [
+     "cctv",
+     "failover"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E141",
+   "lang": "ml",
+   "category": "bare_reply",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "ഒറ്റയ്ക്കാണ്, കൊച്ചി",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": "Kochi",
+    "employee_count": 1,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E142",
+   "lang": "ml",
+   "category": "oov_business",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "ഞങ്ങൾക്ക് ഒരു ഹോംസ്റ്റേ ഉണ്ട് മൂന്നാറിൽ, അഞ്ച് മുറികൾ",
+   "gold": {
+    "business_type": "Homestay",
+    "segment": "micro",
+    "canonical": null,
+    "city": "Munnar",
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "'അഞ്ച് മുറികൾ' = five rooms, not staff."
+  },
+  {
+   "id": "E143",
+   "lang": "ml",
+   "category": "oov_need",
+   "tags": [
+    "oov"
+   ],
+   "expecting": [],
+   "text": "എല്ലാ സ്റ്റാഫിനും കമ്പനി സിം വേണം",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": [
+     "mobile"
+    ]
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E144",
+   "lang": "ml",
+   "category": "asr_noise",
+   "tags": [
+    "oov",
+    "asr"
+   ],
+   "expecting": [
+    "employee_count",
+    "num_sites",
+    "city"
+   ],
+   "text": "ആ സാറേ ഞങ്ങൾ പത്തു പതിനഞ്ചു പേർ ഉണ്ട് ആലപ്പുഴയിൽ കയർ ഫാക്ടറി",
+   "gold": {
+    "business_type": "Coir factory",
+    "segment": "mfg",
+    "canonical": null,
+    "city": "Alappuzha",
+    "employee_count": [
+     10,
+     15
+    ],
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": null,
+    "has_udyam": null,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null
+  },
+  {
+   "id": "E145",
+   "lang": "ml",
+   "category": "reg_nuance",
+   "tags": [
+    "oov",
+    "code_mixed"
+   ],
+   "expecting": [
+    "monthly_budget_inr",
+    "has_gstin"
+   ],
+   "text": "ഉദ്യം രജിസ്ട്രേഷൻ ഉണ്ട്, GST എടുക്കാൻ പോകുന്നു",
+   "gold": {
+    "business_type": null,
+    "segment": null,
+    "canonical": null,
+    "city": null,
+    "employee_count": null,
+    "num_sites": null,
+    "monthly_budget_inr": null,
+    "has_gstin": false,
+    "has_udyam": true,
+    "needs": []
+   },
+   "bundle": null,
+   "source": null,
+   "note": "Will register for GST -> false."
+  }
+ ]
+}

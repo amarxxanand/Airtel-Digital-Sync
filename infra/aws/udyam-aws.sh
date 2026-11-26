@@ -8,11 +8,12 @@
 #   infra/aws/udyam-aws.sh pause       # stop the instance to save credits (EBS + IP kept)
 #   infra/aws/udyam-aws.sh resume      # start it again
 #   infra/aws/udyam-aws.sh logs        # tail container logs via SSM
-#   GEMINI_API_KEY=... infra/aws/udyam-aws.sh set-llm gemini   # or bedrock|anthropic|none: switch advisor provider live
+#   GEMINI_API_KEY=... infra/aws/udyam-aws.sh set-llm gemini   # or bedrock|anthropic|local_nlu|none: switch advisor provider live
 #   infra/aws/udyam-aws.sh destroy     # delete everything (stack, ECR repo, SSM params)
 #
 # Env vars: AWS_REGION (default ap-south-1), STACK (default udyam-digital),
-#   ALERT_EMAIL (deploy), LLM_PROVIDER (none|bedrock|anthropic|gemini, default none: pass it on every deploy),
+#   ALERT_EMAIL (deploy), LLM_PROVIDER (none|bedrock|anthropic|gemini|local_nlu, default none: pass it on every deploy;
+#   local_nlu = on-host fine-tuned encoder, no key, no network: build the image after `make nlu-train` so backend/var/ml/nlu_onnx is baked in),
 #   INSTANCE_TYPE (t3.small|t3.medium|t3.large|c7i-flex.large, default t3.small;
 #   accounts on the AWS Free plan can only launch t3.small or c7i-flex.large of these),
 #   MONTHLY_BUDGET_USD (default 50), ANTHROPIC_API_KEY / GEMINI_API_KEY (optional, stored in SSM),
@@ -226,7 +227,7 @@ SH
 
 cmd_set_llm() {
   local p="${1:-}"
-  case "$p" in none|bedrock|anthropic|gemini) ;; *) die "usage: $0 set-llm none|bedrock|anthropic|gemini";; esac
+  case "$p" in none|bedrock|anthropic|gemini|local_nlu) ;; *) die "usage: $0 set-llm none|bedrock|anthropic|gemini|local_nlu";; esac
   if [ "$p" = gemini ]; then
     ensure_secrets
     param_exists /udyam/gemini_api_key || die "first time: GEMINI_API_KEY=<Google AI Studio key> $0 set-llm gemini"
@@ -235,6 +236,10 @@ cmd_set_llm() {
   put_param /udyam/llm_provider "$p"
   restart_instance_service
   log "Advisor LLM provider set to $p"
+  if [ "$p" = local_nlu ]; then
+    log "local_nlu runs on the instance CPU (no key, no network). The running image must have been built with backend/var/ml/nlu_onnx present (make nlu-train, then '$0 release')."
+    log "Check '$0 status': the health JSON should show llm.available=true. If it is false the image has no model and the advisor behaves like 'none'."
+  fi
 }
 
 cmd_destroy() {
@@ -259,5 +264,5 @@ case "${1:-}" in
   logs) cmd_logs ;;
   set-llm) shift; cmd_set_llm "$@" ;;
   destroy) cmd_destroy ;;
-  *) sed -n '2,21p' "$0"; exit 1 ;;
+  *) sed -n '2,22p' "$0"; exit 1 ;;
 esac

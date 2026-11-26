@@ -7,6 +7,7 @@ import { useJourney } from '@/lib/journey';
 import { ApiError, errorKey } from '@/lib/api';
 import { API_DOCS_URL, ADMIN_TOKEN_KEY, DEFAULT_ADMIN_TOKEN, demoApi, readAdminToken, saveAdminToken, trackApi, type Benchmark, type BenchRow, type HealthInfo, type Tracker } from '@/lib/api-track';
 import { cn } from '@/lib/utils';
+import { AdvisorBenchmarkSection } from './AdvisorBenchmark';
 import { Badge, Button, ButtonLink, Card, DataTable, ErrorBanner, Skeleton, StatCard, statusVariant, useToast, type BadgeVariant, type Column } from '@/components/ui';
 
 const decisionVariant = (d: string): BadgeVariant => (d === 'APPROVED' ? 'success' : d === 'REJECTED' ? 'danger' : 'warning');
@@ -21,6 +22,7 @@ export function DemoConsole() {
       </header>
       <StatusStrip />
       <BenchmarkSection />
+      <AdvisorBenchmarkSection />
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <Simulator />
         <Prompts />
@@ -45,11 +47,13 @@ function StatusStrip() {
 
   const llmOn = !!h.llm?.available;
   const llmName = h.llm?.provider && h.llm.provider !== 'none' ? `${h.llm.provider}${h.llm.model ? ` / ${h.llm.model}` : ''}` : t('demo.st.llm.rules');
+  const lat = h.llm?.last_latency_ms;
+  const llmLat = typeof lat === 'number' && Number.isFinite(lat) ? (lat < 10 ? lat.toFixed(1) : Math.round(lat)) : null;
   return (
     <section aria-label={t('demo.st.title')}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatCard icon={<Activity className="h-5 w-5" />} label={t('demo.st.api')} value={<span className="text-success">{t('demo.st.ok')}</span>} hint={h.version ? `v${h.version}` : undefined} />
-        <StatCard icon={<MessagesSquare className="h-5 w-5" />} label={t('demo.st.llm')} value={<span className="text-lg leading-tight">{llmOn ? t('demo.st.llm.on') : t('demo.st.llm.off')}</span>} hint={llmName} />
+        <StatCard icon={<MessagesSquare className="h-5 w-5" />} label={t('demo.st.llm')} value={<span className="text-lg leading-tight">{llmOn ? t('demo.st.llm.on') : t('demo.st.llm.off')}</span>} hint={llmLat != null ? `${llmName} · ${t('demo.st.llm.lat', { ms: llmLat })}` : llmName} />
         <StatCard icon={<ScanText className="h-5 w-5" />} label={t('demo.st.ocr')} value={<span className={cn('text-xl capitalize', h.ocr_engine === 'unavailable' && 'text-danger')}>{h.ocr_engine === 'unavailable' ? t('demo.st.ocr.off') : h.ocr_engine ?? '–'}</span>} />
         <StatCard icon={<Cpu className="h-5 w-5" />} label={t('demo.st.ml')} value={<span className="text-lg">{h.ml?.roc_auc ? t('demo.st.auc', { auc: h.ml.roc_auc.toFixed(2) }) : '–'}</span>} hint={h.ml?.version} />
         <StatCard className="col-span-2 lg:col-span-1" icon={<Timer className="h-5 w-5" />} label={t('demo.st.ref')} value={<span className="text-xl tabular-nums">{h.reference_date ?? '–'}</span>} />

@@ -15,7 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]  # .../backend
@@ -56,8 +56,10 @@ class Settings(BaseSettings):
     # anthropic = Claude via the Anthropic API (ANTHROPIC_API_KEY)
     # bedrock = Claude via Amazon Bedrock (AWS credentials / instance role)
     # gemini  = Gemini Flash via Google AI Studio (UDYAM_GEMINI_API_KEY or GEMINI_API_KEY; free tier)
+    # local_nlu = fine-tuned multilingual encoder (INT8 ONNX) on the host CPU: slot extraction only, no text
+    #           generation and no network (built by scripts/train_advisor_nlu.py)
     # none    = deterministic templates only (zero cost, always available)
-    llm_provider: Literal["ollama", "anthropic", "bedrock", "gemini", "none"] = "ollama"
+    llm_provider: Literal["ollama", "anthropic", "bedrock", "gemini", "local_nlu", "none"] = "ollama"
     llm_timeout_s: float = 30.0
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:3b"
@@ -71,6 +73,34 @@ class Settings(BaseSettings):
     # models that reject it (3.7/3.8 Flash, Pro) get "low" automatically (see advisor/llm/gemini.py).
     gemini_thinking_level: str = "minimal"
     gemini_api_key: str | None = None
+    # local_nlu artifacts (model.onnx, tokenizer.json, nlu_model_card.json). Default: <var_dir>/ml/nlu_onnx;
+    # the Docker image sets /app/models/nlu_onnx.
+    local_nlu_dir: Path | None = None
+    # onnxruntime intra-op threads. 1 keeps the second t3.small vCPU free for Tesseract.
+    local_nlu_threads: int = 1
+    # Let local_nlu fill a city the deterministic extractor missed? Off by default: on the benchmark the model got
+    # 11 such cities right but mapped 3 unseen towns to look-alike catalogue cities (Patiala -> Patna), and a wrong
+    # city silently changes tier/state, i.e. which products are eligible. A missed city only costs one question.
+    local_nlu_city: bool = False
+    # Accept needs inferred by the model? auto = hosted LLMs (Claude, Gemini) and a local_nlu model whose card
+    # passed the needs-precision gate; small local LLMs (Ollama 3B) invent needs, so they are not trusted.
+    # UDYAM_ADVISOR_TRUST_NEEDS (on/off/auto) is read live and wins.
+    advisor_trust_needs: str = "auto"
+    # Let the model rephrase the templated replies? auto = hosted LLMs only. local_nlu never generates text.
+    # The older UDYAM_ADVISOR_POLISH variable is read live and wins.
+    advisor_polish_mode: str = "auto"
+
+    @field_validator("advisor_trust_needs", "advisor_polish_mode", mode="before")
+    @classmethod
+    def _on_off_auto(cls, v: object) -> str:
+        """The same variables are also read live by advisor.dialog._mode, which accepts 1/true/yes and 0/false/no:
+        accept them here too (a strict literal made e.g. UDYAM_ADVISOR_TRUST_NEEDS=true crash startup)."""
+        raw = str(v or "").strip().lower()
+        if raw in ("on", "1", "true", "yes"):
+            return "on"
+        if raw in ("off", "0", "false", "no"):
+            return "off"
+        return "auto"
 
     # --- Privacy / DPDP ----------------------------------------------------
     # Uploaded raw documents are processed in memory; only applications that

@@ -1,0 +1,2014 @@
+{
+ "model_name": "udyam-nlu-me5s-int8",
+ "version": "1.1.41bdd402",
+ "created_at": "2026-11-26T04:59:30+00:00",
+ "base_model": "intfloat/multilingual-e5-small",
+ "base_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+ "architecture": "XLM-R encoder (multilingual-e5-small, 12 layers, 384-d) -> attention-masked mean pooling -> dropout -> one Linear per head",
+ "inputs": [
+  "input_ids",
+  "attention_mask"
+ ],
+ "outputs": {
+  "needs": 20,
+  "biz": 1,
+  "bt": 42,
+  "gst": 3,
+  "udyam": 3,
+  "city": 41
+ },
+ "max_length": 128,
+ "text_prefix": "query: ",
+ "labels": {
+  "version": 1,
+  "needs": [
+   "upi_pos",
+   "cctv",
+   "whatsapp",
+   "email",
+   "backup",
+   "wifi_guest",
+   "failover",
+   "calling",
+   "tollfree",
+   "sms",
+   "website",
+   "fleet",
+   "iot",
+   "security",
+   "firewall",
+   "static_ip",
+   "multi_site_network",
+   "high_speed",
+   "dedicated_line",
+   "mobile"
+  ],
+  "bt": [
+   "Apparel retail chain",
+   "Architecture studio",
+   "Auto-parts unit",
+   "Bakery",
+   "Bakery chain",
+   "Boutique",
+   "Budget hotel group",
+   "CA firm",
+   "Coaching centre",
+   "Dental clinic",
+   "Diagnostic lab",
+   "Electronics retail chain",
+   "Food processing unit",
+   "Furniture workshop",
+   "Gym chain",
+   "Hardware store",
+   "Insurance agency",
+   "Kirana store",
+   "Law office",
+   "Mobile repair shop",
+   "Optician",
+   "Packaging unit",
+   "Pharmacy",
+   "Pharmacy chain",
+   "Physiotherapy clinic",
+   "Plastic moulding unit",
+   "Pre-school chain",
+   "Printing press",
+   "Real estate agency",
+   "Restaurant chain",
+   "Salon",
+   "Stationery shop",
+   "Sweet shop",
+   "Textile unit",
+   "Travel agency",
+   "Gym",
+   "IT services office",
+   "Restaurant",
+   "other:micro",
+   "other:prof",
+   "other:multi",
+   "other:mfg"
+  ],
+  "gst": [
+   "unknown",
+   "true",
+   "false"
+  ],
+  "udyam": [
+   "unknown",
+   "true",
+   "false"
+  ],
+  "city": [
+   "Ahmedabad",
+   "Amritsar",
+   "Aurangabad",
+   "Bengaluru",
+   "Bhopal",
+   "Bhubaneswar",
+   "Chandigarh",
+   "Chennai",
+   "Coimbatore",
+   "Dehradun",
+   "Delhi",
+   "Faridabad",
+   "Ghaziabad",
+   "Gurugram",
+   "Guwahati",
+   "Hyderabad",
+   "Indore",
+   "Jaipur",
+   "Kanpur",
+   "Kochi",
+   "Kolkata",
+   "Lucknow",
+   "Ludhiana",
+   "Madurai",
+   "Mangaluru",
+   "Mumbai",
+   "Mysuru",
+   "Nagpur",
+   "Nashik",
+   "Navi Mumbai",
+   "Noida",
+   "Patna",
+   "Pune",
+   "Rajkot",
+   "Surat",
+   "Thane",
+   "Thiruvananthapuram",
+   "Vadodara",
+   "Vijayawada",
+   "Visakhapatnam",
+   "none"
+  ],
+  "segment_of": {
+   "Bakery": "micro",
+   "Boutique": "micro",
+   "Hardware store": "micro",
+   "Kirana store": "micro",
+   "Mobile repair shop": "micro",
+   "Optician": "micro",
+   "Pharmacy": "micro",
+   "Salon": "micro",
+   "Stationery shop": "micro",
+   "Sweet shop": "micro",
+   "Architecture studio": "prof",
+   "CA firm": "prof",
+   "Coaching centre": "prof",
+   "Dental clinic": "prof",
+   "Diagnostic lab": "prof",
+   "Insurance agency": "prof",
+   "Law office": "prof",
+   "Physiotherapy clinic": "prof",
+   "Real estate agency": "prof",
+   "Travel agency": "prof",
+   "Apparel retail chain": "multi",
+   "Bakery chain": "multi",
+   "Budget hotel group": "multi",
+   "Electronics retail chain": "multi",
+   "Gym chain": "multi",
+   "Pharmacy chain": "multi",
+   "Pre-school chain": "multi",
+   "Restaurant chain": "multi",
+   "Auto-parts unit": "mfg",
+   "Food processing unit": "mfg",
+   "Furniture workshop": "mfg",
+   "Packaging unit": "mfg",
+   "Plastic moulding unit": "mfg",
+   "Printing press": "mfg",
+   "Textile unit": "mfg",
+   "Gym": "micro",
+   "IT services office": "prof",
+   "Restaurant": "micro",
+   "other:micro": "micro",
+   "other:prof": "prof",
+   "other:multi": "multi",
+   "other:mfg": "mfg"
+  },
+  "text_prefix": "query: ",
+  "max_length": 128
+ },
+ "label_spec_hash": "763623e598ec25b5",
+ "thresholds": {
+  "needs": {
+   "upi_pos": 0.5,
+   "cctv": 0.6,
+   "whatsapp": 0.58,
+   "email": 0.5,
+   "backup": 0.85,
+   "wifi_guest": 0.5,
+   "failover": 0.5,
+   "calling": 0.5,
+   "tollfree": 0.5,
+   "sms": 0.5,
+   "website": 0.5,
+   "fleet": 0.5,
+   "iot": 0.5,
+   "security": 0.5,
+   "firewall": 0.5,
+   "static_ip": 0.5,
+   "multi_site_network": 0.5,
+   "high_speed": 0.5,
+   "dedicated_line": 0.5,
+   "mobile": 0.5
+  },
+  "biz": 0.85,
+  "bt": 0.5,
+  "gst": 0.5,
+  "udyam": 0.5,
+  "city": 0.5
+ },
+ "calibration": {
+  "split": "val",
+  "needs_max_fp_on_empty": 0.005,
+  "needs_floor": 0.5,
+  "biz_max_pos_on_neg": 0.01,
+  "bt_min_canonical_precision": 0.95,
+  "reg_max_nonnull_on_unknown": 0.005,
+  "city_min_precision": 0.98,
+  "floor": 0.5
+ },
+ "trust_needs": true,
+ "trust_needs_rule": "test split: needs FP rate on gold-[] <= 0.01 and micro precision >= 0.9 (INT8 model)",
+ "metrics": {
+  "model": "int8 onnx (deployed); thresholds from the validation split",
+  "val": {
+   "n": 3232,
+   "heads": {
+    "needs": {
+     "precision": 0.9835,
+     "recall": 0.9887,
+     "f1": 0.9861,
+     "tp": 1134,
+     "fp": 19,
+     "fn": 13,
+     "macro_f1": 0.9863,
+     "exact_set": 0.991,
+     "fp_rate_on_empty": 0.0036,
+     "n_empty": 2206,
+     "per_tag": {
+      "upi_pos": {
+       "precision": 1.0,
+       "recall": 0.9836,
+       "f1": 0.9917,
+       "tp": 60,
+       "fp": 0,
+       "fn": 1
+      },
+      "cctv": {
+       "precision": 0.9839,
+       "recall": 0.9839,
+       "f1": 0.9839,
+       "tp": 61,
+       "fp": 1,
+       "fn": 1
+      },
+      "whatsapp": {
+       "precision": 0.9189,
+       "recall": 1.0,
+       "f1": 0.9577,
+       "tp": 68,
+       "fp": 6,
+       "fn": 0
+      },
+      "email": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 52,
+       "fp": 0,
+       "fn": 0
+      },
+      "backup": {
+       "precision": 0.9273,
+       "recall": 0.9808,
+       "f1": 0.9533,
+       "tp": 51,
+       "fp": 4,
+       "fn": 1
+      },
+      "wifi_guest": {
+       "precision": 0.9773,
+       "recall": 1.0,
+       "f1": 0.9885,
+       "tp": 43,
+       "fp": 1,
+       "fn": 0
+      },
+      "failover": {
+       "precision": 1.0,
+       "recall": 0.9844,
+       "f1": 0.9921,
+       "tp": 63,
+       "fp": 0,
+       "fn": 1
+      },
+      "calling": {
+       "precision": 1.0,
+       "recall": 0.9825,
+       "f1": 0.9912,
+       "tp": 56,
+       "fp": 0,
+       "fn": 1
+      },
+      "tollfree": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 62,
+       "fp": 0,
+       "fn": 0
+      },
+      "sms": {
+       "precision": 1.0,
+       "recall": 0.9853,
+       "f1": 0.9926,
+       "tp": 67,
+       "fp": 0,
+       "fn": 1
+      },
+      "website": {
+       "precision": 1.0,
+       "recall": 0.9844,
+       "f1": 0.9921,
+       "tp": 63,
+       "fp": 0,
+       "fn": 1
+      },
+      "fleet": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 48,
+       "fp": 0,
+       "fn": 0
+      },
+      "iot": {
+       "precision": 0.9867,
+       "recall": 1.0,
+       "f1": 0.9933,
+       "tp": 74,
+       "fp": 1,
+       "fn": 0
+      },
+      "security": {
+       "precision": 0.9808,
+       "recall": 0.9808,
+       "f1": 0.9808,
+       "tp": 51,
+       "fp": 1,
+       "fn": 1
+      },
+      "firewall": {
+       "precision": 0.9839,
+       "recall": 1.0,
+       "f1": 0.9919,
+       "tp": 61,
+       "fp": 1,
+       "fn": 0
+      },
+      "static_ip": {
+       "precision": 1.0,
+       "recall": 0.9808,
+       "f1": 0.9903,
+       "tp": 51,
+       "fp": 0,
+       "fn": 1
+      },
+      "multi_site_network": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 53,
+       "fp": 0,
+       "fn": 0
+      },
+      "high_speed": {
+       "precision": 0.9455,
+       "recall": 0.963,
+       "f1": 0.9541,
+       "tp": 52,
+       "fp": 3,
+       "fn": 2
+      },
+      "dedicated_line": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 43,
+       "fp": 0,
+       "fn": 0
+      },
+      "mobile": {
+       "precision": 0.9821,
+       "recall": 0.9649,
+       "f1": 0.9735,
+       "tp": 55,
+       "fp": 1,
+       "fn": 2
+      }
+     }
+    },
+    "biz": {
+     "precision": 0.9906,
+     "recall": 0.9885,
+     "f1": 0.9896,
+     "tp": 1376,
+     "fp": 13,
+     "fn": 16,
+     "pos_rate_on_neg": 0.0071
+    },
+    "bt": {
+     "n": 1392,
+     "argmax_acc": 0.9892,
+     "segment_acc": 0.9928,
+     "canonical_coverage": 0.9857,
+     "canonical_precision": 0.9944,
+     "decoded_acc": 0.9784,
+     "detected": 0.9885
+    },
+    "gst": {
+     "precision": 0.9876,
+     "recall": 0.9975,
+     "f1": 0.9925,
+     "tp": 398,
+     "fp": 5,
+     "fn": 1,
+     "exact": 0.9985,
+     "nonnull_rate_on_null": 0.0014
+    },
+    "udyam": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 121,
+     "fp": 0,
+     "fn": 0,
+     "exact": 1.0,
+     "nonnull_rate_on_null": 0.0
+    },
+    "city": {
+     "precision": 1.0,
+     "recall": 0.989,
+     "f1": 0.9945,
+     "tp": 630,
+     "fp": 0,
+     "fn": 7,
+     "exact": 0.9978,
+     "nonnull_rate_on_null": 0.0
+    }
+   },
+   "by_lang": {
+    "bn": {
+     "n": 270,
+     "needs_f1": 0.9957,
+     "needs_fp_on_empty": 0.0056,
+     "biz_f1": 0.9948,
+     "bt_decoded_acc": 0.9792,
+     "gst_f1": 1.0,
+     "udyam_f1": 0.0,
+     "city_f1": 1.0
+    },
+    "en": {
+     "n": 329,
+     "needs_f1": 0.9867,
+     "needs_fp_on_empty": 0.0,
+     "biz_f1": 1.0,
+     "bt_decoded_acc": 0.9862,
+     "gst_f1": 0.9929,
+     "udyam_f1": 1.0,
+     "city_f1": 0.993
+    },
+    "gu": {
+     "n": 279,
+     "needs_f1": 0.9832,
+     "needs_fp_on_empty": 0.0,
+     "biz_f1": 0.9859,
+     "bt_decoded_acc": 0.9722,
+     "gst_f1": 0.9888,
+     "udyam_f1": 0.0,
+     "city_f1": 0.9804
+    },
+    "hi": {
+     "n": 389,
+     "needs_f1": 0.9641,
+     "needs_fp_on_empty": 0.0226,
+     "biz_f1": 0.9947,
+     "bt_decoded_acc": 0.9823,
+     "gst_f1": 1.0,
+     "udyam_f1": 0.0,
+     "city_f1": 1.0
+    },
+    "hi-Latn": {
+     "n": 220,
+     "needs_f1": 0.9535,
+     "needs_fp_on_empty": 0.0,
+     "biz_f1": 0.9834,
+     "bt_decoded_acc": 0.956,
+     "gst_f1": 1.0,
+     "udyam_f1": 0.0,
+     "city_f1": 0.9859
+    },
+    "kn": {
+     "n": 212,
+     "needs_f1": 1.0,
+     "needs_fp_on_empty": 0.0,
+     "biz_f1": 0.993,
+     "bt_decoded_acc": 0.9444,
+     "gst_f1": 1.0,
+     "udyam_f1": 1.0,
+     "city_f1": 0.0
+    },
+    "ml": {
+     "n": 370,
+     "needs_f1": 0.9917,
+     "needs_fp_on_empty": 0.0,
+     "biz_f1": 0.9953,
+     "bt_decoded_acc": 0.9858,
+     "gst_f1": 0.9796,
+     "udyam_f1": 1.0,
+     "city_f1": 1.0
+    },
+    "mr": {
+     "n": 209,
+     "needs_f1": 1.0,
+     "needs_fp_on_empty": 0.0,
+     "biz_f1": 1.0,
+     "bt_decoded_acc": 1.0,
+     "gst_f1": 0.0,
+     "udyam_f1": 1.0,
+     "city_f1": 1.0
+    },
+    "pa": {
+     "n": 276,
+     "needs_f1": 0.9957,
+     "needs_fp_on_empty": 0.0063,
+     "biz_f1": 0.9948,
+     "bt_decoded_acc": 0.9896,
+     "gst_f1": 0.0,
+     "udyam_f1": 0.0,
+     "city_f1": 0.9808
+    },
+    "ta": {
+     "n": 320,
+     "needs_f1": 0.9931,
+     "needs_fp_on_empty": 0.004,
+     "biz_f1": 0.9474,
+     "bt_decoded_acc": 0.9915,
+     "gst_f1": 1.0,
+     "udyam_f1": 0.0,
+     "city_f1": 0.9925
+    },
+    "te": {
+     "n": 358,
+     "needs_f1": 0.9959,
+     "needs_fp_on_empty": 0.0,
+     "biz_f1": 0.9908,
+     "bt_decoded_acc": 0.9634,
+     "gst_f1": 0.9915,
+     "udyam_f1": 1.0,
+     "city_f1": 1.0
+    }
+   }
+  },
+  "test": {
+   "n": 2822,
+   "heads": {
+    "needs": {
+     "precision": 0.9826,
+     "recall": 0.9878,
+     "f1": 0.9852,
+     "tp": 1130,
+     "fp": 20,
+     "fn": 14,
+     "macro_f1": 0.9854,
+     "exact_set": 0.9883,
+     "fp_rate_on_empty": 0.006,
+     "n_empty": 1822,
+     "per_tag": {
+      "upi_pos": {
+       "precision": 1.0,
+       "recall": 0.9375,
+       "f1": 0.9677,
+       "tp": 60,
+       "fp": 0,
+       "fn": 4
+      },
+      "cctv": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 46,
+       "fp": 0,
+       "fn": 0
+      },
+      "whatsapp": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 52,
+       "fp": 0,
+       "fn": 0
+      },
+      "email": {
+       "precision": 0.9403,
+       "recall": 0.9844,
+       "f1": 0.9618,
+       "tp": 63,
+       "fp": 4,
+       "fn": 1
+      },
+      "backup": {
+       "precision": 0.9851,
+       "recall": 1.0,
+       "f1": 0.9925,
+       "tp": 66,
+       "fp": 1,
+       "fn": 0
+      },
+      "wifi_guest": {
+       "precision": 0.9286,
+       "recall": 0.9811,
+       "f1": 0.9541,
+       "tp": 52,
+       "fp": 4,
+       "fn": 1
+      },
+      "failover": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 53,
+       "fp": 0,
+       "fn": 0
+      },
+      "calling": {
+       "precision": 0.9464,
+       "recall": 0.9815,
+       "f1": 0.9636,
+       "tp": 53,
+       "fp": 3,
+       "fn": 1
+      },
+      "tollfree": {
+       "precision": 0.9701,
+       "recall": 1.0,
+       "f1": 0.9848,
+       "tp": 65,
+       "fp": 2,
+       "fn": 0
+      },
+      "sms": {
+       "precision": 0.9839,
+       "recall": 1.0,
+       "f1": 0.9919,
+       "tp": 61,
+       "fp": 1,
+       "fn": 0
+      },
+      "website": {
+       "precision": 0.9583,
+       "recall": 1.0,
+       "f1": 0.9787,
+       "tp": 46,
+       "fp": 2,
+       "fn": 0
+      },
+      "fleet": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 59,
+       "fp": 0,
+       "fn": 0
+      },
+      "iot": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 53,
+       "fp": 0,
+       "fn": 0
+      },
+      "security": {
+       "precision": 0.9808,
+       "recall": 0.9444,
+       "f1": 0.9623,
+       "tp": 51,
+       "fp": 1,
+       "fn": 3
+      },
+      "firewall": {
+       "precision": 0.9831,
+       "recall": 1.0,
+       "f1": 0.9915,
+       "tp": 58,
+       "fp": 1,
+       "fn": 0
+      },
+      "static_ip": {
+       "precision": 1.0,
+       "recall": 0.9861,
+       "f1": 0.993,
+       "tp": 71,
+       "fp": 0,
+       "fn": 1
+      },
+      "multi_site_network": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 47,
+       "fp": 0,
+       "fn": 0
+      },
+      "high_speed": {
+       "precision": 1.0,
+       "recall": 0.9643,
+       "f1": 0.9818,
+       "tp": 54,
+       "fp": 0,
+       "fn": 2
+      },
+      "dedicated_line": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 55,
+       "fp": 0,
+       "fn": 0
+      },
+      "mobile": {
+       "precision": 0.9848,
+       "recall": 0.9848,
+       "f1": 0.9848,
+       "tp": 65,
+       "fp": 1,
+       "fn": 1
+      }
+     }
+    },
+    "biz": {
+     "precision": 0.9981,
+     "recall": 0.9903,
+     "f1": 0.9942,
+     "tp": 1026,
+     "fp": 2,
+     "fn": 10,
+     "pos_rate_on_neg": 0.0011
+    },
+    "bt": {
+     "n": 1036,
+     "argmax_acc": 0.972,
+     "segment_acc": 0.9923,
+     "canonical_coverage": 0.9783,
+     "canonical_precision": 0.9791,
+     "decoded_acc": 0.9614,
+     "detected": 0.9903
+    },
+    "gst": {
+     "precision": 0.9974,
+     "recall": 1.0,
+     "f1": 0.9987,
+     "tp": 377,
+     "fp": 1,
+     "fn": 0,
+     "exact": 0.9996,
+     "nonnull_rate_on_null": 0.0004
+    },
+    "udyam": {
+     "precision": 0.9727,
+     "recall": 0.9965,
+     "f1": 0.9845,
+     "tp": 285,
+     "fp": 8,
+     "fn": 1,
+     "exact": 0.9968,
+     "nonnull_rate_on_null": 0.0032
+    },
+    "city": {
+     "precision": 0.998,
+     "recall": 0.994,
+     "f1": 0.996,
+     "tp": 497,
+     "fp": 1,
+     "fn": 3,
+     "exact": 0.9989,
+     "nonnull_rate_on_null": 0.0
+    }
+   },
+   "lexical_oov_business": {
+    "n": 224,
+    "biz": {
+     "precision": 1.0,
+     "recall": 0.9821,
+     "f1": 0.991,
+     "tp": 220,
+     "fp": 0,
+     "fn": 4,
+     "pos_rate_on_neg": 0.0
+    },
+    "bt": {
+     "n": 224,
+     "argmax_acc": 0.8929,
+     "segment_acc": 0.9688,
+     "canonical_coverage": 0.9253,
+     "canonical_precision": 0.9102,
+     "decoded_acc": 0.8705,
+     "detected": 0.9821
+    }
+   },
+   "by_lang": {
+    "bn": {
+     "n": 199,
+     "needs_f1": 0.9845,
+     "needs_fp_on_empty": 0.0157,
+     "biz_f1": 0.993,
+     "bt_decoded_acc": 0.9444,
+     "gst_f1": 1.0,
+     "udyam_f1": 1.0,
+     "city_f1": 1.0
+    },
+    "en": {
+     "n": 288,
+     "needs_f1": 0.965,
+     "needs_fp_on_empty": 0.0213,
+     "biz_f1": 0.9929,
+     "bt_decoded_acc": 0.9786,
+     "gst_f1": 0.0,
+     "udyam_f1": 0.0,
+     "city_f1": 1.0
+    },
+    "gu": {
+     "n": 203,
+     "needs_f1": 1.0,
+     "needs_fp_on_empty": 0.0,
+     "biz_f1": 1.0,
+     "bt_decoded_acc": 0.9167,
+     "gst_f1": 0.0,
+     "udyam_f1": 0.9796,
+     "city_f1": 0.9756
+    },
+    "hi": {
+     "n": 288,
+     "needs_f1": 0.9791,
+     "needs_fp_on_empty": 0.0,
+     "biz_f1": 0.9873,
+     "bt_decoded_acc": 0.975,
+     "gst_f1": 1.0,
+     "udyam_f1": 1.0,
+     "city_f1": 1.0
+    },
+    "hi-Latn": {
+     "n": 218,
+     "needs_f1": 0.9646,
+     "needs_fp_on_empty": 0.0,
+     "biz_f1": 0.9912,
+     "bt_decoded_acc": 0.9298,
+     "gst_f1": 1.0,
+     "udyam_f1": 0.8936,
+     "city_f1": 1.0
+    },
+    "kn": {
+     "n": 180,
+     "needs_f1": 0.9927,
+     "needs_fp_on_empty": 0.0089,
+     "biz_f1": 1.0,
+     "bt_decoded_acc": 1.0,
+     "gst_f1": 0.0,
+     "udyam_f1": 0.0,
+     "city_f1": 0.9913
+    },
+    "ml": {
+     "n": 282,
+     "needs_f1": 0.9947,
+     "needs_fp_on_empty": 0.0,
+     "biz_f1": 1.0,
+     "bt_decoded_acc": 0.9714,
+     "gst_f1": 1.0,
+     "udyam_f1": 1.0,
+     "city_f1": 0.9867
+    },
+    "mr": {
+     "n": 347,
+     "needs_f1": 1.0,
+     "needs_fp_on_empty": 0.0,
+     "biz_f1": 1.0,
+     "bt_decoded_acc": 0.9583,
+     "gst_f1": 1.0,
+     "udyam_f1": 1.0,
+     "city_f1": 1.0
+    },
+    "pa": {
+     "n": 199,
+     "needs_f1": 0.966,
+     "needs_fp_on_empty": 0.0265,
+     "biz_f1": 0.993,
+     "bt_decoded_acc": 0.9722,
+     "gst_f1": 1.0,
+     "udyam_f1": 0.0,
+     "city_f1": 1.0
+    },
+    "ta": {
+     "n": 357,
+     "needs_f1": 1.0,
+     "needs_fp_on_empty": 0.0,
+     "biz_f1": 1.0,
+     "bt_decoded_acc": 0.9571,
+     "gst_f1": 0.9778,
+     "udyam_f1": 1.0,
+     "city_f1": 1.0
+    },
+    "te": {
+     "n": 261,
+     "needs_f1": 1.0,
+     "needs_fp_on_empty": 0.0,
+     "biz_f1": 0.9869,
+     "bt_decoded_acc": 0.9397,
+     "gst_f1": 1.0,
+     "udyam_f1": 0.9931,
+     "city_f1": 1.0
+    }
+   }
+  },
+  "torch_fp32": {
+   "val": {
+    "n": 3232,
+    "heads": {
+     "needs": {
+      "precision": 0.9974,
+      "recall": 0.9922,
+      "f1": 0.9948,
+      "tp": 1138,
+      "fp": 3,
+      "fn": 9,
+      "macro_f1": 0.9946,
+      "exact_set": 0.9963,
+      "fp_rate_on_empty": 0.0009,
+      "n_empty": 2206,
+      "per_tag": {
+       "upi_pos": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 61,
+        "fp": 0,
+        "fn": 0
+       },
+       "cctv": {
+        "precision": 1.0,
+        "recall": 0.9839,
+        "f1": 0.9919,
+        "tp": 61,
+        "fp": 0,
+        "fn": 1
+       },
+       "whatsapp": {
+        "precision": 0.9853,
+        "recall": 0.9853,
+        "f1": 0.9853,
+        "tp": 67,
+        "fp": 1,
+        "fn": 1
+       },
+       "email": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 52,
+        "fp": 0,
+        "fn": 0
+       },
+       "backup": {
+        "precision": 0.9623,
+        "recall": 0.9808,
+        "f1": 0.9714,
+        "tp": 51,
+        "fp": 2,
+        "fn": 1
+       },
+       "wifi_guest": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 43,
+        "fp": 0,
+        "fn": 0
+       },
+       "failover": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 64,
+        "fp": 0,
+        "fn": 0
+       },
+       "calling": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 57,
+        "fp": 0,
+        "fn": 0
+       },
+       "tollfree": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 62,
+        "fp": 0,
+        "fn": 0
+       },
+       "sms": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 68,
+        "fp": 0,
+        "fn": 0
+       },
+       "website": {
+        "precision": 1.0,
+        "recall": 0.9844,
+        "f1": 0.9921,
+        "tp": 63,
+        "fp": 0,
+        "fn": 1
+       },
+       "fleet": {
+        "precision": 1.0,
+        "recall": 0.9792,
+        "f1": 0.9895,
+        "tp": 47,
+        "fp": 0,
+        "fn": 1
+       },
+       "iot": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 74,
+        "fp": 0,
+        "fn": 0
+       },
+       "security": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 52,
+        "fp": 0,
+        "fn": 0
+       },
+       "firewall": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 61,
+        "fp": 0,
+        "fn": 0
+       },
+       "static_ip": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 52,
+        "fp": 0,
+        "fn": 0
+       },
+       "multi_site_network": {
+        "precision": 1.0,
+        "recall": 0.9811,
+        "f1": 0.9905,
+        "tp": 52,
+        "fp": 0,
+        "fn": 1
+       },
+       "high_speed": {
+        "precision": 1.0,
+        "recall": 0.963,
+        "f1": 0.9811,
+        "tp": 52,
+        "fp": 0,
+        "fn": 2
+       },
+       "dedicated_line": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 43,
+        "fp": 0,
+        "fn": 0
+       },
+       "mobile": {
+        "precision": 1.0,
+        "recall": 0.9825,
+        "f1": 0.9912,
+        "tp": 56,
+        "fp": 0,
+        "fn": 1
+       }
+      }
+     },
+     "biz": {
+      "precision": 0.9928,
+      "recall": 0.9935,
+      "f1": 0.9932,
+      "tp": 1383,
+      "fp": 10,
+      "fn": 9,
+      "pos_rate_on_neg": 0.0054
+     },
+     "bt": {
+      "n": 1392,
+      "argmax_acc": 0.9907,
+      "segment_acc": 0.9935,
+      "canonical_coverage": 0.9905,
+      "canonical_precision": 0.9968,
+      "decoded_acc": 0.9842,
+      "detected": 0.9935
+     },
+     "gst": {
+      "precision": 0.9925,
+      "recall": 0.9975,
+      "f1": 0.995,
+      "tp": 398,
+      "fp": 3,
+      "fn": 1,
+      "exact": 0.9991,
+      "nonnull_rate_on_null": 0.0007
+     },
+     "udyam": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 121,
+      "fp": 0,
+      "fn": 0,
+      "exact": 1.0,
+      "nonnull_rate_on_null": 0.0
+     },
+     "city": {
+      "precision": 0.9984,
+      "recall": 0.9953,
+      "f1": 0.9969,
+      "tp": 634,
+      "fp": 1,
+      "fn": 3,
+      "exact": 0.9988,
+      "nonnull_rate_on_null": 0.0004
+     }
+    },
+    "by_lang": {
+     "bn": {
+      "n": 270,
+      "needs_f1": 1.0,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 1.0,
+      "bt_decoded_acc": 0.9896,
+      "gst_f1": 1.0,
+      "udyam_f1": 0.0,
+      "city_f1": 1.0
+     },
+     "en": {
+      "n": 329,
+      "needs_f1": 0.9933,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 1.0,
+      "bt_decoded_acc": 0.9793,
+      "gst_f1": 1.0,
+      "udyam_f1": 1.0,
+      "city_f1": 0.993
+     },
+     "gu": {
+      "n": 279,
+      "needs_f1": 1.0,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 0.993,
+      "bt_decoded_acc": 0.9861,
+      "gst_f1": 0.9888,
+      "udyam_f1": 0.0,
+      "city_f1": 0.9804
+     },
+     "hi": {
+      "n": 389,
+      "needs_f1": 0.9896,
+      "needs_fp_on_empty": 0.009,
+      "biz_f1": 0.9982,
+      "bt_decoded_acc": 0.9965,
+      "gst_f1": 1.0,
+      "udyam_f1": 0.0,
+      "city_f1": 1.0
+     },
+     "hi-Latn": {
+      "n": 220,
+      "needs_f1": 0.9535,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 0.9836,
+      "bt_decoded_acc": 0.967,
+      "gst_f1": 1.0,
+      "udyam_f1": 0.0,
+      "city_f1": 0.9863
+     },
+     "kn": {
+      "n": 212,
+      "needs_f1": 1.0,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 0.9859,
+      "bt_decoded_acc": 0.9306,
+      "gst_f1": 1.0,
+      "udyam_f1": 1.0,
+      "city_f1": 0.0
+     },
+     "ml": {
+      "n": 370,
+      "needs_f1": 1.0,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 0.9953,
+      "bt_decoded_acc": 0.9811,
+      "gst_f1": 1.0,
+      "udyam_f1": 1.0,
+      "city_f1": 1.0
+     },
+     "mr": {
+      "n": 209,
+      "needs_f1": 1.0,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 1.0,
+      "bt_decoded_acc": 1.0,
+      "gst_f1": 0.0,
+      "udyam_f1": 1.0,
+      "city_f1": 1.0
+     },
+     "pa": {
+      "n": 276,
+      "needs_f1": 0.9913,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 0.9948,
+      "bt_decoded_acc": 0.9896,
+      "gst_f1": 0.0,
+      "udyam_f1": 0.0,
+      "city_f1": 1.0
+     },
+     "ta": {
+      "n": 320,
+      "needs_f1": 1.0,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 0.963,
+      "bt_decoded_acc": 0.9915,
+      "gst_f1": 1.0,
+      "udyam_f1": 0.0,
+      "city_f1": 1.0
+     },
+     "te": {
+      "n": 358,
+      "needs_f1": 1.0,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 1.0,
+      "bt_decoded_acc": 0.9878,
+      "gst_f1": 0.9915,
+      "udyam_f1": 1.0,
+      "city_f1": 1.0
+     }
+    }
+   },
+   "test": {
+    "n": 2822,
+    "heads": {
+     "needs": {
+      "precision": 0.9853,
+      "recall": 0.9939,
+      "f1": 0.9896,
+      "tp": 1137,
+      "fp": 17,
+      "fn": 7,
+      "macro_f1": 0.99,
+      "exact_set": 0.9915,
+      "fp_rate_on_empty": 0.0027,
+      "n_empty": 1822,
+      "per_tag": {
+       "upi_pos": {
+        "precision": 1.0,
+        "recall": 0.9844,
+        "f1": 0.9921,
+        "tp": 63,
+        "fp": 0,
+        "fn": 1
+       },
+       "cctv": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 46,
+        "fp": 0,
+        "fn": 0
+       },
+       "whatsapp": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 52,
+        "fp": 0,
+        "fn": 0
+       },
+       "email": {
+        "precision": 0.9844,
+        "recall": 0.9844,
+        "f1": 0.9844,
+        "tp": 63,
+        "fp": 1,
+        "fn": 1
+       },
+       "backup": {
+        "precision": 0.9706,
+        "recall": 1.0,
+        "f1": 0.9851,
+        "tp": 66,
+        "fp": 2,
+        "fn": 0
+       },
+       "wifi_guest": {
+        "precision": 0.9636,
+        "recall": 1.0,
+        "f1": 0.9815,
+        "tp": 53,
+        "fp": 2,
+        "fn": 0
+       },
+       "failover": {
+        "precision": 0.9815,
+        "recall": 1.0,
+        "f1": 0.9907,
+        "tp": 53,
+        "fp": 1,
+        "fn": 0
+       },
+       "calling": {
+        "precision": 0.871,
+        "recall": 1.0,
+        "f1": 0.931,
+        "tp": 54,
+        "fp": 8,
+        "fn": 0
+       },
+       "tollfree": {
+        "precision": 0.9848,
+        "recall": 1.0,
+        "f1": 0.9924,
+        "tp": 65,
+        "fp": 1,
+        "fn": 0
+       },
+       "sms": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 61,
+        "fp": 0,
+        "fn": 0
+       },
+       "website": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 46,
+        "fp": 0,
+        "fn": 0
+       },
+       "fleet": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 59,
+        "fp": 0,
+        "fn": 0
+       },
+       "iot": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 53,
+        "fp": 0,
+        "fn": 0
+       },
+       "security": {
+        "precision": 0.9818,
+        "recall": 1.0,
+        "f1": 0.9908,
+        "tp": 54,
+        "fp": 1,
+        "fn": 0
+       },
+       "firewall": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 58,
+        "fp": 0,
+        "fn": 0
+       },
+       "static_ip": {
+        "precision": 1.0,
+        "recall": 0.9861,
+        "f1": 0.993,
+        "tp": 71,
+        "fp": 0,
+        "fn": 1
+       },
+       "multi_site_network": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 47,
+        "fp": 0,
+        "fn": 0
+       },
+       "high_speed": {
+        "precision": 1.0,
+        "recall": 0.9643,
+        "f1": 0.9818,
+        "tp": 54,
+        "fp": 0,
+        "fn": 2
+       },
+       "dedicated_line": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 55,
+        "fp": 0,
+        "fn": 0
+       },
+       "mobile": {
+        "precision": 0.9846,
+        "recall": 0.9697,
+        "f1": 0.9771,
+        "tp": 64,
+        "fp": 1,
+        "fn": 2
+       }
+      }
+     },
+     "biz": {
+      "precision": 0.9971,
+      "recall": 0.9981,
+      "f1": 0.9976,
+      "tp": 1034,
+      "fp": 3,
+      "fn": 2,
+      "pos_rate_on_neg": 0.0017
+     },
+     "bt": {
+      "n": 1036,
+      "argmax_acc": 0.9788,
+      "segment_acc": 0.9913,
+      "canonical_coverage": 0.988,
+      "canonical_precision": 0.9869,
+      "decoded_acc": 0.9778,
+      "detected": 0.9981
+     },
+     "gst": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 377,
+      "fp": 0,
+      "fn": 0,
+      "exact": 1.0,
+      "nonnull_rate_on_null": 0.0
+     },
+     "udyam": {
+      "precision": 0.9862,
+      "recall": 1.0,
+      "f1": 0.9931,
+      "tp": 286,
+      "fp": 4,
+      "fn": 0,
+      "exact": 0.9986,
+      "nonnull_rate_on_null": 0.0016
+     },
+     "city": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 500,
+      "fp": 0,
+      "fn": 0,
+      "exact": 1.0,
+      "nonnull_rate_on_null": 0.0
+     }
+    },
+    "lexical_oov_business": {
+     "n": 224,
+     "biz": {
+      "precision": 1.0,
+      "recall": 0.9955,
+      "f1": 0.9978,
+      "tp": 223,
+      "fp": 0,
+      "fn": 1,
+      "pos_rate_on_neg": 0.0
+     },
+     "bt": {
+      "n": 224,
+      "argmax_acc": 0.9107,
+      "segment_acc": 0.9643,
+      "canonical_coverage": 0.9483,
+      "canonical_precision": 0.9345,
+      "decoded_acc": 0.9107,
+      "detected": 0.9955
+     }
+    },
+    "by_lang": {
+     "bn": {
+      "n": 199,
+      "needs_f1": 0.9897,
+      "needs_fp_on_empty": 0.0157,
+      "biz_f1": 1.0,
+      "bt_decoded_acc": 0.9861,
+      "gst_f1": 1.0,
+      "udyam_f1": 1.0,
+      "city_f1": 1.0
+     },
+     "en": {
+      "n": 288,
+      "needs_f1": 0.9542,
+      "needs_fp_on_empty": 0.0106,
+      "biz_f1": 0.9929,
+      "bt_decoded_acc": 0.9786,
+      "gst_f1": 0.0,
+      "udyam_f1": 0.0,
+      "city_f1": 1.0
+     },
+     "gu": {
+      "n": 203,
+      "needs_f1": 1.0,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 1.0,
+      "bt_decoded_acc": 0.9167,
+      "gst_f1": 0.0,
+      "udyam_f1": 1.0,
+      "city_f1": 1.0
+     },
+     "hi": {
+      "n": 288,
+      "needs_f1": 0.988,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 0.9958,
+      "bt_decoded_acc": 0.9833,
+      "gst_f1": 1.0,
+      "udyam_f1": 1.0,
+      "city_f1": 1.0
+     },
+     "hi-Latn": {
+      "n": 218,
+      "needs_f1": 0.978,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 1.0,
+      "bt_decoded_acc": 0.9825,
+      "gst_f1": 1.0,
+      "udyam_f1": 0.9362,
+      "city_f1": 1.0
+     },
+     "kn": {
+      "n": 180,
+      "needs_f1": 1.0,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 1.0,
+      "bt_decoded_acc": 1.0,
+      "gst_f1": 0.0,
+      "udyam_f1": 0.0,
+      "city_f1": 1.0
+     },
+     "ml": {
+      "n": 282,
+      "needs_f1": 1.0,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 1.0,
+      "bt_decoded_acc": 0.9786,
+      "gst_f1": 1.0,
+      "udyam_f1": 1.0,
+      "city_f1": 1.0
+     },
+     "mr": {
+      "n": 347,
+      "needs_f1": 1.0,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 1.0,
+      "bt_decoded_acc": 0.9792,
+      "gst_f1": 1.0,
+      "udyam_f1": 1.0,
+      "city_f1": 1.0
+     },
+     "pa": {
+      "n": 199,
+      "needs_f1": 0.9931,
+      "needs_fp_on_empty": 0.0066,
+      "biz_f1": 1.0,
+      "bt_decoded_acc": 0.9861,
+      "gst_f1": 1.0,
+      "udyam_f1": 0.0,
+      "city_f1": 1.0
+     },
+     "ta": {
+      "n": 357,
+      "needs_f1": 1.0,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 0.9929,
+      "bt_decoded_acc": 0.9571,
+      "gst_f1": 1.0,
+      "udyam_f1": 1.0,
+      "city_f1": 1.0
+     },
+     "te": {
+      "n": 261,
+      "needs_f1": 1.0,
+      "needs_fp_on_empty": 0.0,
+      "biz_f1": 0.9957,
+      "bt_decoded_acc": 0.9655,
+      "gst_f1": 1.0,
+      "udyam_f1": 1.0,
+      "city_f1": 1.0
+     }
+    }
+   }
+  }
+ },
+ "dataset": {
+  "generator_version": "build_nlu_dataset/4",
+  "seed": 13,
+  "label_spec_hash": "763623e598ec25b5",
+  "sizes": {
+   "test": 2822,
+   "train": 25574,
+   "val": 3232
+  },
+  "sizes_by_lang": {
+   "bn": 2874,
+   "en": 2860,
+   "gu": 2879,
+   "hi": 2783,
+   "hi-Latn": 2782,
+   "kn": 2850,
+   "ml": 2971,
+   "mr": 2923,
+   "pa": 2896,
+   "ta": 2895,
+   "te": 2915
+  },
+  "sha256": {
+   "test.jsonl": "ae127d3d3b473170267df021d8a94c3ad46767b805f4f8b66ce957d52be5a5f0",
+   "train.jsonl": "41bdd402fc32b2febd24dcb50673dc7da698be29bbb569202793ab1f32c37668",
+   "val.jsonl": "c09f703f9dc7eb596fecb45ce40fcaf543830bea9637ec77e10137f498c27b52"
+  },
+  "abstain_share": 0.3565,
+  "lexical_holdout_pct": 10,
+  "leak_drops": 6,
+  "distill": null
+ },
+ "training": {
+  "hyperparameters": {
+   "epochs": 6,
+   "batch_size": 32,
+   "lr_encoder": 5e-05,
+   "lr_heads": 0.001,
+   "weight_decay": 0.01,
+   "warmup_ratio": 0.06,
+   "dropout": 0.1,
+   "standardise": true,
+   "max_grad_norm": 1.0,
+   "bucket_mult": 50,
+   "loss_weights": {
+    "needs": 1.0,
+    "biz": 1.0,
+    "bt": 1.0,
+    "gst": 1.0,
+    "udyam": 1.0,
+    "city": 1.0
+   },
+   "max_length": 128,
+   "text_prefix": "query: ",
+   "seed": 13
+  },
+  "seed": 13,
+  "epochs": 6,
+  "best_epoch": 6,
+  "best_val_loss": 0.0855,
+  "selection": "lowest validation loss",
+  "steps": 4800,
+  "train_time_s": 309.4,
+  "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "amp": "bfloat16",
+  "curve": [
+   {
+    "epoch": 1,
+    "train_loss": 4.52,
+    "val_loss": 0.8651,
+    "val_parts": {
+     "needs": 0.327,
+     "biz": 0.0353,
+     "bt": 0.3052,
+     "gst": 0.1038,
+     "udyam": 0.0372,
+     "city": 0.0567
+    },
+    "val_at_0.5": {
+     "needs_f1": 0.8576,
+     "biz_f1": 0.9864,
+     "bt_acc": 0.8858,
+     "gst_exact": 0.9675,
+     "udyam_exact": 0.9867,
+     "city_f1": 0.9635,
+     "city_id_acc": 0.9827
+    },
+    "elapsed_s": 50.3
+   },
+   {
+    "epoch": 2,
+    "train_loss": 0.6161,
+    "val_loss": 0.2613,
+    "val_parts": {
+     "needs": 0.1034,
+     "biz": 0.023,
+     "bt": 0.0917,
+     "gst": 0.0098,
+     "udyam": 0.0092,
+     "city": 0.0241
+    },
+    "val_at_0.5": {
+     "needs_f1": 0.9579,
+     "biz_f1": 0.9918,
+     "bt_acc": 0.967,
+     "gst_exact": 0.9978,
+     "udyam_exact": 0.9966,
+     "city_f1": 0.981,
+     "city_id_acc": 0.9874
+    },
+    "elapsed_s": 102.5
+   },
+   {
+    "epoch": 3,
+    "train_loss": 0.1962,
+    "val_loss": 0.1792,
+    "val_parts": {
+     "needs": 0.0569,
+     "biz": 0.0355,
+     "bt": 0.064,
+     "gst": 0.0058,
+     "udyam": 0.0038,
+     "city": 0.0133
+    },
+    "val_at_0.5": {
+     "needs_f1": 0.9767,
+     "biz_f1": 0.9893,
+     "bt_acc": 0.972,
+     "gst_exact": 0.9985,
+     "udyam_exact": 0.9985,
+     "city_f1": 0.9913,
+     "city_id_acc": 0.9969
+    },
+    "elapsed_s": 154.3
+   },
+   {
+    "epoch": 4,
+    "train_loss": 0.0795,
+    "val_loss": 0.1115,
+    "val_parts": {
+     "needs": 0.0253,
+     "biz": 0.0366,
+     "bt": 0.0369,
+     "gst": 0.0048,
+     "udyam": 0.0007,
+     "city": 0.0072
+    },
+    "val_at_0.5": {
+     "needs_f1": 0.9891,
+     "biz_f1": 0.9918,
+     "bt_acc": 0.9856,
+     "gst_exact": 0.9988,
+     "udyam_exact": 1.0,
+     "city_f1": 0.9953,
+     "city_id_acc": 1.0
+    },
+    "elapsed_s": 205.9
+   },
+   {
+    "epoch": 5,
+    "train_loss": 0.033,
+    "val_loss": 0.0861,
+    "val_parts": {
+     "needs": 0.017,
+     "biz": 0.0291,
+     "bt": 0.0271,
+     "gst": 0.008,
+     "udyam": 0.0002,
+     "city": 0.0047
+    },
+    "val_at_0.5": {
+     "needs_f1": 0.9922,
+     "biz_f1": 0.9928,
+     "bt_acc": 0.9899,
+     "gst_exact": 0.9985,
+     "udyam_exact": 1.0,
+     "city_f1": 0.9976,
+     "city_id_acc": 1.0
+    },
+    "elapsed_s": 257.5
+   },
+   {
+    "epoch": 6,
+    "train_loss": 0.018,
+    "val_loss": 0.0855,
+    "val_parts": {
+     "needs": 0.016,
+     "biz": 0.0348,
+     "bt": 0.0251,
+     "gst": 0.0056,
+     "udyam": 0.0001,
+     "city": 0.004
+    },
+    "val_at_0.5": {
+     "needs_f1": 0.9935,
+     "biz_f1": 0.9928,
+     "bt_acc": 0.9907,
+     "gst_exact": 0.9991,
+     "udyam_exact": 1.0,
+     "city_f1": 0.9969,
+     "city_id_acc": 1.0
+    },
+    "elapsed_s": 308.8
+   }
+  ],
+  "n_train": 25574,
+  "n_val": 3232,
+  "quick": false,
+  "library_versions": {
+   "python": "3.12.13",
+   "torch": "2.15.0",
+   "transformers": "5.24.1",
+   "tokenizers": "0.23.3",
+   "onnx": "1.23.2",
+   "onnxscript": "0.7.2",
+   "onnxruntime": "1.32.0",
+   "safetensors": "0.8.0",
+   "numpy": "2.5.5"
+  },
+  "deterministic": "cudnn.deterministic, use_deterministic_algorithms(warn_only), CUBLAS_WORKSPACE_CONFIG"
+ },
+ "quantization": {
+  "method": "onnxruntime.quantization.quantize_dynamic",
+  "weight_type": "QInt8",
+  "per_channel": false,
+  "reduce_range": false,
+  "attempts": [
+   {
+    "per_channel": false,
+    "bytes": 70669657,
+    "min_agreement": 0.992
+   }
+  ],
+  "decision_agreement_vs_torch": {
+   "val": {
+    "needs": 0.992,
+    "biz": 0.9957,
+    "bt": 0.9926,
+    "gst": 0.9988,
+    "udyam": 1.0,
+    "city": 0.9985
+   },
+   "test": {
+    "needs": 0.9904,
+    "biz": 0.9968,
+    "bt": 0.9908,
+    "gst": 0.9996,
+    "udyam": 0.9982,
+    "city": 0.9989
+   }
+  },
+  "exporter": "torchscript",
+  "opset": 17,
+  "fp32_vs_torch_max_abs_diff": {
+   "needs": 2.956390380859375e-05,
+   "biz": 2.09808349609375e-05,
+   "bt": 2.2411346435546875e-05,
+   "gst": 2.288818359375e-05,
+   "udyam": 1.71661376953125e-05,
+   "city": 1.52587890625e-05
+  }
+ },
+ "export_checks": {
+  "fp32_vs_torch_n": 200,
+  "restricted_tokenizer_identical_ids_val_test": 1.0,
+  "agreement_gate": 0.98,
+  "agreement_pass": true,
+  "app_venv_load": {
+   "python": ".venv/bin/python",
+   "onnxruntime": "1.31.1",
+   "inputs": [
+    "input_ids",
+    "attention_mask"
+   ],
+   "outputs": {
+    "needs": [
+     2,
+     20
+    ],
+    "biz": [
+     2,
+     1
+    ],
+    "bt": [
+     2,
+     42
+    ],
+    "gst": [
+     2,
+     3
+    ],
+    "udyam": [
+     2,
+     3
+    ],
+    "city": [
+     2,
+     41
+    ]
+   }
+  }
+ },
+ "files": {
+  "model.onnx": {
+   "bytes": 70669657,
+   "sha256": "ddb708caa610047e77fa2aa909acdfdf80ab7c1015aa9ac2016fb61156a446a2"
+  },
+  "tokenizer.json": {
+   "bytes": 4921332,
+   "sha256": "1afae92b4a4db809eb945709c24f4fa53209472e497219a3297656d71c0e29ed"
+  }
+ },
+ "latency": {
+  "cpu_threads": 1,
+  "p50_ms": 7.08,
+  "p95_ms": 12.51,
+  "mean_ms": 7.4,
+  "max_ms": 16.08,
+  "n": 300,
+  "load_ms": 380.8,
+  "onnxruntime": "1.31.1",
+  "cpu_model": "AMD Ryzen 7 6800H with Radeon Graphics",
+  "includes": "tokenisation + one batch-1 inference",
+  "runner": ".venv/bin/python",
+  "rss_detail_mb": {
+   "start": {
+    "VmHWM": 12.42578125,
+    "VmRSS": 12.42578125
+   },
+   "after_imports": {
+    "VmHWM": 49.64453125,
+    "VmRSS": 49.64453125
+   },
+   "after_load": {
+    "VmHWM": 262.234375,
+    "VmRSS": 257.99609375
+   },
+   "after_warmup": {
+    "VmHWM": 262.234375,
+    "VmRSS": 259.890625
+   },
+   "after_bench": {
+    "VmHWM": 263.3046875,
+    "VmRSS": 263.3046875
+   }
+  }
+ },
+ "rss_mb": 258.0,
+ "dpdp": "Trained only on synthetic, hand-written template text generated by scripts/build_nlu_dataset.py (no teacher paraphrases in this build). No customer messages, KYC documents, registry rows, lead records or other personal data (PII) were used for training, calibration or evaluation.",
+ "vocabulary": {
+  "restricted": true,
+  "kept_pieces": 126439,
+  "base_pieces": 250002,
+  "unicode_blocks": [
+   "Basic Latin",
+   "Latin-1 Supplement",
+   "Devanagari",
+   "Bengali",
+   "Gurmukhi",
+   "Gujarati",
+   "Tamil",
+   "Telugu",
+   "Kannada",
+   "Malayalam",
+   "Vedic Extensions",
+   "Devanagari Extended",
+   "General Punctuation (incl. ZWJ/ZWNJ)",
+   "Currency Symbols (incl. Rupee)",
+   "Letterlike Symbols",
+   "Arrows",
+   "Block Elements (incl. SentencePiece U+2581)",
+   "Misc Symbols + Dingbats",
+   "Emoji",
+   "Variation Selectors"
+  ],
+  "why": "the full 250k-piece Unigram tokenizer alone costs ~290 MB RSS; the restricted one keeps every piece made of Latin, Indic-script, punctuation, symbol and emoji characters, so in-script text tokenises identically (word embeddings sliced to the kept ids)",
+  "identical_ids_val_test": 1.0
+ },
+ "artifact_mb": 75.6
+}

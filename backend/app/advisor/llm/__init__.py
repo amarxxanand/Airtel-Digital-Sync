@@ -35,6 +35,10 @@ def _build(name: str) -> BaseProvider:
         from app.advisor.llm.gemini import GeminiProvider
 
         return GeminiProvider()
+    if name == "local_nlu":
+        from app.advisor.llm.local_nlu import LocalNluProvider
+
+        return LocalNluProvider()
     from app.advisor.llm.none import NoneProvider
 
     return NoneProvider()

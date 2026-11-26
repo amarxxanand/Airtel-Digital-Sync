@@ -18,6 +18,15 @@ def languages() -> list[dict]:
     return [{"code": k, **v} for k, v in LANGUAGES.items()]
 
 
+@router.get("/benchmark")
+def benchmark(detail: str = "summary") -> dict:
+    """Advisor NLU benchmark (slot extraction per provider and language); detail=summary|cases. Never fails."""
+    try:
+        return service.benchmark(detail)
+    except Exception as exc:  # pragma: no cover - service.benchmark never raises
+        return {"available": False, "error": type(exc).__name__}
+
+
 @router.post("/sessions", response_model=AdvisorTurn)
 def create_session(body: SessionCreateIn, db: Session = Depends(get_db)) -> AdvisorTurn:
     return service.start_session(db, language=body.language, channel=body.channel, partner_code=body.partner_code,

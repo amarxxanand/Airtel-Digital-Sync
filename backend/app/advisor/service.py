@@ -235,3 +235,50 @@ def explain(product_id: str, language: str) -> tuple[str, bool]:
             if used:
                 return out, True
     return text, False
+
+
+# --- advisor NLU benchmark (scripts/eval_advisor_nlu.py) ------------------------------------
+BENCHMARK_SOURCES = (("var", "ml/advisor_eval.json"), ("data", "ground_truth/advisor_eval.json"))
+
+
+def benchmark(detail: str = "summary") -> dict[str, Any]:
+    """The latest advisor NLU benchmark report: var/ml/advisor_eval.json (a local run), else the committed snapshot
+    data/ground_truth/advisor_eval.json. detail=summary drops the per-case rows; detail=cases keeps them.
+    Always carries ``active`` (the configured provider's status) and never raises."""
+    import json
+
+    from app.advisor.llm import provider_status
+    from app.core.config import get_settings
+
+    try:
+        active = provider_status()
+    except Exception as exc:  # pragma: no cover - provider_status never raises; belt and braces
+        active = {"available": False, "last_error": type(exc).__name__}
+    try:
+        s = get_settings()
+        roots = {"var": s.var_dir, "data": s.data_dir}
+        errors: list[str] = []
+        for root, rel in BENCHMARK_SOURCES:
+            path = roots[root] / rel
+            if not path.is_file():
+                continue
+            try:
+                report = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError) as exc:
+                errors.append(f"{root}/{rel}: {type(exc).__name__}")
+                continue
+            if not isinstance(report, dict):
+                errors.append(f"{root}/{rel}: not an object")
+                continue
+            if detail != "cases":
+                report.pop("cases", None)
+            report.update({"available": True, "source": f"{root}/{rel}", "detail": "cases" if detail == "cases"
+                           else "summary", "active": active})
+            return report
+        out: dict[str, Any] = {"available": False, "active": active}
+        if errors:
+            out["error"] = "; ".join(errors)
+        return out
+    except Exception as exc:  # never fail the judge console
+        log.warning("advisor benchmark unavailable: %s", type(exc).__name__)
+        return {"available": False, "active": active, "error": type(exc).__name__}

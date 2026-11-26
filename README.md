@@ -6,14 +6,14 @@ Udyam Digital is a working prototype of a digital-first acquisition and onboardi
 
 | Brief | What is built | Where |
 |---|---|---|
-| **Advisor** (GenAI assistant, plain-language reasons) | Dialog state machine with LLM slot extraction and phrasing in 10 languages (EN, HI, MR, GU, TA, TE, KN, BN, PA, ML), voice input and read-aloud, deterministic recommender so the LLM can never pick an ineligible product; fibre check by pincode before the quote (5G AirFiber where fibre isn't available) and today's spend vs the bundle | `backend/app/advisor`, `backend/app/catalogue`, `/advisor/` |
+| **Advisor** (GenAI assistant, plain-language reasons) | Dialog state machine with LLM slot extraction (or the on-host fine-tuned `local_nlu` encoder, no external API) and phrasing in 10 languages (EN, HI, MR, GU, TA, TE, KN, BN, PA, ML), voice input and read-aloud, deterministic recommender so the LLM can never pick an ineligible product; fibre check by pincode before the quote (5G AirFiber where fibre isn't available) and today's spend vs the bundle | `backend/app/advisor`, `backend/app/catalogue`, `/advisor/` |
 | **Quote and checkout** (single price, toggles) | Live repricing with add-on toggles and contract length, GST breakdown, dependency and eligibility rules, 1-page PDF with QR in all 10 languages (vendored Noto fonts, HarfBuzz shaping), read-only share link | `backend/app/quote`, `/quote/`, `/q/` |
 | **Smart KYC** (extraction, validation, mocked lookups, consent) | Versioned consent notice in 10 languages, preprocessing (blur gate, deskew), Tesseract OCR, parsers, validators, GSTIN/Udyam registry lookups, cross-document checks, decision with remediation. Matches **12/12** adjudicated K01-K12 specimens at about 1 s each | `backend/app/kyc`, `/kyc/` |
 | **Tracker** | Milestones, SLA-based ETA, install slot with reschedule, simulated WhatsApp Cloud API and DLT SMS notifications | `backend/app/orders`, `/track/` |
 | Stretch: **voice / WhatsApp front end** | Browser speech input and output; WhatsApp Business simulator emitting Cloud-API-shaped text, button, list and document messages | `backend/app/whatsapp`, `/whatsapp/` |
 | Stretch: **back-office view for leads the advisor could not close** | Partner portal with dashboard, ranked triage queue, lead detail, referral link and QR, attribution and retention-linked commissions (half on activation, half after 6 months) | `backend/app/partner`, `/partner/` |
 | Stretch: **propensity score** | Logistic regression on the 5,000 historical leads (7 features, ROC-AUC 0.73, top-10% lift 2.4x in 5-fold CV), with model card and explanations | `backend/app/ml`, `GET /api/v1/leads/model-card` |
-| Judge tooling | Console with health, K01-K12 benchmark, sample multilingual prompts, order simulator | `/demo/` |
+| Judge tooling | Console with health, K01-K12 benchmark, advisor NLU benchmark (145 labelled messages, provider ablation), sample multilingual prompts, order simulator | `/demo/` |
 
 The five key questions of the case are answered with data in the business case deck (`deliverables/business_case/`); the funnel facts it uses come from `data/ground_truth/leads_insights.json` (7.36% lead-to-activation, 17.6 days, 3.0 follow-up calls, blended CAC INR 15,053).
 
@@ -60,6 +60,7 @@ Without `make`: `cd backend && .venv/bin/uvicorn app.main:app --reload --port 80
 | `bedrock` | Claude through Amazon Bedrock using the AWS credentials / instance role (`UDYAM_BEDROCK_MODEL`, `UDYAM_AWS_REGION`) |
 | `anthropic` | Claude through the Anthropic API (`ANTHROPIC_API_KEY`, `UDYAM_ANTHROPIC_MODEL`) |
 | `gemini` | Gemini Flash through the Google AI Studio free tier (`UDYAM_GEMINI_API_KEY` or `GEMINI_API_KEY`; `UDYAM_GEMINI_MODEL`, default `gemini-3.5-flash-lite`, the low-cost Gemini 3 model; `gemini-3.6-flash` is the stronger alternative; `UDYAM_GEMINI_THINKING_LEVEL`, default `minimal`, becomes `low` on models that reject it). The free tier caps requests per minute and per day; when Google refuses, the advisor rests the LLM for a minute and uses templates. Google may use free-tier prompts to improve its products, so use a paid key for real customer data |
+| `local_nlu` | Fine-tuned multilingual encoder (INT8 ONNX, 71 MB) on the host CPU: fills slot gaps only, never writes text (the 10-language templates are used), no network, no key. Build it with `make nlu-setup nlu-dataset nlu-train`; see [On-host multilingual NLU](#on-host-multilingual-nlu-local_nlu) |
 | `none` | Deterministic templates, zero cost. Same bundles and prices; wording is less natural |
 
 If the provider is down or returns invalid output, the advisor falls back to the template path automatically. Check `GET /api/v1/health` for the active provider and OCR engine.
@@ -106,15 +107,79 @@ These are list-price estimates for planning, not a quote; check the AWS pricing 
 
 **Bedrock model access:** before using `bedrock`, enable access to the Claude model in the Bedrock console for the deployment region (Model access), and make sure `UDYAM_BEDROCK_MODEL` / the `BedrockModel` stack parameter matches a model id available there. The instance role already allows `bedrock-mantle:CreateInference` (the Messages-API endpoint used by `AnthropicBedrockMantle`) and `bedrock:InvokeModel`. Check that your AWS promotional credits cover third-party models on Bedrock; if not, use `none` (zero cost) or the Anthropic API.
 
+## On-host multilingual NLU (`local_nlu`)
+
+The advisor used to call a hosted LLM (Gemini/Claude) to fill the slots its regex extractor missed. `local_nlu`
+replaces that with a fine-tuned `multilingual-e5-small` encoder exported to INT8 ONNX. It runs on the t3.small CPU
+next to Tesseract, with no API key, no network call and no customer text leaving the host. It only fills gaps
+(business type or "not a business", GSTIN/Udyam status, needs; city is opt-in). The deterministic extractor still
+wins every slot it finds; eligibility, the recommender, pricing and KYC are untouched. The model was trained only on
+synthetic, hand-written template text in 10 languages + Hinglish, with no customer messages, KYC data or PII (DPDP).
+Details, reproducible build and model card: [`docs/nlu/`](docs/nlu/README.md).
+
+**Benchmark.** 145 hand-labelled owner messages (`backend/tests/fixtures/advisor_nlu_eval.json`): 13–14 per language
+(en, hi, Hinglish, mr, gu, pa, bn, ta, te, kn, ml), including the 29 advisor scenarios, unseen business slang, needs
+said without keywords, speech-to-text noise, and 35% abstention cases (mic checks, off-topic chatter, messages that
+never mention GST/Udyam/needs). Each message runs through the production turn path (small-talk filter, deterministic
+extraction, provider gap fill, `nlu.merge`); bundle parity feeds the extracted profile into the real recommender and
+compares it with the bundle for the gold profile. `make advisor-eval ARGS="--providers none,local_nlu,ollama,gemini --cache"`
+
+| Provider | Slot micro-F1 | Slot F1 on phrasing the rules miss (79 cases) | Bundle parity | Chatter rejected | Hallucinated GST / Udyam / needs added by the model | Wrong cities added | p95 latency |
+|---|---|---|---|---|---|---|---|
+| `none` (rules only) | 0.778 | 0.558 | 75.9% | 95.8% | – | – | 3 ms per turn |
+| **`local_nlu`** (shipped defaults) | **0.824** | **0.668** | **82.1%** | **100%** | **0 / 0 / 0** | 0 (city fills off) | **10.6 ms** per call, 1 CPU thread |
+| `local_nlu` with `UDYAM_LOCAL_NLU_CITY=on` | 0.837 | 0.700 | 82.1% | 100% | 0 / 0 / 0 | 3 (of 14 filled) | 9.8 ms |
+| `ollama` qwen2.5:3b | 0.794 | 0.630 | 77.2% | 83.3% | 0 / 0 / 0 | 11 (of 27 filled) | 2,247 ms per call on an RTX 3060 GPU |
+| `gemini` | not measured: no API key on the build machine (run the command above with `GEMINI_API_KEY` set) | | | | | | |
+
+End-to-end unstated-slot hallucination (GST 3.1%, Udyam 0%, needs 4.2%) is the same for every provider: it comes from
+the deterministic extractor (e.g. "my CA handles the GST work" read as having a GSTIN), which always wins the merge.
+
+Bundle parity by language, `none` -> `local_nlu`: en 92.9% -> 78.6%, hi 74.1% -> 81.5%, mr 76.9% -> 84.6%,
+gu 76.9% -> 92.3%, pa 84.6% -> 76.9%, bn 69.2% -> 84.6%, ta 69.2% -> 76.9%, te 61.5% -> 84.6%, kn 76.9% -> 84.6%,
+ml 76.9% -> 76.9%. Gates met: slot F1 on unseen phrasing and overall bundle parity beat `none`; model-added
+hallucination 0% (budget 1%); chatter rejection 100%; p95 <= 200 ms; artifact <= 350 MB. Gate **not** met: parity
+>= `none` in every language. Overall 14 cases gain a correct bundle and 5 lose one (net: English -2, Punjabi -1,
+Malayalam 0). Four losses are a count of unfamiliar nouns read as a chain ("cloud kitchen, 6 guys", "car garage,
+3 mechanics", "homestay, 5 rooms", "20-25 people and 2 godowns"); one is a tractor-parts showroom filed as
+manufacturing. In each, `none` found no business type at all and its default (a single micro business) happened to
+be right. The benchmark guided
+four rounds of training-data fixes, so it is a development set; see [`docs/nlu/`](docs/nlu/README.md).
+
+**Footprint** (Docker image, `--cpus=2 --memory=2g`, the t3.small shape): model + tokenizer add 269 MB RSS, the
+provider answers in p50 5.5 ms / p95 9.1 ms, and the container peaks at 701 MB while the K01–K12 KYC benchmark (12/12)
+and 4 parallel advisor conversations run at once (budget 1.4 GB). Starved to 0.4 CPU (a t3.small out of burst
+credits) the provider still answers in p95 67 ms. The image grows from 1.12 GB to 1.26 GB and ships no torch.
+
+**Switching the live AWS host:** build the model locally (`make nlu-train`), then
+`infra/aws/udyam-aws.sh release` (the image is built from your working tree, so it includes
+`backend/var/ml/nlu_onnx`) and `infra/aws/udyam-aws.sh set-llm local_nlu`. `GET /api/v1/health` then shows
+`"llm": {"provider": "local_nlu", "available": true}`. Settings: `UDYAM_LOCAL_NLU_DIR` (the image sets
+`/app/models/nlu_onnx`), `UDYAM_LOCAL_NLU_THREADS` (default 1, keeps a vCPU free for Tesseract),
+`UDYAM_LOCAL_NLU_CITY` (default off), `UDYAM_ADVISOR_TRUST_NEEDS` (auto: trust the model's needs when its card passed
+the precision gate).
+
+Deterministic-extractor issues the benchmark exposed and that are **not** fixed here (they would change provider
+`none`): native-script "not yet / pending / will apply" GST answers read as *yes* in several languages; Kannada
+"ಚೆನ್ನಾಗಿ" ("well") matched as Chennai; native-script Navi Mumbai resolved to Mumbai; Tamil "laptop" read as a lab.
+Fixed (with tests): Indic business replies were mangled ("ಆಪ್ಟಿಕಲ್ ಶಾಪ್" became "ಆಪ ಟ ಕಲ ಶ ಪ"); "ek minute" was
+taken as a staff count of 1; native-script mic checks became the business type; GST/Udyam evidence checks missed
+spaced, dotted and Punjabi spellings.
+
 ## Testing
 
 ```bash
 cd backend && .venv/bin/python -m pytest -q -p no:cacheprovider     # or: make test
-# last run: 375 tests, all passing
+# last run: 1,273 tests, all passing
 cd backend && .venv/bin/python -m scripts.run_kyc_benchmark          # or: make kyc-benchmark
 # K01-K12: 12/12 decisions match our own adjudicated expected results (the judges hold the official key) (about 1 s per application)
+cd backend && .venv/bin/python -m scripts.eval_advisor_nlu --providers none --check   # or: make advisor-eval
+# advisor NLU benchmark; --check fails if the rules-only extractor regresses below the published snapshot
 cd frontend && npm run typecheck
 ```
+
+CI (`.github/workflows/ci.yml` at the repository root) runs the backend tests, the KYC benchmark, the NLU parity check,
+the frontend typecheck and build, and a Docker build with a health check.
 
 **Real-browser end-to-end test** (puppeteer-core driving the system Chrome): build the static
 export, serve it from FastAPI on :8080, then run the whole journey (Hindi advisor -> quote with

@@ -47,6 +47,9 @@ CRITICAL = ("business_type", "employee_count", "city", "has_gstin")
 EMP_CONFIRM_AT = 100
 # Large hosted models: trusted to rephrase replies and to infer needs. Local 3B models are not.
 HOSTED_PROVIDERS = ("anthropic", "bedrock", "gemini")
+# On-host encoders: extract slots only (no text generation). Trusted for needs only when the model card says the
+# model passed the needs-precision gate on held-out data (LocalNluProvider.trusts_needs).
+ENCODER_PROVIDERS = ("local_nlu",)
 
 NEED_PRODUCTS: dict[str, tuple[str, ...]] = {
     "upi_pos": ("P19",), "cctv": ("P23",), "whatsapp": ("P15",), "email": ("P16",), "backup": ("P17",),
@@ -101,15 +104,88 @@ _EXTRA_REFS: dict[str, tuple[str, ...]] = {
 }
 
 
+def _mode(env_var: str, setting: str) -> str:
+    """'on' | 'off' | 'auto' from an environment variable (read live, so it can be flipped without a restart and in
+    tests), else from the setting."""
+    raw = os.getenv(env_var)
+    if raw is None or not raw.strip():
+        from app.core.config import get_settings
+
+        raw = getattr(get_settings(), setting, "auto")
+    raw = str(raw).strip().lower()
+    if raw in ("off", "0", "false", "no"):
+        return "off"
+    if raw in ("on", "1", "true", "yes"):
+        return "on"
+    return "auto"
+
+
 def _polish_enabled(provider: Any) -> bool:
-    """UDYAM_ADVISOR_POLISH = auto (default: hosted Claude/Gemini only; small local models tend to echo or
-    mangle long replies) | on | off."""
-    mode = os.getenv("UDYAM_ADVISOR_POLISH", "auto").strip().lower()
-    if mode in ("off", "0", "false", "no"):
+    """UDYAM_ADVISOR_POLISH (or the advisor_polish_mode setting) = auto (default: hosted Claude/Gemini only; small
+    local models tend to echo or mangle long replies) | on | off. Encoders (local_nlu) cannot write text, so the
+    10-language templates are always used with them."""
+    name = getattr(provider, "name", "")
+    if name in ENCODER_PROVIDERS:
         return False
-    if mode in ("on", "1", "true", "yes"):
+    mode = _mode("UDYAM_ADVISOR_POLISH", "advisor_polish_mode")
+    if mode != "auto":
+        return mode == "on"
+    return name in HOSTED_PROVIDERS
+
+
+def _trust_needs(provider: Any) -> bool:
+    """Accept needs the model inferred (beyond the keyword matches)? UDYAM_ADVISOR_TRUST_NEEDS (or the
+    advisor_trust_needs setting) = auto | on | off. auto: hosted providers, and a local_nlu model that passed the
+    needs-precision gate. Small local LLMs invent needs, so they are not trusted."""
+    mode = _mode("UDYAM_ADVISOR_TRUST_NEEDS", "advisor_trust_needs")
+    if mode != "auto":
+        return mode == "on"
+    from app.core.config import get_settings
+
+    name = getattr(provider, "name", "")
+    if name in HOSTED_PROVIDERS or get_settings().llm_provider in HOSTED_PROVIDERS:
         return True
-    return getattr(provider, "name", "") in HOSTED_PROVIDERS
+    if name in ENCODER_PROVIDERS:
+        try:
+            return bool(provider.trusts_needs())
+        except Exception:  # an unreadable card is never trusted
+            return False
+    return False
+
+
+def _llm_gap_fill(text: str, det: dict[str, Any], expecting: list[str], provider: Any,
+                  profile: BusinessProfile) -> dict[str, Any] | None:
+    """Ask the provider for slots the deterministic pass left open. None = not asked or failed."""
+    if provider is None or len(text.strip()) < 6:
+        return None
+    # A raw phrase the catalogue does not know (det["_bt_free"]) still counts as a gap: the model decides.
+    gaps = [s for s in (expecting or CRITICAL)
+            if (s not in det or (s == "business_type" and det.get("_bt_free")))
+            and getattr(profile, s, None) in (None, "", [])]
+    if not gaps and det.get("needs"):
+        return None
+    try:
+        if not provider.available():
+            return None
+        return provider.complete_json(nlu.LLM_EXTRACT_SYSTEM, [{"role": "user", "content": text}],
+                                      nlu.LLM_EXTRACT_SCHEMA)
+    except Exception as exc:
+        log.info("LLM extraction fallback: %s", type(exc).__name__)
+        return None
+
+
+def extract_slots(text: str, expecting: list[str] | tuple[str, ...] | None, provider: Any = None,
+                  profile: BusinessProfile | None = None) -> tuple[dict[str, Any], bool]:
+    """One turn's slot extraction -> (slots, llm_used).
+
+    Deterministic extraction first, then the provider fills the gaps, then ``nlu.merge`` (deterministic values
+    win, GST/Udyam booleans need evidence in the text, inferred needs only from trusted providers). The dialog
+    and scripts/eval_advisor_nlu.py both call this, so the benchmark measures exactly the production path.
+    """
+    expecting = list(expecting or [])
+    det = nlu.extract(text, expecting)
+    llm = _llm_gap_fill(text, det, expecting, provider, profile or BusinessProfile())
+    return nlu.merge(det, llm, text=text, trust_llm_needs=_trust_needs(provider)), llm is not None
 
 
 @dataclass
@@ -364,34 +440,10 @@ class Dialog:
             self._advance()
 
     def _extract(self, text: str, expecting: list[str]) -> dict[str, Any]:
-        det = nlu.extract(text, expecting)
-        llm = self._llm_extract(text, det, expecting)
-        # Only hosted models reliably follow "never guess" for needs; 3B local models invent them.
-        from app.core.config import get_settings
-
-        trust_needs = get_settings().llm_provider in HOSTED_PROVIDERS
-        return nlu.merge(det, llm, text=text, trust_llm_needs=trust_needs)
-
-    def _llm_extract(self, text: str, det: dict[str, Any], expecting: list[str]) -> dict[str, Any] | None:
-        prov = self.provider
-        if prov is None or len(text.strip()) < 6:
-            return None
-        # A raw phrase the catalogue does not know (det["_bt_free"]) still counts as a gap: the model decides.
-        gaps = [s for s in (expecting or CRITICAL)
-                if (s not in det or (s == "business_type" and det.get("_bt_free")))
-                and getattr(self.profile, s, None) in (None, "", [])]
-        if not gaps and det.get("needs"):
-            return None
-        try:
-            if not prov.available():
-                return None
-            out = prov.complete_json(nlu.LLM_EXTRACT_SYSTEM, [{"role": "user", "content": text}],
-                                     nlu.LLM_EXTRACT_SCHEMA)
+        slots, used = extract_slots(text, expecting, self.provider, self.profile)
+        if used:
             self.result.llm_used = True
-            return out
-        except Exception as exc:
-            log.info("LLM extraction fallback: %s", type(exc).__name__)
-            return None
+        return slots
 
     def _answer(self, text: str) -> None:
         group = GROUP_OF_STATE.get(self.state)

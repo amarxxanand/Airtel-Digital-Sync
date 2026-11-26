@@ -1,5 +1,6 @@
 **/.git
 **/.venv
+**/.venv-*
 **/__pycache__
 **/*.pyc
 **/.pytest_cache
@@ -7,12 +8,16 @@
 frontend/.next
 frontend/out
 frontend/docs/screenshots
-backend/var
+backend/var/**
+!backend/var/ml/nlu_onnx/model.onnx
+!backend/var/ml/nlu_onnx/tokenizer.json
+!backend/var/ml/nlu_onnx/nlu_model_card.json
 backend/tests
 deliverables
 docs
 infra
 *.md
 !data/**/*.md
+!backend/models/README.md
 .env
 .env.*

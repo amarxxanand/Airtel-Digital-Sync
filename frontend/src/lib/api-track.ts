@@ -31,7 +31,7 @@ export function saveAdminToken(v: string) { try { window.localStorage.setItem(AD
 // ---- judge console ----
 export interface HealthInfo {
   status?: string; version?: string; reference_date?: string; llm_provider?: string; ocr_engine?: string;
-  llm?: { provider?: string; model?: string | null; available?: boolean } | null;
+  llm?: { provider?: string; model?: string | null; available?: boolean; last_latency_ms?: number | null } | null;
   ml?: { loaded?: boolean; available?: boolean; version?: string; roc_auc?: number } | null;
 }
 export interface BenchRow {
@@ -39,10 +39,34 @@ export interface BenchRow {
   pass: boolean; elapsed_ms: number; planted_problem: string; field_mismatches: unknown[];
 }
 export interface Benchmark { total: number; passed: number; decision_accuracy: number; field_accuracy: number; avg_ms: number; rows: BenchRow[] }
+
+// ---- advisor NLU benchmark (GET /advisor/benchmark?detail=summary; only the fields the console reads) ----
+export interface AdvLatency { n?: number; p50?: number | null; p95?: number | null }
+export interface AdvLangRow { cases?: number; slot_micro_f1?: number | null; bundle_parity?: number | null }
+export interface AdvHallRow { rate?: number | null; model_added?: number | null }
+export interface AdvProvider {
+  /** 'ok' when evaluated; 'skipped' (with skip_reason) when the provider was unavailable. */
+  status: string; skip_reason?: string; model?: string | null;
+  slot_micro_f1?: number | null; bundle_parity?: number | null;
+  oov?: { slot_micro_f1?: number | null; bundle_parity?: number | null } | null;
+  hallucination?: Partial<Record<'has_gstin' | 'has_udyam' | 'needs', AdvHallRow>> | null;
+  chatter_rejection?: { n?: number; rate?: number | null } | null;
+  latency_ms?: { turn?: AdvLatency; provider?: AdvLatency } | null;
+  by_lang?: Record<string, AdvLangRow> | null;
+}
+export interface AdvGate { pass: boolean | null; detail?: string }
+export interface AdvisorBenchmark {
+  available: boolean; error?: string; generated_at?: string; source?: string;
+  fixture?: { cases?: number; languages?: Record<string, number> };
+  providers?: Record<string, AdvProvider>;
+  gates?: Record<string, AdvGate>;
+  active?: { provider?: string; available?: boolean; model?: string | null } | null;
+}
 export interface Specimen { applicant_id: string; business_name: string }
 export const demoApi = {
   health: () => get<HealthInfo>('/health'),
   benchmark: () => get<Benchmark>('/kyc/benchmark', undefined, { timeoutMs: 120_000 }),
+  advisorBenchmark: () => get<AdvisorBenchmark>('/advisor/benchmark', { detail: 'summary' }),
   specimens: () => get<{ specimens: Specimen[] }>('/kyc/specimens'),
 };
 

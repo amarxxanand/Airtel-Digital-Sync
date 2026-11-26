@@ -822,20 +822,44 @@ _BT_CHATTER = re.compile(
     r"do|does|did|what|who|how|where|when|why|which|please|pls|plz|ok|okay|yes|no|haan|han|nahi|nahin)\b")
 
 
+# Indic vowel signs and viramas are combining marks, not \w: keep the Indic blocks (minus the dandas) and ZWNJ/ZWJ,
+# or a reply like "ಆಪ್ಟಿಕಲ್ ಶಾಪ್" is cut into "ಆಪ ಟ ಕಲ ಶ ಪ".
+_BT_PUNCT = re.compile("[^\\w\\s&/'\u0900-\u0963\u0966-\u0DFF\u200c\u200d-]")
+
+
+# Native-script chatter that is not a business (mic checks, "one minute"): a question, or voice / hearing /
+# recording / hello / time words. Latin text is screened by _BT_CHATTER.
+_BT_CHATTER_NATIVE = re.compile(
+    "आवाज|सुन|सुनाई|रिकॉर्ड|ऐकू|हेलो|हैलो|मिनट|मिनिट|குரல்|கேக்குதா|கேட்கிறதா|கேட்குதா|ஹலோ|நிமிட|நிமிஷ|"
+    "వినిపి|వినబడ|గొంతు|హలో|నిమిష|ಧ್ವನಿ|ಕೇಳಿಸ|ಹಲೋ|ನಿಮಿಷ|ശബ്ദം|കേൾക്കു|ഹലോ|മിനിറ്റ|শোনা|শুনতে|আওয়াজ|"
+    "হ্যালো|মিনিট|અવાજ|સંભળા|હેલો|મિનિટ|ਆਵਾਜ|ਸੁਣ|ਰਿਕਾਰਡ|ਹੈਲੋ|ਮਿੰਟ")
+
+
 def free_business_type(t: str) -> str | None:
     """The business named in free text the catalogue does not know, or None when it is not a business."""
-    raw = re.sub(r"[^\w\s&/'-]", " ", t).strip()
+    raw = _BT_PUNCT.sub(" ", t).strip()
     raw = re.sub(r"\s+", " ", _BT_LEAD_IN.sub("", raw, count=1)).strip(" '")
     if not (2 <= len(raw) <= 60) or len(raw.split()) > 6 or (_is_latin(raw) and _BT_CHATTER.search(raw)):
         return None
+    if not _is_latin(raw) and ("?" in t or _BT_CHATTER_NATIVE.search(t)):
+        return None
     return raw
+
+
+# "One minute, a customer came" / "call me at 5 o'clock": a number with a time unit is never a bare answer (voice
+# owners say "ek minute" all the time; it used to become a staff count of 1).
+_TIME_UNITS = _alt(("minute", "minutes", "min", "mins", "minat", "mint", "second", "seconds", "sec", "secs", "hour",
+                    "hours", "baje", "मिनट", "मिनिट", "मिनिटं", "सेकंड", "घंटा", "घंटे", "तास", "बजे", "वाजता",
+                    "நிமிடம்", "நிமிஷம்", "நிமிடங்கள்", "মিনিট", "সেকেন্ড", "ঘণ্টা", "মিনিটের", "મિનિટ", "કલાક",
+                    "ਮਿੰਟ", "ਘੰਟਾ", "ਘੰਟੇ", "నిమిషం", "నిమిషాలు", "గంట", "ನಿಮಿಷ", "ಗಂಟೆ", "മിനിറ്റ്", "മണിക്കൂർ"))
+_RX_TIME = re.compile(rf"{NUM}\s*{_TIME_UNITS}")
 
 
 def _bare_answers(t: str, out: dict[str, Any], expecting: list[str] | tuple[str, ...]) -> None:
     if not expecting:
         return
-    filler = bool(_FILLER.match(t.strip()))
-    nums = [to_int(n) for n in re.findall(rf"\d+(?:\.\d+)?|{_NUMW_RE}", t)]
+    filler = bool(_FILLER.match(t.strip())) or bool(_RX_TIME.search(t))
+    nums = [to_int(n) for n in re.findall(rf"\d+(?:\.\d+)?|{_NUMW_RE}", _RX_TIME.sub(" ", t))]
     nums = [n for n in nums if n is not None]
     if "pincode" in expecting and "pincode" not in out:
         bare_pin = _RX_PIN_BARE.search(t)
@@ -924,10 +948,16 @@ def sanitize_llm(llm: dict[str, Any] | None) -> dict[str, Any]:
     return out
 
 
+# Evidence that a message talks about GST / Udyam at all; an LLM's yes/no is only accepted with it. Letter groups may
+# be written together, spaced or dotted ("जीएसटी", "जी एस टी", "जी.एस.टी"); Punjabi often writes ਜੀਐੱਸਟੀ with an addak.
+_SEP = "[\\s.\u200c]?"
 _GST_EVIDENCE = re.compile(
-    r"gst|जीएसटी|जी\.एस\.टी|ஜிஎஸ்டி|జీఎస్టీ|ಜಿಎಸ್‌?ಟಿ|জিএসটি|ਜੀ\s?ਐਸ\s?ਟੀ|ജിഎസ്ടി|જીએસટી|tax\s*regist", re.IGNORECASE)
+    rf"gst|जी{_SEP}एस{_SEP}टी|ஜி{_SEP}எஸ்{_SEP}டி|జీ{_SEP}ఎస్{_SEP}టీ|జి{_SEP}ఎస్{_SEP}టి|ಜಿ{_SEP}ಎಸ್{_SEP}ಟಿ|"
+    rf"জি{_SEP}এস{_SEP}টি|ਜੀ{_SEP}ਐੱ?ਸ{_SEP}ਟੀ|ജി{_SEP}എസ്{_SEP}ടി|જી{_SEP}એસ{_SEP}ટી|tax\s*regist", re.IGNORECASE)
 _UDYAM_EVIDENCE = re.compile(
-    r"udyam|udyog|msme|उद्यम|उद्योग|உத்யம்|உத்யோக்|ఉద్యమ్|ఉద్యోగ్|ಉದ್ಯಮ|উদ্যম|ਉਦਯਮ|ഉദ്യം|ઉદ્યમ", re.IGNORECASE)
+    r"udyam|udyog|msme|उद्यम|उद्योग|एमएसएमई|உத்யம்|உத்யோக்|எம்எஸ்எம்இ|ఉద్యమ్|ఉద్యోగ్|ఎంఎస్ఎంఈ|ಉದ್ಯಮ|"
+    r"ಉದ್ಯೋಗ್|ಎಂಎಸ್ಎಂಇ|উদ্যম|উদ্যোগ\s*আধার|এমএসএমই|ਉਦਯਮ|ਉਦਯੋਗ\s*ਆਧਾਰ|ਐਮਐਸਐਮਈ|ഉദ്യം|ഉദ്യോഗ്|എംഎസ്എംഇ|ઉદ્યમ|ઉદ્યોગ\s*આધાર|એમએસએમઈ",
+    re.IGNORECASE)
 
 
 def merge(
