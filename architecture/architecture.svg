@@ -1,0 +1,277 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1056" width="1600" height="1056" font-family="Arimo, Arial, Helvetica, sans-serif">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#667385"/></marker>
+<marker id="ah0" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M10 0L0 5L10 10z" fill="#667385"/></marker>
+</defs>
+<rect width="1600" height="1056" fill="#fbfbfd"/>
+<text x="24" y="36" font-size="26" font-weight="700" fill="#1b2430" text-anchor="start" >Udyam Digital: solution architecture</text>
+<text x="24" y="58" font-size="13.5" font-weight="400" fill="#556070" text-anchor="start" >Accel Business MSME onboarding: discover, quote, KYC, order, track. Deterministic core, generative surface, privacy by design (DPDP Act 2023).</text>
+<text x="24" y="92" font-size="14" font-weight="700" fill="#7c3aed" text-anchor="start" >LLM back-ends (pluggable)</text>
+<text x="24" y="110" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >UDYAM_LLM_PROVIDER = ollama | bedrock | anthropic | none</text>
+<text x="24" y="126" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >Chat text only; KYC documents never sent. Transcripts stored redacted.</text>
+<rect x="540" y="78" width="200" height="52" rx="8" fill="#f1eafd" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="552" y="98" font-size="13.5" font-weight="700" fill="#1b2430" text-anchor="start" >Ollama (local / on-prem)</text>
+<text x="552" y="116" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >qwen2.5:3b, llama3.2:3b on GPU</text>
+<rect x="752" y="78" width="200" height="52" rx="8" fill="#f1eafd" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="764" y="98" font-size="13.5" font-weight="700" fill="#1b2430" text-anchor="start" >Claude on Amazon Bedrock</text>
+<text x="764" y="116" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >IAM instance role, stays in AWS</text>
+<rect x="964" y="78" width="200" height="52" rx="8" fill="#f1eafd" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="976" y="98" font-size="13.5" font-weight="700" fill="#1b2430" text-anchor="start" >Anthropic API</text>
+<text x="976" y="116" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >key in SSM, public internet</text>
+<path d="M640 144H1064" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 4"/>
+<path d="M640 144V132" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<path d="M852 144V132" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<path d="M1064 144V132" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<path d="M1016 206V144" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="24" y="168" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="start" letter-spacing="1.2">CLIENT CHANNELS</text>
+<rect x="24" y="180" width="192" height="100" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.4"/>
+<rect x="24" y="180" width="6" height="100" rx="3" fill="#0f766e"/>
+<text x="40" y="202" font-size="14.5" font-weight="700" fill="#1b2430" text-anchor="start" >Mobile web PWA</text>
+<text x="40" y="222" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Voice in/out, camera upload</text>
+<text x="40" y="239" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >10 languages, mobile first</text>
+<path d="M216 230H240" fill="none" stroke="#0f766e" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="24" y="292" width="192" height="100" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.4"/>
+<rect x="24" y="292" width="6" height="100" rx="3" fill="#0f766e"/>
+<text x="40" y="314" font-size="14.5" font-weight="700" fill="#1b2430" text-anchor="start" >WhatsApp Business bot</text>
+<text x="40" y="334" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Cloud API message shapes</text>
+<text x="40" y="351" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >text, buttons, lists, PDF</text>
+<path d="M216 342H240" fill="none" stroke="#0f766e" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="24" y="404" width="192" height="100" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.4"/>
+<rect x="24" y="404" width="6" height="100" rx="3" fill="#0f766e"/>
+<text x="40" y="426" font-size="14.5" font-weight="700" fill="#1b2430" text-anchor="start" >Partner / field portal</text>
+<text x="40" y="446" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Dashboard, triage queue</text>
+<text x="40" y="463" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >referral link + QR</text>
+<path d="M216 454H240" fill="none" stroke="#0f766e" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="24" y="516" width="192" height="100" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.4"/>
+<rect x="24" y="516" width="6" height="100" rx="3" fill="#0f766e"/>
+<text x="40" y="538" font-size="14.5" font-weight="700" fill="#1b2430" text-anchor="start" >Judge demo console</text>
+<text x="40" y="558" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >K01-K12 benchmark</text>
+<text x="40" y="575" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >model card, funnel insights</text>
+<path d="M216 566H240" fill="none" stroke="#0f766e" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="24" y="640" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >Personas: MSME owner,</text>
+<text x="24" y="656" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >field / channel partner,</text>
+<text x="24" y="672" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >judge. Browser needs HTTPS</text>
+<text x="24" y="688" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >for camera + mic.</text>
+<rect x="240" y="156" width="104" height="570" rx="10" fill="#fdf0e0" stroke="#b45309" stroke-width="1.4"/>
+<text x="292" y="184" font-size="15" font-weight="700" fill="#1b2430" text-anchor="middle" >CloudFront</text>
+<text x="292" y="206" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" >HTTPS / TLS</text>
+<text x="292" y="240" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" >*.cloudfront</text>
+<text x="292" y="257" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" >.net</text>
+<text x="292" y="274" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" ></text>
+<text x="292" y="291" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" >HTTP to HTTPS</text>
+<text x="292" y="308" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" >redirect</text>
+<text x="292" y="325" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" ></text>
+<text x="292" y="342" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" >API: no cache</text>
+<text x="292" y="359" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" >/_next/static:</text>
+<text x="292" y="376" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" >edge cached</text>
+<text x="292" y="393" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" ></text>
+<text x="292" y="410" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" >Origin: EC2 :80</text>
+<text x="292" y="427" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" >only via</text>
+<text x="292" y="444" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" >CloudFront</text>
+<text x="292" y="461" font-size="12" font-weight="400" fill="#556070" text-anchor="middle" >prefix list</text>
+<path d="M344 330H380" fill="none" stroke="#b45309" stroke-width="2.2" marker-end="url(#ah)"/>
+<rect x="380" y="156" width="776" height="570" rx="12" fill="#fff" stroke="#2563eb" stroke-width="1.8"/>
+<text x="396" y="178" font-size="14.5" font-weight="700" fill="#2563eb" text-anchor="start" >EC2 t3.medium, Docker container (non-root), FastAPI + uvicorn</text>
+<text x="396" y="195" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >AWS ap-south-1 (Mumbai) | VPC 10.42.0.0/16 | one image serves API + static site</text>
+<rect x="392" y="210" width="236" height="92" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.4"/>
+<rect x="392" y="210" width="6" height="92" rx="3" fill="#2563eb"/>
+<text x="408" y="232" font-size="15" font-weight="700" fill="#1b2430" text-anchor="start" >Catalogue rules engine</text>
+<text x="408" y="252" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Eligibility: tier, size, GSTIN, deps</text>
+<text x="408" y="269" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Recommender over 25 products</text>
+<text x="408" y="286" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Deterministic: LLM never picks</text>
+<rect x="648" y="210" width="236" height="92" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.4"/>
+<rect x="648" y="210" width="6" height="92" rx="3" fill="#7c3aed"/>
+<text x="664" y="232" font-size="15" font-weight="700" fill="#1b2430" text-anchor="start" >Advisor dialog</text>
+<text x="664" y="252" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >State machine, NLU slot-filling,</text>
+<text x="664" y="269" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >NLG in 10 languages, voice</text>
+<text x="664" y="286" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Transcripts PII-redacted</text>
+<circle cx="880" cy="214" r="13" fill="#c2255c" stroke="#fff" stroke-width="2"/>
+<text x="880" y="219" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" >1</text>
+<rect x="904" y="210" width="236" height="92" rx="8" fill="#fff" stroke="#7c3aed" stroke-width="1.4"/>
+<rect x="904" y="210" width="6" height="92" rx="3" fill="#7c3aed"/>
+<text x="920" y="232" font-size="15" font-weight="700" fill="#1b2430" text-anchor="start" >LLM provider gateway</text>
+<text x="920" y="252" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Slots + phrasing only; invalid</text>
+<text x="920" y="269" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >output falls to template path</text>
+<text x="920" y="286" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Same facts with no LLM at all</text>
+<path d="M648 256H628" fill="none" stroke="#8793a3" stroke-width="1.4" marker-end="url(#ah)" marker-start="url(#ah0)"/>
+<path d="M884 256H904" fill="none" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<rect x="392" y="322" width="236" height="86" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.4"/>
+<rect x="392" y="322" width="6" height="86" rx="3" fill="#2563eb"/>
+<text x="408" y="344" font-size="15" font-weight="700" fill="#1b2430" text-anchor="start" >Quote &amp; PDF</text>
+<text x="408" y="364" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >One monthly price, add-on toggles</text>
+<text x="408" y="381" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >GST breakdown, PDF, share link + QR</text>
+<circle cx="624" cy="326" r="13" fill="#c2255c" stroke="#fff" stroke-width="2"/>
+<text x="624" y="331" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" >2</text>
+<path d="M510 302V322" fill="none" stroke="#8793a3" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="648" y="322" width="492" height="86" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.4"/>
+<rect x="648" y="322" width="6" height="86" rx="3" fill="#2563eb"/>
+<text x="664" y="344" font-size="15" font-weight="700" fill="#1b2430" text-anchor="start" >ML propensity + partner triage</text>
+<text x="664" y="364" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Logistic regression, 7 features: ROC-AUC 0.73, top-10% lift 2.4x (5-fold CV)</text>
+<text x="664" y="381" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Ranked recovery queue by partner / segment / city; attribution + commissions</text>
+<circle cx="1136" cy="326" r="13" fill="#c2255c" stroke="#fff" stroke-width="2"/>
+<text x="1136" y="331" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" >5</text>
+<rect x="372" y="424" width="1218" height="246" rx="14" fill="#fdeef4" fill-opacity="0.55" stroke="#c2255c" stroke-width="2.2" stroke-dasharray="10 6"/>
+<text x="560" y="442" font-size="12" font-weight="700" fill="#c2255c" text-anchor="start" letter-spacing="1">DPDP BOUNDARY: personal data zone</text>
+<text x="1576" y="442" font-size="12" font-weight="400" fill="#c2255c" text-anchor="end" >consent first, masked everywhere, erased on withdrawal</text>
+<rect x="392" y="454" width="236" height="97" rx="8" fill="#fff" stroke="#15803d" stroke-width="1.4"/>
+<rect x="392" y="454" width="6" height="97" rx="3" fill="#15803d"/>
+<text x="408" y="476" font-size="15" font-weight="700" fill="#1b2430" text-anchor="start" >Consent &amp; privacy service</text>
+<text x="408" y="496" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Notice 2026-07-01.v1, 10 languages</text>
+<text x="408" y="513" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Ledger: purposes, time, hashed IP/UA</text>
+<text x="408" y="530" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Masking, log redaction, Fernet</text>
+<path d="M452 408V454" fill="none" stroke="#8793a3" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="392" y="561" width="236" height="97" rx="8" fill="#fff" stroke="#2563eb" stroke-width="1.4"/>
+<rect x="392" y="561" width="6" height="97" rx="3" fill="#2563eb"/>
+<text x="408" y="583" font-size="15" font-weight="700" fill="#1b2430" text-anchor="start" >Orders + tracker</text>
+<text x="408" y="603" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Milestones, SLA ETA, reschedule</text>
+<text x="408" y="620" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Notification simulator: WhatsApp</text>
+<text x="408" y="637" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Cloud API + DLT SMS shapes</text>
+<circle cx="624" cy="565" r="13" fill="#c2255c" stroke="#fff" stroke-width="2"/>
+<text x="624" y="570" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" >4</text>
+<rect x="648" y="454" width="492" height="204" rx="8" fill="#fff" stroke="#15803d" stroke-width="1.4"/><rect x="648" y="454" width="6" height="204" rx="3" fill="#15803d"/>
+<text x="664" y="476" font-size="15" font-weight="700" fill="#1b2430" text-anchor="start" >Smart KYC pipeline</text>
+<circle cx="1136" cy="458" r="13" fill="#c2255c" stroke="#fff" stroke-width="2"/>
+<text x="1136" y="463" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" >3</text>
+<rect x="664" y="490" width="100" height="30" rx="6" fill="#e4f5e9" stroke="#15803d" stroke-width="1"/>
+<text x="714.0" y="510" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="middle" >Preprocess</text>
+<path d="M764 505H778" fill="none" stroke="#8793a3" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="778" y="490" width="128" height="30" rx="6" fill="#e4f5e9" stroke="#15803d" stroke-width="1"/>
+<text x="842.0" y="510" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="middle" >OCR (Tesseract)</text>
+<path d="M906 505H920" fill="none" stroke="#8793a3" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="920" y="490" width="86" height="30" rx="6" fill="#e4f5e9" stroke="#15803d" stroke-width="1"/>
+<text x="963.0" y="510" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="middle" >Parsers</text>
+<path d="M1006 505H1020" fill="none" stroke="#8793a3" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="1020" y="490" width="102" height="30" rx="6" fill="#e4f5e9" stroke="#15803d" stroke-width="1"/>
+<text x="1071.0" y="510" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="middle" >Validators</text>
+<path d="M1071 520V527H694V534" fill="none" stroke="#8793a3" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="664" y="534" width="130" height="30" rx="6" fill="#e4f5e9" stroke="#15803d" stroke-width="1"/>
+<text x="729.0" y="554" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="middle" >Registry lookups</text>
+<path d="M794 549H808" fill="none" stroke="#8793a3" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="808" y="534" width="106" height="30" rx="6" fill="#e4f5e9" stroke="#15803d" stroke-width="1"/>
+<text x="861.0" y="554" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="middle" >Cross-checks</text>
+<path d="M914 549H928" fill="none" stroke="#8793a3" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="928" y="534" width="86" height="30" rx="6" fill="#15803d" stroke="#15803d" stroke-width="1"/>
+<text x="971.0" y="554" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle" >Decision</text>
+<text x="664" y="582" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Blur gate, deskew, positional GSTIN repair, checksum-guided search</text>
+<text x="664" y="598" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >GST vs Udyam vs ID vs bill cross-checks against the mock registries</text>
+<text x="664" y="614" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Outcomes: approved, re-upload, manual review, rejected</text>
+<text x="664" y="630" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >12/12 K01-K12 specimens correct, about 1 s per application</text>
+<text x="664" y="646" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Images in memory; encrypted copy only if reviewed; never sent to an LLM</text>
+<path d="M628 500H648" fill="none" stroke="#8793a3" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M648 609H628" fill="none" stroke="#8793a3" stroke-width="1.4" marker-end="url(#ah)"/>
+<rect x="392" y="684" width="752" height="30" rx="6" fill="#e8f0fe" stroke="#2563eb" stroke-width="1"/>
+<text x="768" y="704" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="middle" >Static Next.js 14 export served by FastAPI: / advisor quote kyc track partner whatsapp demo privacy</text>
+<text x="1188" y="168" font-size="11.5" font-weight="700" fill="#b7791f" text-anchor="start" letter-spacing="1">DATA LAYER (in container, SQLAlchemy / pandas)</text>
+<rect x="1188" y="180" width="392" height="52" rx="8" fill="#fff" stroke="#b7791f" stroke-width="1.4"/>
+<rect x="1188" y="180" width="6" height="52" rx="3" fill="#b7791f"/>
+<text x="1204" y="202" font-size="14.5" font-weight="700" fill="#1b2430" text-anchor="start" >Product catalogue: 25</text>
+<text x="1204" y="220" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >price ranges, eligibility rules, dependencies</text>
+<rect x="1188" y="242" width="392" height="70" rx="8" fill="#fff" stroke="#b7791f" stroke-width="1.4"/>
+<rect x="1188" y="242" width="6" height="70" rx="3" fill="#b7791f"/>
+<text x="1204" y="264" font-size="14.5" font-weight="700" fill="#1b2430" text-anchor="start" >Mock registries (read-only)</text>
+<text x="1204" y="284" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >GSTIN registry: 3,534 records (Active / Cancelled)</text>
+<text x="1204" y="301" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >Udyam registry: 2,723 records</text>
+<rect x="1188" y="322" width="392" height="70" rx="8" fill="#fff" stroke="#b7791f" stroke-width="1.4"/>
+<rect x="1188" y="322" width="6" height="70" rx="3" fill="#b7791f"/>
+<text x="1204" y="344" font-size="14.5" font-weight="700" fill="#1b2430" text-anchor="start" >Lead history: 5,000</text>
+<text x="1204" y="364" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >propensity training, triage queue, funnel insights</text>
+<text x="1204" y="381" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >synthetic; reference date 2026-07-15</text>
+<rect x="1188" y="454" width="392" height="138" rx="8" fill="#fff" stroke="#b7791f" stroke-width="1.4"/>
+<rect x="1188" y="454" width="6" height="138" rx="3" fill="#b7791f"/>
+<text x="1204" y="476" font-size="14.5" font-weight="700" fill="#1b2430" text-anchor="start" >SQLite on encrypted EBS (gp3)</text>
+<text x="1204" y="496" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >Journeys + events, quotes, orders + milestones</text>
+<text x="1204" y="512" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >KYC applications: masked display fields,</text>
+<text x="1204" y="528" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >  identifiers Fernet-encrypted (AES + HMAC)</text>
+<text x="1204" y="544" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >Consent ledger: version, language, purposes,</text>
+<text x="1204" y="560" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >  time, salted-hash IP + user agent</text>
+<text x="1204" y="576" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >Audit log (no raw identifiers)</text>
+<rect x="1188" y="600" width="392" height="48" rx="8" fill="#fff" stroke="#b7791f" stroke-width="1.4"/>
+<rect x="1188" y="600" width="6" height="48" rx="3" fill="#b7791f"/>
+<text x="1204" y="622" font-size="14" font-weight="700" fill="#1b2430" text-anchor="start" >Encrypted manual-review doc store</text>
+<text x="1204" y="636" font-size="11.5" font-weight="400" fill="#556070" text-anchor="start" >Fernet files, purge_after = 30 days, erased on withdrawal</text>
+<path d="M1156 241H1166M1166 206V277" fill="none" stroke="#8793a3" stroke-width="1.6"/>
+<path d="M1166 206H1188" fill="none" stroke="#8793a3" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1166 277H1188" fill="none" stroke="#8793a3" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1140 357H1188" fill="none" stroke="#8793a3" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1140 504H1188" fill="none" stroke="#8793a3" stroke-width="1.4" marker-end="url(#ah)" marker-start="url(#ah0)"/>
+<path d="M1140 626H1188" fill="none" stroke="#8793a3" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1140 468H1178V292H1188" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="1166" y="460" font-size="10" font-weight="400" fill="#1b2430" text-anchor="start" ></text>
+<text x="24" y="752" font-size="11.5" font-weight="700" fill="#475569" text-anchor="start" letter-spacing="1.2">AWS SECURITY + OPERATIONS CONTROLS</text>
+<rect x="24" y="764" width="247" height="86" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<rect x="24" y="764" width="6" height="86" rx="3" fill="#475569"/>
+<text x="40" y="786" font-size="14" font-weight="700" fill="#1b2430" text-anchor="start" >SSM Parameter Store</text>
+<text x="40" y="806" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >SecureString secrets: admin</text>
+<text x="40" y="822" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >token, PII salt, Fernet key,</text>
+<text x="40" y="838" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >API key; no secrets in image</text>
+<rect x="283" y="764" width="247" height="86" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<rect x="283" y="764" width="6" height="86" rx="3" fill="#475569"/>
+<text x="299" y="786" font-size="14" font-weight="700" fill="#1b2430" text-anchor="start" >IAM instance role</text>
+<text x="299" y="806" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >Least privilege: bedrock invoke,</text>
+<text x="299" y="822" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >ssm:GetParameter /udyam/*,</text>
+<text x="299" y="838" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >ECR read-only</text>
+<rect x="542" y="764" width="247" height="86" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<rect x="542" y="764" width="6" height="86" rx="3" fill="#475569"/>
+<text x="558" y="786" font-size="14" font-weight="700" fill="#1b2430" text-anchor="start" >IMDSv2 required</text>
+<text x="558" y="806" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >HttpTokens: required;</text>
+<text x="558" y="822" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >hop limit 2 so the container</text>
+<text x="558" y="838" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >gets role credentials only</text>
+<rect x="801" y="764" width="247" height="86" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<rect x="801" y="764" width="6" height="86" rx="3" fill="#475569"/>
+<text x="817" y="786" font-size="14" font-weight="700" fill="#1b2430" text-anchor="start" >Network: no SSH</text>
+<text x="817" y="806" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >Security group: :80 from the</text>
+<text x="817" y="822" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >CloudFront prefix list only;</text>
+<text x="817" y="838" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >ops via SSM Session Manager</text>
+<rect x="1060" y="764" width="247" height="86" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<rect x="1060" y="764" width="6" height="86" rx="3" fill="#475569"/>
+<text x="1076" y="786" font-size="14" font-weight="700" fill="#1b2430" text-anchor="start" >Encrypted storage</text>
+<text x="1076" y="806" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >EBS gp3 20 GB, Encrypted:true;</text>
+<text x="1076" y="822" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >ECR scan on push;</text>
+<text x="1076" y="838" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >image keeps last 5 tags</text>
+<rect x="1319" y="764" width="247" height="86" rx="8" fill="#fff" stroke="#475569" stroke-width="1.4"/>
+<rect x="1319" y="764" width="6" height="86" rx="3" fill="#475569"/>
+<text x="1335" y="786" font-size="14" font-weight="700" fill="#1b2430" text-anchor="start" >Cost guardrails</text>
+<text x="1335" y="806" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >AWS Budgets alerts 50/80/100%</text>
+<text x="1335" y="822" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >about USD 38 per month;</text>
+<text x="1335" y="838" font-size="12" font-weight="400" fill="#556070" text-anchor="start" >pause / resume script</text>
+<text x="24" y="878" font-size="11.5" font-weight="700" fill="#c2255c" text-anchor="start" letter-spacing="1.2">MAIN DATA FLOWS</text>
+<circle cx="37" cy="898" r="13" fill="#c2255c" stroke="#fff" stroke-width="2"/>
+<text x="37" y="903" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" >1</text>
+<text x="62" y="902" font-size="13.5" font-weight="700" fill="#1b2430" text-anchor="start" >Discovery</text>
+<text x="190" y="902" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Owner chats or speaks (PWA / WhatsApp) -&gt; Advisor extracts slots (LLM or template) -&gt; rules engine recommends a bundle</text>
+<circle cx="37" cy="928" r="13" fill="#c2255c" stroke="#fff" stroke-width="2"/>
+<text x="37" y="933" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" >2</text>
+<text x="62" y="932" font-size="13.5" font-weight="700" fill="#1b2430" text-anchor="start" >Quote</text>
+<text x="190" y="932" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Catalogue prices the cart with toggles -&gt; Quote service stores it, renders PDF + share link + QR</text>
+<circle cx="37" cy="958" r="13" fill="#c2255c" stroke="#fff" stroke-width="2"/>
+<text x="37" y="963" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" >3</text>
+<text x="62" y="962" font-size="13.5" font-weight="700" fill="#1b2430" text-anchor="start" >KYC</text>
+<text x="190" y="962" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Consent notice + ledger -&gt; upload -&gt; pipeline -&gt; GSTIN / Udyam registry lookups -&gt; decision with remediation</text>
+<circle cx="37" cy="988" r="13" fill="#c2255c" stroke="#fff" stroke-width="2"/>
+<text x="37" y="993" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" >4</text>
+<text x="62" y="992" font-size="13.5" font-weight="700" fill="#1b2430" text-anchor="start" >Order / track</text>
+<text x="190" y="992" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Approved KYC + accepted quote create an order -&gt; milestones, SLA ETA, WhatsApp / SMS payloads -&gt; tracker link</text>
+<circle cx="37" cy="1018" r="13" fill="#c2255c" stroke="#fff" stroke-width="2"/>
+<text x="37" y="1023" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" >5</text>
+<text x="62" y="1022" font-size="13.5" font-weight="700" fill="#1b2430" text-anchor="start" >Partner triage</text>
+<text x="190" y="1022" font-size="12.5" font-weight="400" fill="#556070" text-anchor="start" >Drop-offs + leads scored by propensity model -&gt; partner queue (call, WhatsApp, assist) -&gt; attribution</text>
+<text x="1232" y="878" font-size="11.5" font-weight="700" fill="#475569" text-anchor="start" letter-spacing="1.2">LEGEND</text>
+<path d="M1232 900h44" fill="none" stroke="#8793a3" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="1286" y="904" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="start" >request / data flow</text>
+<path d="M1232 924h44" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="1286" y="928" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="start" >optional or external call</text>
+<rect x="1232" y="938" width="44" height="22" rx="4" fill="#fdeef4" stroke="#c2255c" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="1286" y="954" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="start" >DPDP personal data zone</text>
+<rect x="1232" y="978" width="14" height="14" rx="3" fill="#0f766e"/>
+<text x="1254" y="990" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="start" >clients</text>
+<rect x="1372" y="978" width="14" height="14" rx="3" fill="#2563eb"/>
+<text x="1394" y="990" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="start" >core app</text>
+<rect x="1232" y="1000" width="14" height="14" rx="3" fill="#7c3aed"/>
+<text x="1254" y="1012" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="start" >GenAI</text>
+<rect x="1372" y="1000" width="14" height="14" rx="3" fill="#15803d"/>
+<text x="1394" y="1012" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="start" >KYC / privacy</text>
+<rect x="1232" y="1022" width="14" height="14" rx="3" fill="#b7791f"/>
+<text x="1254" y="1034" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="start" >data</text>
+<rect x="1372" y="1022" width="14" height="14" rx="3" fill="#475569"/>
+<text x="1394" y="1034" font-size="12.5" font-weight="400" fill="#1b2430" text-anchor="start" >AWS controls</text>
+</svg>

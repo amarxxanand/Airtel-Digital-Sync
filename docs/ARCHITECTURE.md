@@ -53,7 +53,7 @@ frontend/               Next.js 14 static export (customer app + partner portal)
 data/                   synthetic dataset + data/ground_truth/*
 docs/                   this file, ADVISOR_RULES.md, KYC_GROUND_TRUTH.md
 infra/                  docker, caddy, aws
-deliverables/           architecture diagram, business case deck, privacy note, demo script
+architecture/           solution architecture diagram (.png, .svg, .md)
 ```
 
 Module plug-in points (no edits to `main.py` needed):

@@ -15,7 +15,7 @@ Udyam Digital is a working prototype of a digital-first acquisition and onboardi
 | Stretch: **propensity score** | Logistic regression on the 5,000 historical leads (7 features, ROC-AUC 0.73, top-10% lift 2.4x in 5-fold CV), with model card and explanations | `backend/app/ml`, `GET /api/v1/leads/model-card` |
 | Judge tooling | Console with health, K01-K12 benchmark, advisor NLU benchmark (145 labelled messages, provider ablation), sample multilingual prompts, order simulator | `/demo/` |
 
-The five key questions of the case are answered with data in the business case deck (`deliverables/business_case/`); the funnel facts it uses come from `data/ground_truth/leads_insights.json` (7.36% lead-to-activation, 17.6 days, 3.0 follow-up calls, blended CAC INR 15,053).
+The funnel facts used across the app come from `data/ground_truth/leads_insights.json` (7.36% lead-to-activation, 17.6 days, 3.0 follow-up calls, blended CAC INR 15,053).
 
 ## Screenshots
 
@@ -30,9 +30,9 @@ More in [`frontend/docs/screenshots/`](frontend/docs/screenshots/) (Tamil, Hindi
 
 ## Architecture
 
-![architecture](deliverables/architecture/architecture.png)
+![architecture](architecture/architecture.png)
 
-Full diagram: [`architecture.svg`](deliverables/architecture/architecture.svg) (vector), [`architecture.md`](deliverables/architecture/architecture.md) (Mermaid version and flow list). Module contracts and the HTTP API are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); eligibility and pricing rules in [`docs/ADVISOR_RULES.md`](docs/ADVISOR_RULES.md); KYC ground truth in [`docs/KYC_GROUND_TRUTH.md`](docs/KYC_GROUND_TRUTH.md).
+Full diagram: [`architecture.svg`](architecture/architecture.svg) (vector), [`architecture.md`](architecture/architecture.md) (Mermaid version and flow list). Module contracts and the HTTP API are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); eligibility and pricing rules in [`docs/ADVISOR_RULES.md`](docs/ADVISOR_RULES.md); KYC ground truth in [`docs/KYC_GROUND_TRUTH.md`](docs/KYC_GROUND_TRUTH.md).
 
 ## Quick start (local)
 
@@ -42,8 +42,7 @@ Requirements: Python 3.12, Node 22, Tesseract OCR (`tesseract-ocr`, with `eng` a
 # 1. Backend + frontend dependencies (uses uv; see Makefile)
 make setup            # = cd backend && uv venv --python 3.12 .venv && uv pip install -r requirements-dev.txt; cd frontend && npm install
 
-# 2. Settings (optional; defaults work for a local demo)
-cp .env.example .env
+# 2. Settings (optional; defaults work for a local demo, or create .env with UDYAM_* overrides — see backend/app/core/config.py)
 
 # 3. Run
 make api              # FastAPI on http://localhost:8000  (Swagger at /api/docs)
@@ -56,7 +55,7 @@ Without `make`: `cd backend && .venv/bin/uvicorn app.main:app --reload --port 80
 
 | Value | Behaviour |
 |---|---|
-| `ollama` (default in `.env.example`) | Local open model; developed on an RTX 3060 6 GB. `ollama pull qwen2.5:3b` (primary, `UDYAM_OLLAMA_MODEL`) and `ollama pull llama3.2:3b` (alternative). Data never leaves the machine |
+| `ollama` (default in `backend/app/core/config.py`) | Local open model; developed on an RTX 3060 6 GB. `ollama pull qwen2.5:3b` (primary, `UDYAM_OLLAMA_MODEL`) and `ollama pull llama3.2:3b` (alternative). Data never leaves the machine |
 | `bedrock` | Claude through Amazon Bedrock using the AWS credentials / instance role (`UDYAM_BEDROCK_MODEL`, `UDYAM_AWS_REGION`) |
 | `anthropic` | Claude through the Anthropic API (`ANTHROPIC_API_KEY`, `UDYAM_ANTHROPIC_MODEL`) |
 | `gemini` | Gemini Flash through the Google AI Studio free tier (`UDYAM_GEMINI_API_KEY` or `GEMINI_API_KEY`; `UDYAM_GEMINI_MODEL`, default `gemini-3.5-flash-lite`, the low-cost Gemini 3 model; `gemini-3.6-flash` is the stronger alternative; `UDYAM_GEMINI_THINKING_LEVEL`, default `minimal`, becomes `low` on models that reject it). The free tier caps requests per minute and per day; when Google refuses, the advisor rests the LLM for a minute and uses templates. Google may use free-tier prompts to improve its products, so use a paid key for real customer data |
@@ -178,9 +177,6 @@ cd backend && .venv/bin/python -m scripts.eval_advisor_nlu --providers none --ch
 cd frontend && npm run typecheck
 ```
 
-CI (`.github/workflows/ci.yml` at the repository root) runs the backend tests, the KYC benchmark, the NLU parity check,
-the frontend typecheck and build, and a Docker build with a health check.
-
 **Real-browser end-to-end test** (puppeteer-core driving the system Chrome): build the static
 export, serve it from FastAPI on :8080, then run the whole journey (Hindi advisor -> quote with
 add-ons -> accept -> DPDP consent -> upload the four K12 documents -> APPROVED -> order -> tracker
@@ -203,38 +199,28 @@ The benchmark is also served at `GET /api/v1/kyc/benchmark` and shown on the `/d
 ## Project structure
 
 ```
+architecture/     solution architecture diagram (.png, .svg, .md)
 backend/app/      core (config, db, clock, privacy, events) | catalogue | quote | advisor | whatsapp
                   kyc | orders | ml | partner | system | schemas
 backend/tests/    pytest suites and fixtures (advisor scenarios, KYC expected results)
-backend/scripts/  run_kyc_benchmark.py, train_model.py, export_insights.py
+backend/scripts/  run_kyc_benchmark.py, train_model.py, export_insights.py, NLU dataset/train/eval scripts
 frontend/         Next.js 14 static export (customer app, partner portal, demo console)
 data/             synthetic dataset, KYC specimen images, ground_truth/ JSON
-docs/             case study, architecture, advisor rules, KYC ground truth
+docs/             case study, architecture, advisor rules, KYC ground truth, nlu/
 infra/aws/        CloudFormation template and the deploy script
-deliverables/     architecture/, privacy_note/, demo/, business_case/, analysis/
-Dockerfile, docker-compose.yml, Makefile, .env.example
+Dockerfile, docker-compose.yml, Makefile
 ```
 
 ## Data notes
 
 - Everything is synthetic: businesses, people, GSTIN / Udyam numbers and documents are fictional (see `data/DATASET_README.md`).
 - Datasets: 25 products, 5,000 leads (one quarter, Apr-Jun 2026), mock GSTIN registry 3,534 and Udyam registry 2,723 records, 47 specimen images for K01-K12.
-- **Reference date is 2026-07-15.** Every date rule (KYC recency, quote validity, ETAs) uses the business clock in `app/core/clock.py`, never the wall clock, so results are reproducible. Audit timestamps use real UTC.
+- **Reference date is 2026-07-15.** Every date rule (KYC recency, quote validity, ETAs) uses the business clock in `backend/app/core/clock.py`, never the wall clock, so results are reproducible. Audit timestamps use real UTC.
 
 ## Key design decisions
 
 1. **Deterministic core, generative surface.** Eligibility, recommendation, pricing, KYC decisions and SLA dates are plain tested Python. The LLM only extracts structured slots from free text and phrases the explanation; if it fails the template path yields the same facts.
 2. **Business clock.** One reference date for all business logic keeps the demo and the tests stable.
-3. **Privacy by design (DPDP Act 2023).** Consent before any document is read; purpose limited to telecom KYC; raw images processed in memory, encrypted copy only for manual review and purged after 30 days; masking in API responses and logs; Fernet encryption at rest; salted hashes for IP and user agent; withdrawal erases data; documents never go to an LLM. Details in the privacy note.
+3. **Privacy by design (DPDP Act 2023).** Consent before any document is read; purpose limited to telecom KYC; raw images processed in memory, encrypted copy only for manual review and purged after 30 days; masking in API responses and logs; Fernet encryption at rest; salted hashes for IP and user agent; withdrawal erases data; documents never go to an LLM.
 4. **One journey ID** threads advisor, quote, KYC, order and activation, which powers the tracker, the funnel analytics and partner triage.
 5. **Channels add to partners, not replace them.** Partner referral links, attribution and a propensity-ranked recovery queue route leads the digital journey could not close back to the field force.
-
-## Deliverables index
-
-| Submission item | File |
-|---|---|
-| Working prototype and repo | this repository; demo video script in [`deliverables/demo/DEMO_SCRIPT.md`](deliverables/demo/DEMO_SCRIPT.md) |
-| Solution architecture diagram | [`deliverables/architecture/architecture.svg`](deliverables/architecture/architecture.svg), [`.png`](deliverables/architecture/architecture.png), [`.md`](deliverables/architecture/architecture.md) |
-| Business case (7 slides, PDF + PPTX, as the submission form asks) | [`deliverables/business_case/`](deliverables/business_case/) |
-| 1-page data privacy and security note | [`deliverables/privacy_note/DPDP_Privacy_Note.pdf`](deliverables/privacy_note/DPDP_Privacy_Note.pdf) (and `.docx`) |
-| Supporting analysis | [`deliverables/analysis/`](deliverables/analysis/) |

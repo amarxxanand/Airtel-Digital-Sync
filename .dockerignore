@@ -13,7 +13,7 @@ backend/var/**
 !backend/var/ml/nlu_onnx/tokenizer.json
 !backend/var/ml/nlu_onnx/nlu_model_card.json
 backend/tests
-deliverables
+architecture
 docs
 infra
 *.md
