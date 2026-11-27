@@ -4,6 +4,8 @@ A digital-first acquisition and onboarding journey for Indian micro, small and m
 
 A shop or clinic owner describes their business by chat or voice in their own language. The advisor recommends a bundle from a 25-product catalogue with one transparent monthly price. Smart KYC reads and cross-checks GST, Udyam, signatory and address documents in seconds, under a DPDP-compliant consent flow. An order tracker and a partner back-office close the loop. All data is synthetic.
 
+**Live demo:** [dbdpvev3fjzmj.cloudfront.net](https://dbdpvev3fjzmj.cloudfront.net)
+
 ## Features
 
 | Area | What it does |
